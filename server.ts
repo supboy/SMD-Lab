@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from 'express';
+import http from 'http';
 import path from 'path';
 import net from 'net';
 import dotenv from 'dotenv';
@@ -680,10 +681,54 @@ async function createServer() {
   app.use('/ort', express.static(ortDir, { maxAge: '30d' }));
   app.use('/sqljs', express.static(sqljsDir, { maxAge: '30d' }));
 
+  const httpServer = http.createServer(app);
+
   if (process.env.NODE_ENV !== 'production') {
+    const disableHmr = process.env.DISABLE_HMR === 'true';
+    if (disableHmr) {
+      app.get('/@vite/client', (_req, res) => {
+        res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+        res.send(`
+export class ErrorOverlay extends HTMLElement {}
+export function createHotContext() {
+  return {
+    data: {},
+    accept() {},
+    acceptExports() {},
+    dispose() {},
+    prune() {},
+    decline() {},
+    invalidate() {},
+    on() {},
+    off() {},
+    send() {},
+  };
+}
+export function injectQuery(url) { return url; }
+export function updateStyle(id, content) {
+  let style = document.querySelector('style[data-vite-dev-id="' + id + '"]');
+  if (!style) {
+    style = document.createElement('style');
+    style.setAttribute('data-vite-dev-id', id);
+    document.head.appendChild(style);
+  }
+  style.textContent = content;
+}
+export function removeStyle(id) {
+  const style = document.querySelector('style[data-vite-dev-id="' + id + '"]');
+  if (style) style.remove();
+}
+`);
+      });
+    }
+
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: {
+        middlewareMode: true,
+        hmr: disableHmr ? false : { server: httpServer },
+        ws: disableHmr ? false : { server: httpServer },
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -695,7 +740,7 @@ async function createServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`SMD Lab Inventory SQLite server running on http://0.0.0.0:${PORT}`);
   });
 }
