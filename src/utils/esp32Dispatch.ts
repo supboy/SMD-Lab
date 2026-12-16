@@ -88,7 +88,7 @@ export async function dispatchEsp32Locator(
       status: 'error',
       httpStatus: 0,
       latencyMs: 0,
-      message: '请先在「ESP32 灯光」中填写控制器接口 URL。',
+      message: '请先在「系统设置 → ESP32 灯光」中填写控制器接口 URL。',
     };
   }
 

@@ -19,8 +19,15 @@ function fixClipperUtf8Plugin() {
   };
 }
 
+const packageJson = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')
+) as { version?: string };
+
 export default defineConfig(() => {
   return {
+    define: {
+      __APP_VERSION__: JSON.stringify(packageJson.version || '1.0.0'),
+    },
     plugins: [
       fixClipperUtf8Plugin(),
       react(),

@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-9f0GuLKD.js","assets/ort.bundle.min-BuuqiHAA.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-BSaA4QQC.js","assets/ort.bundle.min-BFgaGryy.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12220,6 +12220,46 @@ var PackagePlus = createLucideIcon("package-plus", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Palette = createLucideIcon("palette", [
+	["path", {
+		d: "M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z",
+		key: "e79jfc"
+	}],
+	["circle", {
+		cx: "13.5",
+		cy: "6.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "1okk4w"
+	}],
+	["circle", {
+		cx: "17.5",
+		cy: "10.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "f64h9f"
+	}],
+	["circle", {
+		cx: "6.5",
+		cy: "12.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "qy21gx"
+	}],
+	["circle", {
+		cx: "8.5",
+		cy: "7.5",
+		r: ".5",
+		fill: "currentColor",
+		key: "fotxhn"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Pencil = createLucideIcon("pencil", [["path", {
 	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
 	key: "1a8usu"
@@ -17345,21 +17385,6 @@ var NAV_ITEMS = [
 		id: "transactions",
 		label: "出入库流水",
 		icon: History
-	},
-	{
-		id: "dictionaries",
-		label: "类型与封装",
-		icon: SlidersHorizontal
-	},
-	{
-		id: "esp32",
-		label: "ESP32 灯光",
-		icon: Lightbulb
-	},
-	{
-		id: "nas",
-		label: "NAS 与数据库",
-		icon: HardDrive
 	}
 ];
 function Sidebar({ activeTab, onSelectTab, lowStockCount, lastNasSyncStatus, onOpenSettings }) {
@@ -17382,20 +17407,13 @@ function Sidebar({ activeTab, onSelectTab, lowStockCount, lastNasSyncStatus, onO
 						type: "button",
 						onClick: () => onSelectTab(item.id),
 						className: `w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${active ? "bg-accent-soft text-accent border border-accent" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#172130] border border-transparent"}`,
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "flex items-center gap-2.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label })]
-							}),
-							item.id === "inventory" && lowStockCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-								className: "font-mono-tabular text-xs text-amber-600 dark:text-amber-400",
-								children: ["低库存 ", lowStockCount]
-							}),
-							item.id === "nas" && lastNasSyncStatus === "success" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "text-[11px] text-emerald-600 dark:text-emerald-400",
-								children: "已同步"
-							})
-						]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label })]
+						}), item.id === "inventory" && lowStockCount > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "font-mono-tabular text-xs text-amber-600 dark:text-amber-400",
+							children: ["低库存 ", lowStockCount]
+						})]
 					}, item.id);
 				})
 			}),
@@ -17404,8 +17422,14 @@ function Sidebar({ activeTab, onSelectTab, lowStockCount, lastNasSyncStatus, onO
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 					type: "button",
 					onClick: onOpenSettings,
-					className: "w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-[#161F2C] border border-slate-200 dark:border-[#233044] hover:bg-slate-100 dark:hover:bg-[#1D293A] transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-accent shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "系统设置" })]
+					className: "w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-[#161F2C] border border-slate-200 dark:border-[#233044] hover:bg-slate-100 dark:hover:bg-[#1D293A] transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "flex items-center gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-accent shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "系统设置" })]
+					}), lastNasSyncStatus === "success" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-[11px] text-emerald-600 dark:text-emerald-400",
+						children: "NAS 已同步"
+					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "px-1 space-y-1",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -17413,7 +17437,7 @@ function Sidebar({ activeTab, onSelectTab, lowStockCount, lastNasSyncStatus, onO
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Database, { className: "w-3.5 h-3.5 text-accent shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "SQLite 本地存储引擎" })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed",
-						children: "免登录直连使用，支持导出 .db 数据库或同步至个人 NAS。"
+						children: "字典、灯光与 NAS 等配置已统一收纳至系统设置。"
 					})]
 				})]
 			})
@@ -17436,21 +17460,6 @@ var MOBILE_TABS = [
 		id: "transactions",
 		label: "流水",
 		icon: History
-	},
-	{
-		id: "dictionaries",
-		label: "字典",
-		icon: SlidersHorizontal
-	},
-	{
-		id: "esp32",
-		label: "灯光",
-		icon: Lightbulb
-	},
-	{
-		id: "nas",
-		label: "NAS",
-		icon: HardDrive
 	}
 ];
 function MobileBottomNav({ activeTab, onSelectTab }) {
@@ -17458,7 +17467,7 @@ function MobileBottomNav({ activeTab, onSelectTab }) {
 		"aria-label": "移动端底部导航",
 		className: "lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)] bg-white/95 dark:bg-[#101722]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#233044]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "grid grid-cols-6 h-16",
+			className: "grid grid-cols-3 h-16",
 			children: MOBILE_TABS.map((tab) => {
 				const Icon = tab.icon;
 				const active = activeTab === tab.id;
@@ -17467,7 +17476,7 @@ function MobileBottomNav({ activeTab, onSelectTab }) {
 					onClick: () => onSelectTab(tab.id),
 					className: `min-h-[44px] flex flex-col items-center justify-center gap-1 transition-colors cursor-pointer ${active ? "text-accent" : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"}`,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-5 h-5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "text-[10px] font-medium leading-none whitespace-nowrap",
+						className: "text-[11px] font-medium leading-none whitespace-nowrap",
 						children: tab.label
 					})]
 				}, tab.id);
@@ -20701,167 +20710,173 @@ function TransactionsView({ transactions, loading }) {
 		})]
 	});
 }
-// src/utils/validation.ts
-var FIELD_LIMITS = {
-	typeMax: 60,
-	packageMax: 40,
-	valueMax: 80,
-	toleranceMax: 40,
-	binCodeMax: 60,
-	partNumberMax: 80,
-	brandMax: 60,
-	photoUrlMax: 500,
-	notesMax: 500,
-	reasonMax: 200,
-	endpointUrlMax: 500,
-	headersJsonMax: 1e3,
-	payloadTemplateMax: 1500,
-	maxQty: 1e7
-};
-function isValidHttpUrl(url) {
-	if (!url) return true;
-	if (url.length > FIELD_LIMITS.photoUrlMax) return false;
-	return /^https?:\/\/.+/i.test(url.trim());
+// src/utils/appUpdater.ts
+var APP_VERSION = "1.0.0";
+var GITHUB_REPO_STORAGE_KEY = "smd_lab_github_repo";
+var NativeAppUpdater = registerPlugin("AppUpdater");
+function getSavedGitHubRepo() {
+	try {
+		return localStorage.getItem(GITHUB_REPO_STORAGE_KEY) || "";
+	} catch {
+		return "";
+	}
 }
-// src/components/DictionariesView.tsx
-function DictionarySection({ title, subtitle, placeholder, builtins, customs, maxLen, isMono, onAdd, onRemove }) {
-	const [input, setInput] = (0, import_react.useState)("");
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const handleSubmit = async (e) => {
-		e.preventDefault();
-		const val = input.trim();
-		if (!val) return;
-		setSaving(true);
-		try {
-			await onAdd(val.slice(0, maxLen));
-			setInput("");
-		} finally {
-			setSaving(false);
-		}
+function saveGitHubRepo(repo) {
+	try {
+		localStorage.setItem(GITHUB_REPO_STORAGE_KEY, repo);
+	} catch {}
+}
+function normalizeGitHubRepo(rawInput) {
+	let trimmed = rawInput.trim();
+	if (!trimmed) return null;
+	if (/^https?:\/\//i.test(trimmed)) try {
+		const parsed = new URL(trimmed);
+		if (parsed.hostname.toLowerCase() !== "github.com") return null;
+		trimmed = parsed.pathname;
+	} catch {
+		return null;
+	}
+	else if (trimmed.toLowerCase().startsWith("github.com/")) trimmed = trimmed.slice(11);
+	const parts = trimmed.replace(/^\/+|\/+$/g, "").replace(/\.git$/i, "").split("/").filter(Boolean);
+	if (parts.length < 2) return null;
+	const slug = `${parts[0]}/${parts[1]}`;
+	if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(slug)) return null;
+	return slug;
+}
+function isTrustedGitHubHttpsUrl(rawUrl) {
+	try {
+		const parsed = new URL(rawUrl);
+		if (parsed.protocol !== "https:") return false;
+		const host = parsed.hostname.toLowerCase();
+		return host === "github.com" || host === "api.github.com" || host === "objects.githubusercontent.com" || host === "release-assets.githubusercontent.com" || host.endsWith(".githubusercontent.com");
+	} catch {
+		return false;
+	}
+}
+function parseSemver(raw) {
+	const [corePart, prePart = ""] = raw.trim().replace(/^v/i, "").split("-", 2);
+	const segs = corePart.split(".").map((n) => {
+		const val = parseInt(n, 10);
+		return Number.isFinite(val) && val >= 0 ? val : 0;
+	});
+	return {
+		nums: [
+			segs[0] ?? 0,
+			segs[1] ?? 0,
+			segs[2] ?? 0
+		],
+		pre: prePart.trim()
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl p-6 space-y-5",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-					className: "text-base font-semibold text-slate-900 dark:text-slate-50",
-					children: title
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-xs text-slate-500 dark:text-slate-400",
-					children: subtitle
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				onSubmit: handleSubmit,
-				className: "flex gap-2.5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					type: "text",
-					value: input,
-					onChange: (e) => setInput(e.target.value),
-					placeholder,
-					maxLength: maxLen,
-					className: `flex-1 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)] ${isMono ? "font-mono-tabular" : ""}`
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-					type: "submit",
-					disabled: saving || !input.trim(),
-					className: "inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-accent text-xs font-semibold disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 transition-colors",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "添加" })]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "space-y-4 pt-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-						children: [
-							"自定义扩展 (",
-							customs.length,
-							")"
-						]
-					}), customs.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-xs text-slate-500",
-						children: "暂无自定义条目，请在上方输入框添加。"
-					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2",
-						children: customs.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-accent-soft border border-accent text-xs text-accent font-medium",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: `truncate ${isMono ? "font-mono-tabular" : ""}`,
-								children: item
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: () => onRemove(item),
-								"aria-label": `删除 ${item}`,
-								className: "text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
-							})]
-						}, item))
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "space-y-2 pt-3 border-t border-slate-200 dark:border-[#233044]",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "text-xs font-medium text-slate-500 dark:text-slate-400",
-						children: [
-							"系统内置预设 (",
-							builtins.length,
-							")"
-						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400",
-						children: builtins.map((item, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: isMono ? "font-mono-tabular" : "",
-							children: [item, idx < builtins.length - 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "ml-4 text-slate-300 dark:text-slate-600",
-								"aria-hidden": "true",
-								children: "/"
-							})]
-						}, item))
-					})]
-				})]
-			})
-		]
-	});
 }
-function DictionariesView({ customTypes, customPackages, customTolerances, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "space-y-6",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DictionarySection, {
-				title: "元件类型字典",
-				subtitle: "包含贴片电容、贴片电阻、贴片二极管等基础分类，可随时新增常用器件类型",
-				placeholder: "输入自定义元件类型，如：贴片钽电容、光耦、TVS二极管",
-				builtins: BUILTIN_TYPES,
-				customs: customTypes,
-				maxLen: FIELD_LIMITS.typeMax,
-				onAdd: onAddType,
-				onRemove: onRemoveType
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DictionarySection, {
-				title: "元件封装字典",
-				subtitle: "包含 0603、0805、0204 等常规 SMD 封装，支持补充非标或专用 IC 封装",
-				placeholder: "输入自定义封装规格，如：QFN-32、DFN2020、TO-252",
-				builtins: BUILTIN_PACKAGES,
-				customs: customPackages,
-				maxLen: FIELD_LIMITS.packageMax,
-				isMono: true,
-				onAdd: onAddPackage,
-				onRemove: onRemovePackage
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DictionarySection, {
-				title: "元件精度 / 材质字典",
-				subtitle: "用于标记电阻阻值容差（如 ±1%）或电容介质等级（如 C0G/NP0、X7R）",
-				placeholder: "输入自定义精度，如：±0.25%、X7S、±5ppm",
-				builtins: BUILTIN_TOLERANCES,
-				customs: customTolerances,
-				maxLen: FIELD_LIMITS.toleranceMax,
-				isMono: true,
-				onAdd: onAddTolerance,
-				onRemove: onRemoveTolerance
-			})
-		]
+function compareSemver(remoteRaw, localRaw) {
+	const a = parseSemver(remoteRaw);
+	const b = parseSemver(localRaw);
+	for (let i = 0; i < 3; i++) {
+		if (a.nums[i] > b.nums[i]) return 1;
+		if (a.nums[i] < b.nums[i]) return -1;
+	}
+	if (!a.pre && b.pre) return 1;
+	if (a.pre && !b.pre) return -1;
+	if (a.pre === b.pre) return 0;
+	return a.pre > b.pre ? 1 : -1;
+}
+function formatBytes(bytes) {
+	if (!Number.isFinite(bytes) || bytes <= 0) return "未知大小";
+	if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+	return `${(bytes / 1048576).toFixed(2)} MB`;
+}
+async function checkGitHubReleaseUpdate(repoInput) {
+	const repo = normalizeGitHubRepo(repoInput);
+	if (!repo) throw new Error("请输入有效的 GitHub 仓库（格式如：用户名/SMD-Lab 或完整仓库链接）");
+	saveGitHubRepo(repo);
+	const headers = { Accept: "application/vnd.github+json" };
+	let resp = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+		method: "GET",
+		headers,
+		cache: "no-store"
 	});
+	let releaseData = null;
+	if (resp.status === 404) {
+		const listResp = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=1`, {
+			method: "GET",
+			headers,
+			cache: "no-store"
+		});
+		if (!listResp.ok) {
+			if (listResp.status === 404) throw new Error(`未找到仓库「${repo}」或该仓库尚未公开发布 Release。`);
+			throw new Error(`查询 GitHub Release 失败 (HTTP ${listResp.status})`);
+		}
+		const list = await listResp.json();
+		releaseData = Array.isArray(list) && list.length > 0 ? list[0] : null;
+	} else if (!resp.ok) {
+		if (resp.status === 403 || resp.status === 429) throw new Error("GitHub API 请求过于频繁，请稍后再试。");
+		throw new Error(`查询 GitHub Release 失败 (HTTP ${resp.status})`);
+	} else releaseData = await resp.json();
+	if (!releaseData || typeof releaseData.tag_name !== "string") throw new Error(`仓库「${repo}」暂未发布任何 Release 版本。`);
+	const tagName = releaseData.tag_name.trim();
+	const latestVersion = tagName.replace(/^v/i, "");
+	const releaseName = typeof releaseData.name === "string" && releaseData.name.trim() ? releaseData.name.trim() : tagName;
+	const releaseNotes = typeof releaseData.body === "string" ? releaseData.body.trim().slice(0, 1e3) : "";
+	const publishedAt = typeof releaseData.published_at === "string" ? releaseData.published_at : "";
+	const releasePageUrl = typeof releaseData.html_url === "string" && isTrustedGitHubHttpsUrl(releaseData.html_url) ? releaseData.html_url : `https://github.com/${repo}/releases/latest`;
+	const fallbackZipUrl = typeof releaseData.zipball_url === "string" && isTrustedGitHubHttpsUrl(releaseData.zipball_url) ? releaseData.zipball_url : releasePageUrl;
+	let apkAsset = null;
+	if (Array.isArray(releaseData.assets)) apkAsset = releaseData.assets.filter((a) => typeof a?.name === "string" && typeof a?.browser_download_url === "string" && isTrustedGitHubHttpsUrl(a.browser_download_url)).map((a) => ({
+		name: String(a.name),
+		sizeBytes: Number(a.size || 0),
+		downloadUrl: String(a.browser_download_url)
+	})).find((a) => a.name.toLowerCase().endsWith(".apk")) || null;
+	return {
+		repo,
+		currentVersion: APP_VERSION,
+		latestVersion,
+		tagName,
+		releaseName,
+		releaseNotes,
+		publishedAt,
+		releasePageUrl,
+		apkAsset,
+		fallbackZipUrl,
+		hasUpdate: compareSemver(latestVersion, APP_VERSION) > 0
+	};
+}
+async function downloadAndInstallRelease(options) {
+	const { url, fileName, onProgress } = options;
+	if (!isTrustedGitHubHttpsUrl(url)) throw new Error("仅允许从受信任的 GitHub HTTPS 地址下载更新。");
+	if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") {
+		let listener = null;
+		try {
+			if (onProgress) listener = await NativeAppUpdater.addListener("downloadProgress", (evt) => {
+				onProgress(Math.max(0, Math.min(100, Number(evt.progress || 0))));
+			});
+			if ((await NativeAppUpdater.downloadAndInstall({
+				url,
+				fileName
+			})).needsInstallPermission) return {
+				mode: "android-installer",
+				needsInstallPermission: true,
+				message: "请在系统设置中开启「允许安装来自此来源的应用」后，再点击一次下载更新。"
+			};
+			return {
+				mode: "android-installer",
+				message: "安装包下载完成，已唤起系统安装器。"
+			};
+		} finally {
+			if (listener) await listener.remove().catch(() => {});
+		}
+	}
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = fileName;
+	a.rel = "noopener noreferrer";
+	a.style.display = "none";
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+	return {
+		mode: "browser-download",
+		message: `已开始下载 ${fileName}`
+	};
 }
 // src/utils/esp32Dispatch.ts
 function hexToRgb(hex) {
@@ -20918,7 +20933,7 @@ async function dispatchEsp32Locator(config, ctx) {
 		status: "error",
 		httpStatus: 0,
 		latencyMs: 0,
-		message: "请先在「ESP32 灯光」中填写控制器接口 URL。"
+		message: "请先在「系统设置 → ESP32 灯光」中填写控制器接口 URL。"
 	};
 	let parsedUrl;
 	try {
@@ -21048,6 +21063,28 @@ async function dispatchEsp32Locator(config, ctx) {
 			message: err instanceof Error && err.name === "AbortError" ? "请求局域网 ESP32 超时（6秒），请检查 IP 地址或设备供电。" : err instanceof Error ? err.message : "局域网直连失败"
 		};
 	}
+}
+// src/utils/validation.ts
+var FIELD_LIMITS = {
+	typeMax: 60,
+	packageMax: 40,
+	valueMax: 80,
+	toleranceMax: 40,
+	binCodeMax: 60,
+	partNumberMax: 80,
+	brandMax: 60,
+	photoUrlMax: 500,
+	notesMax: 500,
+	reasonMax: 200,
+	endpointUrlMax: 500,
+	headersJsonMax: 1e3,
+	payloadTemplateMax: 1500,
+	maxQty: 1e7
+};
+function isValidHttpUrl(url) {
+	if (!url) return true;
+	if (url.length > FIELD_LIMITS.photoUrlMax) return false;
+	return /^https?:\/\/.+/i.test(url.trim());
 }
 // src/components/Esp32SettingsView.tsx
 var TEMPLATE_TOKENS = [
@@ -22087,6 +22124,146 @@ function NasSyncView({ nasConfig, componentsCount, onConfigUpdated, onDataChange
 		})
 	});
 }
+// src/components/DictionariesView.tsx
+function DictionarySection({ title, subtitle, placeholder, builtins, customs, maxLen, isMono, onAdd, onRemove }) {
+	const [input, setInput] = (0, import_react.useState)("");
+	const [saving, setSaving] = (0, import_react.useState)(false);
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		const val = input.trim();
+		if (!val) return;
+		setSaving(true);
+		try {
+			await onAdd(val.slice(0, maxLen));
+			setInput("");
+		} finally {
+			setSaving(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl p-6 space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					className: "text-base font-semibold text-slate-900 dark:text-slate-50",
+					children: title
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-slate-500 dark:text-slate-400",
+					children: subtitle
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				onSubmit: handleSubmit,
+				className: "flex gap-2.5",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					type: "text",
+					value: input,
+					onChange: (e) => setInput(e.target.value),
+					placeholder,
+					maxLength: maxLen,
+					className: `flex-1 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)] ${isMono ? "font-mono-tabular" : ""}`
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+					type: "submit",
+					disabled: saving || !input.trim(),
+					className: "inline-flex items-center gap-1.5 px-4 py-2 rounded-lg btn-accent text-xs font-semibold disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0 transition-colors",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "添加" })]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "space-y-4 pt-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-xs font-medium text-slate-500 dark:text-slate-400",
+						children: [
+							"自定义扩展 (",
+							customs.length,
+							")"
+						]
+					}), customs.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-500",
+						children: "暂无自定义条目，请在上方输入框添加。"
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2",
+						children: customs.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-accent-soft border border-accent text-xs text-accent font-medium",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: `truncate ${isMono ? "font-mono-tabular" : ""}`,
+								children: item
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => onRemove(item),
+								"aria-label": `删除 ${item}`,
+								className: "text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" })
+							})]
+						}, item))
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-2 pt-3 border-t border-slate-200 dark:border-[#233044]",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "text-xs font-medium text-slate-500 dark:text-slate-400",
+						children: [
+							"系统内置预设 (",
+							builtins.length,
+							")"
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400",
+						children: builtins.map((item, idx) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: isMono ? "font-mono-tabular" : "",
+							children: [item, idx < builtins.length - 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "ml-4 text-slate-300 dark:text-slate-600",
+								"aria-hidden": "true",
+								children: "/"
+							})]
+						}, item))
+					})]
+				})]
+			})
+		]
+	});
+}
+function DictionariesView({ customTypes, customPackages, customTolerances, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-6",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DictionarySection, {
+				title: "元件类型字典",
+				subtitle: "包含贴片电容、贴片电阻、贴片二极管等基础分类，可随时新增常用器件类型",
+				placeholder: "输入自定义元件类型，如：贴片钽电容、光耦、TVS二极管",
+				builtins: BUILTIN_TYPES,
+				customs: customTypes,
+				maxLen: FIELD_LIMITS.typeMax,
+				onAdd: onAddType,
+				onRemove: onRemoveType
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DictionarySection, {
+				title: "元件封装字典",
+				subtitle: "包含 0603、0805、0204 等常规 SMD 封装，支持补充非标或专用 IC 封装",
+				placeholder: "输入自定义封装规格，如：QFN-32、DFN2020、TO-252",
+				builtins: BUILTIN_PACKAGES,
+				customs: customPackages,
+				maxLen: FIELD_LIMITS.packageMax,
+				isMono: true,
+				onAdd: onAddPackage,
+				onRemove: onRemovePackage
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DictionarySection, {
+				title: "元件精度 / 材质字典",
+				subtitle: "用于标记电阻阻值容差（如 ±1%）或电容介质等级（如 C0G/NP0、X7R）",
+				placeholder: "输入自定义精度，如：±0.25%、X7S、±5ppm",
+				builtins: BUILTIN_TOLERANCES,
+				customs: customTolerances,
+				maxLen: FIELD_LIMITS.toleranceMax,
+				isMono: true,
+				onAdd: onAddTolerance,
+				onRemove: onRemoveTolerance
+			})
+		]
+	});
+}
 // src/components/SystemSettingsModal.tsx
 var ACCENT_OPTIONS = [
 	{
@@ -22114,133 +22291,360 @@ var ACCENT_OPTIONS = [
 		swatchLight: "#B45309"
 	}
 ];
-function SystemSettingsModal({ open, themeMode, accentScheme, resolvedDark, componentsCount, onChangeThemeMode, onChangeAccent, onNavigateTab, onClose }) {
+var SETTINGS_TABS = [
+	{
+		id: "general",
+		label: "外观与更新",
+		icon: Palette
+	},
+	{
+		id: "esp32",
+		label: "ESP32 灯光",
+		icon: Lightbulb
+	},
+	{
+		id: "nas",
+		label: "NAS 与数据库",
+		icon: HardDrive
+	},
+	{
+		id: "dictionaries",
+		label: "类型与封装字典",
+		icon: SlidersHorizontal
+	}
+];
+function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, onSaveEsp32Config, onTestEsp32Dispatch, nasConfig, onNasConfigUpdated, onDataChanged, onToast, onClose }) {
+	const [githubRepo, setGithubRepo] = (0, import_react.useState)(() => getSavedGitHubRepo());
+	const [checkingUpdate, setCheckingUpdate] = (0, import_react.useState)(false);
+	const [updateResult, setUpdateResult] = (0, import_react.useState)(null);
+	const [updateError, setUpdateError] = (0, import_react.useState)(null);
+	const [downloadingUpdate, setDownloadingUpdate] = (0, import_react.useState)(false);
+	const [downloadProgress, setDownloadProgress] = (0, import_react.useState)(null);
+	const [downloadNotice, setDownloadNotice] = (0, import_react.useState)(null);
 	if (!open) return null;
-	const jumpTo = (tab) => {
-		onNavigateTab(tab);
-		onClose();
+	const isNativeAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+	const handleCheckUpdate = async () => {
+		setCheckingUpdate(true);
+		setUpdateError(null);
+		setDownloadNotice(null);
+		try {
+			const result = await checkGitHubReleaseUpdate(githubRepo);
+			setGithubRepo(result.repo);
+			setUpdateResult(result);
+		} catch (err) {
+			setUpdateResult(null);
+			setUpdateError(err instanceof Error ? err.message : "检查更新失败");
+		} finally {
+			setCheckingUpdate(false);
+		}
+	};
+	const handleDownloadUpdate = async () => {
+		if (!updateResult) return;
+		const downloadUrl = updateResult.apkAsset?.downloadUrl || updateResult.fallbackZipUrl;
+		const fileName = updateResult.apkAsset?.name || `SMD-Lab-${updateResult.tagName}.zip`;
+		setDownloadingUpdate(true);
+		setDownloadProgress(isNativeAndroid ? 0 : null);
+		setUpdateError(null);
+		setDownloadNotice(null);
+		try {
+			const res = await downloadAndInstallRelease({
+				url: downloadUrl,
+				fileName,
+				onProgress: (pct) => setDownloadProgress(pct)
+			});
+			setDownloadNotice(res.message);
+		} catch (err) {
+			setUpdateError(err instanceof Error ? err.message : "下载更新失败");
+		} finally {
+			setDownloadingUpdate(false);
+		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/60",
+		className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(0.75rem,var(--safe-top))] pb-[max(0.75rem,var(--safe-bottom))] px-3 sm:px-5 bg-black/60",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-lg bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden shadow-xl",
+			className: "w-full max-w-4xl max-h-[calc(92vh-var(--safe-top)-var(--safe-bottom))] flex flex-col bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden shadow-xl",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#233044]",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-lg font-semibold text-slate-900 dark:text-slate-50",
-					children: "系统设置"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5",
-					children: "切换界面明暗外观、主题强调色及常用系统配置"
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: onClose,
-					"aria-label": "关闭系统设置",
-					className: "min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" })
-				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "p-6 space-y-6",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "text-xs font-medium text-slate-600 dark:text-slate-300 block",
-							children: "界面外观模式"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "grid grid-cols-3 gap-2.5",
+				className: "bg-white dark:bg-[#141D29] border-b border-slate-200 dark:border-[#233044] shrink-0",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between px-5 sm:px-6 py-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						className: "text-lg font-semibold text-slate-900 dark:text-slate-50",
+						children: "系统设置"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5",
+						children: "外观更新、ESP32 灯光控制、NAS 数据库同步与自定义元件字典"
+					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "关闭系统设置",
+						className: "min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" })
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					role: "tablist",
+					"aria-label": "系统设置分类",
+					className: "flex items-center gap-1.5 px-5 sm:px-6 pb-3 overflow-x-auto",
+					children: SETTINGS_TABS.map((tab) => {
+						const Icon = tab.icon;
+						const active = activeTab === tab.id;
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							role: "tab",
+							"aria-selected": active,
+							onClick: () => onChangeTab(tab.id),
+							className: `min-h-[40px] inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${active ? "bg-accent-soft border-accent text-accent" : "bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A2535]"}`,
 							children: [
-								{
-									id: "light",
-									label: "浅色模式",
-									icon: Sun
-								},
-								{
-									id: "dark",
-									label: "深色模式",
-									icon: Moon
-								},
-								{
-									id: "system",
-									label: "跟随系统",
-									icon: Monitor
-								}
-							].map((opt) => {
-								const Icon = opt.icon;
-								const active = themeMode === opt.id;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onChangeThemeMode(opt.id),
-									className: `min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${active ? "bg-accent-soft border-accent text-accent" : "bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A2535]"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: opt.label })]
-								}, opt.id);
-							})
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-2.5",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "text-xs font-medium text-slate-600 dark:text-slate-300 block",
-							children: "界面强调色"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5",
-							children: ACCENT_OPTIONS.map((item) => {
-								const active = accentScheme === item.id;
-								const color = resolvedDark ? item.swatchDark : item.swatchLight;
-								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => onChangeAccent(item.id),
-									className: `min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${active ? "bg-accent-soft border-accent text-slate-900 dark:text-slate-50" : "bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A2535]"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-										className: "flex items-center gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "w-3.5 h-3.5 rounded-full shrink-0",
-											style: { backgroundColor: color }
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label })]
-									}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-accent shrink-0" })]
-								}, item.id);
-							})
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "space-y-2.5 pt-2 border-t border-slate-200 dark:border-[#233044]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							className: "text-xs font-medium text-slate-600 dark:text-slate-300 block",
-							children: "硬件与数据库设置快捷入口"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => jumpTo("esp32"),
-									className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1A2535] cursor-pointer whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lightbulb, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "ESP32 接口" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => jumpTo("nas"),
-									className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1A2535] cursor-pointer whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "NAS 同步" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => jumpTo("dictionaries"),
-									className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1A2535] cursor-pointer whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "类型/封装" })]
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-3.5 h-3.5 shrink-0" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: tab.label }),
+								tab.id === "nas" && nasConfig.lastSyncStatus === "success" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-[11px] text-emerald-600 dark:text-emerald-400",
+									children: "· 已同步"
 								})
 							]
-						})]
+						}, tab.id);
+					})
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-4 sm:p-6 overflow-y-auto flex-1",
+				children: [
+					activeTab === "general" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "max-w-2xl mx-auto bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl p-5 sm:p-6 space-y-6",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "text-xs font-medium text-slate-600 dark:text-slate-300 block",
+									children: "界面外观模式"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "grid grid-cols-3 gap-2.5",
+									children: [
+										{
+											id: "light",
+											label: "浅色模式",
+											icon: Sun
+										},
+										{
+											id: "dark",
+											label: "深色模式",
+											icon: Moon
+										},
+										{
+											id: "system",
+											label: "跟随系统",
+											icon: Monitor
+										}
+									].map((opt) => {
+										const Icon = opt.icon;
+										const active = themeMode === opt.id;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onChangeThemeMode(opt.id),
+											className: `min-h-[44px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${active ? "bg-accent-soft border-accent text-accent" : "bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A2535]"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: opt.label })]
+										}, opt.id);
+									})
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-2.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "text-xs font-medium text-slate-600 dark:text-slate-300 block",
+									children: "界面强调色"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+									className: "grid grid-cols-2 sm:grid-cols-4 gap-2.5",
+									children: ACCENT_OPTIONS.map((item) => {
+										const active = accentScheme === item.id;
+										const color = resolvedDark ? item.swatchDark : item.swatchLight;
+										return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onChangeAccent(item.id),
+											className: `min-h-[44px] flex items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${active ? "bg-accent-soft border-accent text-slate-900 dark:text-slate-50" : "bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A2535]"}`,
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "flex items-center gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "w-3.5 h-3.5 rounded-full shrink-0",
+													style: { backgroundColor: color }
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label })]
+											}), active && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Check, { className: "w-3.5 h-3.5 text-accent shrink-0" })]
+										}, item.id);
+									})
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-3 pt-4 border-t border-slate-200 dark:border-[#233044]",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											htmlFor: "github-repo-input",
+											className: "text-xs font-medium text-slate-600 dark:text-slate-300",
+											children: "GitHub 版本检测与更新"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+											className: "text-xs font-mono-tabular text-slate-500 dark:text-slate-400",
+											children: [
+												"当前版本 v",
+												"1.0.0",
+												" · ",
+												isNativeAndroid ? "Android 版" : "Web 版"
+											]
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-col sm:flex-row gap-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											id: "github-repo-input",
+											type: "text",
+											value: githubRepo,
+											onChange: (e) => setGithubRepo(e.target.value),
+											placeholder: "输入仓库，如：用户名/SMD-Lab",
+											className: "flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: checkingUpdate,
+											onClick: () => void handleCheckUpdate(),
+											className: "min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg btn-accent text-xs font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0",
+											children: [checkingUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? "检测中..." : "检测更新" })]
+										})]
+									}),
+									updateError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-start gap-2 p-3 rounded-lg bg-rose-50 dark:bg-[#1F141A] border border-rose-200 dark:border-rose-500/35 text-xs text-rose-700 dark:text-rose-300",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0 mt-0.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "leading-relaxed",
+											children: updateError
+										})]
+									}),
+									updateResult && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] space-y-2.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center justify-between gap-2",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex items-center gap-2 min-w-0",
+													children: [updateResult.hasUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-4 h-4 text-accent shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 text-emerald-500 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-semibold text-slate-900 dark:text-slate-100 truncate",
+														children: updateResult.hasUpdate ? `发现新版本 ${updateResult.tagName}` : `当前已是最新版本 (${updateResult.tagName})`
+													})]
+												}), updateResult.publishedAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													className: "text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400 shrink-0",
+													children: updateResult.publishedAt.slice(0, 10)
+												})]
+											}),
+											updateResult.releaseNotes && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[11px] text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed max-h-24 overflow-y-auto",
+												children: updateResult.releaseNotes
+											}),
+											updateResult.apkAsset && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400",
+												children: [
+													"安装包：",
+													updateResult.apkAsset.name,
+													" (",
+													formatBytes(updateResult.apkAsset.sizeBytes),
+													")"
+												]
+											}),
+											downloadingUpdate && downloadProgress !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "space-y-1",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+													className: "flex justify-between text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400",
+													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "正在下载更新包..." }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [downloadProgress, "%"] })]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+													className: "h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#1E2A3B] overflow-hidden",
+													children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														className: "h-full bg-[var(--accent-bg)] transition-all",
+														style: { width: `${downloadProgress}%` }
+													})
+												})]
+											}),
+											downloadNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+												className: "text-[11px] text-emerald-600 dark:text-emerald-400",
+												children: downloadNotice
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center gap-2 pt-0.5",
+												children: [(updateResult.hasUpdate || updateResult.apkAsset) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+													type: "button",
+													disabled: downloadingUpdate,
+													onClick: () => void handleDownloadUpdate(),
+													className: `min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap ${updateResult.hasUpdate ? "btn-accent" : "bg-white dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E2A3B]"}`,
+													children: [downloadingUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: downloadingUpdate ? "正在下载..." : !updateResult.hasUpdate ? "重新下载安装包" : updateResult.apkAsset ? isNativeAndroid ? "立即下载并安装更新" : "直接下载新版 APK" : "下载 Release 更新包" })]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+													href: updateResult.releasePageUrl,
+													target: "_blank",
+													rel: "noopener noreferrer",
+													className: "min-h-[38px] inline-flex items-center px-3 py-1.5 rounded-lg bg-white dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap",
+													children: "查看发布详情"
+												})]
+											})
+										]
+									})
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "space-y-2.5 pt-4 border-t border-slate-200 dark:border-[#233044]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+									className: "text-xs font-medium text-slate-600 dark:text-slate-300 block",
+									children: "硬件与字典配置项"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onChangeTab("esp32"),
+											className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1A2535] cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lightbulb, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "ESP32 接口" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onChangeTab("nas"),
+											className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1A2535] cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "NAS 同步" })]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: () => onChangeTab("dictionaries"),
+											className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1A2535] cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SlidersHorizontal, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "类型与封装" })]
+										})
+									]
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-[#233044]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "当前引擎：SQLite 本地存储" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "font-mono-tabular",
+									children: [
+										"已存 ",
+										componentsCount,
+										" 项元件"
+									]
+								})]
+							})
+						]
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-[#233044]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "当前引擎：SQLite 本地存储" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "font-mono-tabular",
-							children: [
-								"已存 ",
-								componentsCount,
-								" 项元件"
-							]
-						})]
+					activeTab === "esp32" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Esp32SettingsView, {
+						config: esp32Config,
+						logs: dispatchLogs,
+						onSaveConfig: onSaveEsp32Config,
+						onTestDispatch: onTestEsp32Dispatch
+					}),
+					activeTab === "nas" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NasSyncView, {
+						nasConfig,
+						componentsCount,
+						onConfigUpdated: onNasConfigUpdated,
+						onDataChanged,
+						onToast
+					}),
+					activeTab === "dictionaries" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DictionariesView, {
+						customTypes: dictionaries.customTypes,
+						customPackages: dictionaries.customPackages,
+						customTolerances: dictionaries.customTolerances,
+						onAddType,
+						onRemoveType,
+						onAddPackage,
+						onRemovePackage,
+						onAddTolerance,
+						onRemoveTolerance
 					})
 				]
 			})]
@@ -23074,7 +23478,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-BuuqiHAA.js"), []), __vitePreload(() => import("./build-9f0GuLKD.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-BFgaGryy.js"), []), __vitePreload(() => import("./build-BSaA4QQC.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -25921,18 +26325,6 @@ var PAGE_TITLES = {
 	transactions: {
 		section: "出入库流水",
 		desc: "记录每一笔入库、出库与盘点调整明细"
-	},
-	dictionaries: {
-		section: "类型与封装字典",
-		desc: "自由扩展自定义贴片元件类型、封装尺寸与精度标准"
-	},
-	esp32: {
-		section: "ESP32 灯光设置",
-		desc: "配置控制器接口地址、RGB 配色模板与直连/代理模式"
-	},
-	nas: {
-		section: "NAS 与 SQLite 数据库",
-		desc: "同步数据到个人 NAS 服务器，或导出导入 .db 数据库文件"
 	}
 };
 var EMPTY_ESP32 = {
@@ -25962,6 +26354,11 @@ function LabWorkspace() {
 	const [activeTab, setActiveTab] = (0, import_react.useState)("inventory");
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [settingsOpen, setSettingsOpen] = (0, import_react.useState)(false);
+	const [settingsTab, setSettingsTab] = (0, import_react.useState)("general");
+	const openSettingsModal = (0, import_react.useCallback)((tab = "general") => {
+		setSettingsTab(tab);
+		setSettingsOpen(true);
+	}, []);
 	const [components, setComponents] = (0, import_react.useState)([]);
 	const [transactions, setTransactions] = (0, import_react.useState)([]);
 	const [dispatchLogs, setDispatchLogs] = (0, import_react.useState)([]);
@@ -26287,8 +26684,8 @@ function LabWorkspace() {
 	};
 	const handleLocateComponent = async (item, mode, colorOverride) => {
 		if (!esp32Config.endpointUrl.trim()) {
-			showToast("error", "尚未配置 ESP32 接口地址，已为您打开设置页。");
-			setActiveTab("esp32");
+			showToast("error", "尚未配置 ESP32 接口地址，已为您打开灯光设置。");
+			openSettingsModal("esp32");
 			return;
 		}
 		const colorHex = colorOverride || esp32Config.defaultColorHex;
@@ -26357,7 +26754,7 @@ function LabWorkspace() {
 				onSelectTab: setActiveTab,
 				lowStockCount,
 				lastNasSyncStatus: nasConfig.lastSyncStatus,
-				onOpenSettings: () => setSettingsOpen(true)
+				onOpenSettings: () => openSettingsModal("general")
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex-1 min-w-0 flex flex-col",
@@ -26399,7 +26796,7 @@ function LabWorkspace() {
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 								type: "button",
-								onClick: () => setSettingsOpen(true),
+								onClick: () => openSettingsModal("general"),
 								title: "系统设置",
 								className: "min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -26486,30 +26883,6 @@ function LabWorkspace() {
 						activeTab === "transactions" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionsView, {
 							transactions,
 							loading
-						}),
-						activeTab === "dictionaries" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DictionariesView, {
-							customTypes: dictionaries.customTypes,
-							customPackages: dictionaries.customPackages,
-							customTolerances: dictionaries.customTolerances,
-							onAddType: handleAddCustomType,
-							onRemoveType: handleRemoveCustomType,
-							onAddPackage: handleAddCustomPackage,
-							onRemovePackage: handleRemoveCustomPackage,
-							onAddTolerance: handleAddCustomTolerance,
-							onRemoveTolerance: handleRemoveCustomTolerance
-						}),
-						activeTab === "esp32" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Esp32SettingsView, {
-							config: esp32Config,
-							logs: dispatchLogs,
-							onSaveConfig: handleSaveEsp32Config,
-							onTestDispatch: handleTestDispatch
-						}),
-						activeTab === "nas" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NasSyncView, {
-							nasConfig,
-							componentsCount: components.length,
-							onConfigUpdated: setNasConfig,
-							onDataChanged: reloadAll,
-							onToast: showToast
 						})
 					]
 				})]
@@ -26520,13 +26893,29 @@ function LabWorkspace() {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SystemSettingsModal, {
 				open: settingsOpen,
+				activeTab: settingsTab,
+				onChangeTab: setSettingsTab,
 				themeMode,
 				accentScheme,
 				resolvedDark,
 				componentsCount: components.length,
 				onChangeThemeMode: setThemeMode,
 				onChangeAccent: setAccentScheme,
-				onNavigateTab: setActiveTab,
+				dictionaries,
+				onAddType: handleAddCustomType,
+				onRemoveType: handleRemoveCustomType,
+				onAddPackage: handleAddCustomPackage,
+				onRemovePackage: handleRemoveCustomPackage,
+				onAddTolerance: handleAddCustomTolerance,
+				onRemoveTolerance: handleRemoveCustomTolerance,
+				esp32Config,
+				dispatchLogs,
+				onSaveEsp32Config: handleSaveEsp32Config,
+				onTestEsp32Dispatch: handleTestDispatch,
+				nasConfig,
+				onNasConfigUpdated: setNasConfig,
+				onDataChanged: reloadAll,
+				onToast: showToast,
 				onClose: () => setSettingsOpen(false)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ComponentFormModal, {

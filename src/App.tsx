@@ -20,6 +20,7 @@ import {
   type Esp32Config,
   type NasConfig,
   type NavTab,
+  type SettingsTab,
   type StockAction,
   type StockTransaction,
   type UserDictionaries,
@@ -42,9 +43,6 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { InventoryView } from './components/InventoryView';
 import { IbomViewerView } from './components/IbomViewerView';
 import { TransactionsView } from './components/TransactionsView';
-import { DictionariesView } from './components/DictionariesView';
-import { Esp32SettingsView } from './components/Esp32SettingsView';
-import { NasSyncView } from './components/NasSyncView';
 import { SystemSettingsModal } from './components/SystemSettingsModal';
 import {
   ComponentFormModal,
@@ -75,18 +73,6 @@ const PAGE_TITLES: Record<NavTab, { section: string; desc: string }> = {
   transactions: {
     section: '出入库流水',
     desc: '记录每一笔入库、出库与盘点调整明细',
-  },
-  dictionaries: {
-    section: '类型与封装字典',
-    desc: '自由扩展自定义贴片元件类型、封装尺寸与精度标准',
-  },
-  esp32: {
-    section: 'ESP32 灯光设置',
-    desc: '配置控制器接口地址、RGB 配色模板与直连/代理模式',
-  },
-  nas: {
-    section: 'NAS 与 SQLite 数据库',
-    desc: '同步数据到个人 NAS 服务器，或导出导入 .db 数据库文件',
   },
 };
 
@@ -127,6 +113,12 @@ function LabWorkspace() {
   const [activeTab, setActiveTab] = useState<NavTab>('inventory');
   const [loading, setLoading] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
+
+  const openSettingsModal = useCallback((tab: SettingsTab = 'general') => {
+    setSettingsTab(tab);
+    setSettingsOpen(true);
+  }, []);
 
   const [components, setComponents] = useState<ComponentItem[]>([]);
   const [transactions, setTransactions] = useState<StockTransaction[]>([]);
@@ -533,8 +525,8 @@ function LabWorkspace() {
     colorOverride?: string
   ) => {
     if (!esp32Config.endpointUrl.trim()) {
-      showToast('error', '尚未配置 ESP32 接口地址，已为您打开设置页。');
-      setActiveTab('esp32');
+      showToast('error', '尚未配置 ESP32 接口地址，已为您打开灯光设置。');
+      openSettingsModal('esp32');
       return;
     }
 
@@ -627,7 +619,7 @@ function LabWorkspace() {
         onSelectTab={setActiveTab}
         lowStockCount={lowStockCount}
         lastNasSyncStatus={nasConfig.lastSyncStatus}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={() => openSettingsModal('general')}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
@@ -667,7 +659,7 @@ function LabWorkspace() {
             {/* 系统设置按钮 */}
             <button
               type="button"
-              onClick={() => setSettingsOpen(true)}
+              onClick={() => openSettingsModal('general')}
               title="系统设置"
               className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -765,39 +757,6 @@ function LabWorkspace() {
           {activeTab === 'transactions' && (
             <TransactionsView transactions={transactions} loading={loading} />
           )}
-
-          {activeTab === 'dictionaries' && (
-            <DictionariesView
-              customTypes={dictionaries.customTypes}
-              customPackages={dictionaries.customPackages}
-              customTolerances={dictionaries.customTolerances}
-              onAddType={handleAddCustomType}
-              onRemoveType={handleRemoveCustomType}
-              onAddPackage={handleAddCustomPackage}
-              onRemovePackage={handleRemoveCustomPackage}
-              onAddTolerance={handleAddCustomTolerance}
-              onRemoveTolerance={handleRemoveCustomTolerance}
-            />
-          )}
-
-          {activeTab === 'esp32' && (
-            <Esp32SettingsView
-              config={esp32Config}
-              logs={dispatchLogs}
-              onSaveConfig={handleSaveEsp32Config}
-              onTestDispatch={handleTestDispatch}
-            />
-          )}
-
-          {activeTab === 'nas' && (
-            <NasSyncView
-              nasConfig={nasConfig}
-              componentsCount={components.length}
-              onConfigUpdated={setNasConfig}
-              onDataChanged={reloadAll}
-              onToast={showToast}
-            />
-          )}
         </main>
       </div>
 
@@ -807,13 +766,29 @@ function LabWorkspace() {
       {/* Modals & Drawers */}
       <SystemSettingsModal
         open={settingsOpen}
+        activeTab={settingsTab}
+        onChangeTab={setSettingsTab}
         themeMode={themeMode}
         accentScheme={accentScheme}
         resolvedDark={resolvedDark}
         componentsCount={components.length}
         onChangeThemeMode={setThemeMode}
         onChangeAccent={setAccentScheme}
-        onNavigateTab={setActiveTab}
+        dictionaries={dictionaries}
+        onAddType={handleAddCustomType}
+        onRemoveType={handleRemoveCustomType}
+        onAddPackage={handleAddCustomPackage}
+        onRemovePackage={handleRemoveCustomPackage}
+        onAddTolerance={handleAddCustomTolerance}
+        onRemoveTolerance={handleRemoveCustomTolerance}
+        esp32Config={esp32Config}
+        dispatchLogs={dispatchLogs}
+        onSaveEsp32Config={handleSaveEsp32Config}
+        onTestEsp32Dispatch={handleTestDispatch}
+        nasConfig={nasConfig}
+        onNasConfigUpdated={setNasConfig}
+        onDataChanged={reloadAll}
+        onToast={showToast}
         onClose={() => setSettingsOpen(false)}
       />
 
