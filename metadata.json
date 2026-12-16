@@ -1,0 +1,6 @@
+{
+  "name": "SMD Lab Inventory",
+  "description": "个人电子爱好者贴片电子元件库存管理系统，支持自定义类型/封装、元件精度与实物图、入库出库盘点及 ESP32 RGB 亮灯找料联动。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

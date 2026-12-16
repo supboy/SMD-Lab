@@ -1,0 +1,270 @@
+import type { ComponentItem, Esp32Config } from '../types/inventory';
+import { isStandaloneLocalMode } from '../lib/apiClient';
+
+export function hexToRgb(hex: string): { r: number; g: number; b: number } {
+  const clean = hex.replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(clean)) {
+    return { r: 20, g: 184, b: 166 };
+  }
+  return {
+    r: parseInt(clean.slice(0, 2), 16),
+    g: parseInt(clean.slice(2, 4), 16),
+    b: parseInt(clean.slice(4, 6), 16),
+  };
+}
+
+export interface TemplateContext {
+  binCode: string;
+  mode: 'on' | 'off';
+  colorHex: string;
+  duration: number;
+  type: string;
+  packageName: string;
+  value: string;
+  tolerance: string;
+  partNumber: string;
+  quantity: number;
+}
+
+export function renderEsp32Template(template: string, ctx: TemplateContext): string {
+  const { r, g, b } = hexToRgb(ctx.colorHex);
+  const replacements: Record<string, string> = {
+    '{{binCode}}': ctx.binCode,
+    '{{mode}}': ctx.mode,
+    '{{r}}': String(ctx.mode === 'off' ? 0 : r),
+    '{{g}}': String(ctx.mode === 'off' ? 0 : g),
+    '{{b}}': String(ctx.mode === 'off' ? 0 : b),
+    '{{colorHex}}': ctx.mode === 'off' ? '#000000' : ctx.colorHex,
+    '{{duration}}': String(ctx.mode === 'off' ? 0 : ctx.duration),
+    '{{type}}': ctx.type,
+    '{{package}}': ctx.packageName,
+    '{{value}}': ctx.value,
+    '{{tolerance}}': ctx.tolerance,
+    '{{partNumber}}': ctx.partNumber,
+    '{{quantity}}': String(ctx.quantity),
+  };
+
+  let output = template;
+  for (const [token, val] of Object.entries(replacements)) {
+    output = output.split(token).join(val);
+  }
+  return output;
+}
+
+export interface DispatchResult {
+  status: 'success' | 'error' | 'sent_opaque';
+  httpStatus: number;
+  latencyMs: number;
+  message: string;
+}
+
+export function buildComponentContext(
+  component: Pick<ComponentItem, 'binCode' | 'type' | 'package' | 'value' | 'tolerance' | 'partNumber' | 'quantity'>,
+  mode: 'on' | 'off',
+  colorHex: string,
+  duration: number
+): TemplateContext {
+  return {
+    binCode: component.binCode,
+    mode,
+    colorHex,
+    duration,
+    type: component.type,
+    packageName: component.package,
+    value: component.value,
+    tolerance: component.tolerance,
+    partNumber: component.partNumber,
+    quantity: component.quantity,
+  };
+}
+
+export async function dispatchEsp32Locator(
+  config: Esp32Config,
+  ctx: TemplateContext
+): Promise<DispatchResult> {
+  const rawUrl = config.endpointUrl.trim();
+  if (!rawUrl) {
+    return {
+      status: 'error',
+      httpStatus: 0,
+      latencyMs: 0,
+      message: '请先在「ESP32 灯光」中填写控制器接口 URL。',
+    };
+  }
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    return {
+      status: 'error',
+      httpStatus: 0,
+      latencyMs: 0,
+      message: 'ESP32 接口 URL 格式无效，需包含 http:// 或 https://。',
+    };
+  }
+
+  if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
+    return {
+      status: 'error',
+      httpStatus: 0,
+      latencyMs: 0,
+      message: '仅支持 http:// 或 https:// 协议。',
+    };
+  }
+
+  const template = ctx.mode === 'off' ? config.offPayloadTemplate : config.onPayloadTemplate;
+  const renderedPayload = renderEsp32Template(template, ctx);
+
+  let parsedHeaders: Record<string, string> = {};
+  if (config.customHeadersJson.trim()) {
+    try {
+      const h = JSON.parse(config.customHeadersJson);
+      if (h && typeof h === 'object' && !Array.isArray(h)) {
+        for (const [k, v] of Object.entries(h as Record<string, unknown>)) {
+          if (typeof v === 'string') parsedHeaders[k] = v;
+        }
+      }
+    } catch {
+      return {
+        status: 'error',
+        httpStatus: 0,
+        latencyMs: 0,
+        message: '自定义请求头 JSON 格式有误，请检查后重试。',
+      };
+    }
+  }
+
+  let finalUrl = parsedUrl.toString();
+  if (config.method === 'GET') {
+    const u = new URL(finalUrl);
+    const { r, g, b } = hexToRgb(ctx.colorHex);
+    u.searchParams.set('bin', ctx.binCode);
+    u.searchParams.set('mode', ctx.mode);
+    u.searchParams.set('r', String(ctx.mode === 'off' ? 0 : r));
+    u.searchParams.set('g', String(ctx.mode === 'off' ? 0 : g));
+    u.searchParams.set('b', String(ctx.mode === 'off' ? 0 : b));
+    u.searchParams.set('duration', String(ctx.mode === 'off' ? 0 : ctx.duration));
+    finalUrl = u.toString();
+  }
+
+  if (config.dispatchMode === 'proxy' && !isStandaloneLocalMode()) {
+    const resp = await fetch('/api/dispatch-bin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: finalUrl,
+        method: config.method,
+        headers: parsedHeaders,
+        body: config.method === 'GET' ? undefined : renderedPayload,
+      }),
+    });
+
+    const data = (await resp.json()) as {
+      ok?: boolean;
+      httpStatus?: number;
+      latencyMs?: number;
+      responsePreview?: string;
+      error?: string;
+    };
+
+    if (!resp.ok || !data.ok) {
+      return {
+        status: 'error',
+        httpStatus: data.httpStatus ?? resp.status,
+        latencyMs: data.latencyMs ?? 0,
+        message: data.error || data.responsePreview || `接口返回状态 ${data.httpStatus ?? resp.status}`,
+      };
+    }
+
+    return {
+      status: 'success',
+      httpStatus: data.httpStatus ?? 200,
+      latencyMs: data.latencyMs ?? 0,
+      message: data.responsePreview || '已成功发送至接口',
+    };
+  }
+
+  const startedAt = performance.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const reqHeaders: Record<string, string> = { ...parsedHeaders };
+    if (
+      config.method !== 'GET' &&
+      !Object.keys(reqHeaders).some((k) => k.toLowerCase() === 'content-type')
+    ) {
+      reqHeaders['Content-Type'] = 'application/json';
+    }
+
+    const resp = await fetch(finalUrl, {
+      method: config.method,
+      headers: reqHeaders,
+      body: config.method === 'GET' ? undefined : renderedPayload,
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    const latencyMs = Math.round(performance.now() - startedAt);
+    const preview = (await resp.text()).slice(0, 200);
+    if (!resp.ok) {
+      return {
+        status: 'error',
+        httpStatus: resp.status,
+        latencyMs,
+        message: preview || `ESP32 返回 HTTP ${resp.status}`,
+      };
+    }
+    return {
+      status: 'success',
+      httpStatus: resp.status,
+      latencyMs,
+      message: preview || `HTTP ${resp.status} OK`,
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    if (err instanceof TypeError) {
+      try {
+        const opaqueStart = performance.now();
+        await fetch(finalUrl, {
+          method: config.method === 'PUT' ? 'POST' : config.method,
+          mode: 'no-cors',
+          headers: config.method === 'GET' ? undefined : { 'Content-Type': 'text/plain' },
+          body: config.method === 'GET' ? undefined : renderedPayload,
+        });
+        const latencyMs = Math.round(performance.now() - opaqueStart);
+        return {
+          status: 'sent_opaque',
+          httpStatus: 0,
+          latencyMs,
+          message:
+            '信号已以兼容模式发往局域网 ESP32（设备未返回 CORS 响应头，请观察灯珠是否亮起）。',
+        };
+      } catch {
+        const isMixedContent =
+          typeof window !== 'undefined' &&
+          window.location.protocol === 'https:' &&
+          parsedUrl.protocol === 'http:';
+        return {
+          status: 'error',
+          httpStatus: 0,
+          latencyMs: Math.round(performance.now() - startedAt),
+          message: isMixedContent
+            ? '当前网页运行在 HTTPS 环境，浏览器拦截了明文 HTTP 局域网请求。请为 ESP32 配置 HTTPS/内网穿透并切换至服务端代理，或在浏览器站点设置中允许不安全内容。'
+            : '无法连接局域网 ESP32，请确认设备在线且与当前终端处于同一 Wi-Fi 下。',
+        };
+      }
+    }
+
+    return {
+      status: 'error',
+      httpStatus: 0,
+      latencyMs: Math.round(performance.now() - startedAt),
+      message:
+        err instanceof Error && err.name === 'AbortError'
+          ? '请求局域网 ESP32 超时（6秒），请检查 IP 地址或设备供电。'
+          : err instanceof Error
+            ? err.message
+            : '局域网直连失败',
+    };
+  }
+}

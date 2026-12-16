@@ -1,0 +1,263 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidPhotoUrl(url) {
+      return url is string && url.size() <= 500 && (url == '' || url.matches('^https?://.*'));
+    }
+
+    function isValidComponent(data) {
+      return data.keys().hasAll([
+          'ownerId', 'type', 'package', 'value', 'tolerance', 'binCode',
+          'partNumber', 'brand', 'quantity', 'minStock', 'hasPhoto',
+          'photoUrl', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'type', 'package', 'value', 'tolerance', 'binCode',
+          'partNumber', 'brand', 'quantity', 'minStock', 'hasPhoto',
+          'photoUrl', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.type is string && data.type.size() >= 1 && data.type.size() <= 60
+        && data.package is string && data.package.size() >= 1 && data.package.size() <= 40
+        && data.value is string && data.value.size() >= 1 && data.value.size() <= 80
+        && data.tolerance is string && data.tolerance.size() >= 1 && data.tolerance.size() <= 40
+        && data.binCode is string && data.binCode.size() >= 1 && data.binCode.size() <= 60
+        && data.partNumber is string && data.partNumber.size() <= 80
+        && data.brand is string && data.brand.size() <= 60
+        && data.quantity is number && data.quantity >= 0 && data.quantity <= 10000000
+        && data.minStock is number && data.minStock >= 0 && data.minStock <= 10000000
+        && data.hasPhoto is bool
+        && isValidPhotoUrl(data.photoUrl)
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidComponentPhoto(data, componentId) {
+      return data.keys().hasAll(['ownerId', 'componentId', 'imageData', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'componentId', 'imageData', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.componentId is string && isValidId(data.componentId) && data.componentId == componentId
+        && data.imageData is string && data.imageData.size() >= 20 && data.imageData.size() <= 120000
+        && data.imageData.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStringArray(arr, maxLen, itemMaxSize) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= itemMaxSize));
+    }
+
+    function isValidDictionary(data) {
+      return data.keys().hasAll(['ownerId', 'customTypes', 'customPackages', 'customTolerances', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'customTypes', 'customPackages', 'customTolerances', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && isValidStringArray(data.customTypes, 50, 60)
+        && isValidStringArray(data.customPackages, 80, 40)
+        && isValidStringArray(data.customTolerances, 40, 40)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+          'ownerId', 'componentId', 'componentSummary', 'binCode',
+          'action', 'delta', 'beforeQty', 'afterQty', 'reason', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'componentId', 'componentSummary', 'binCode',
+          'action', 'delta', 'beforeQty', 'afterQty', 'reason', 'createdAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.componentId is string && isValidId(data.componentId)
+        && data.componentSummary is string && data.componentSummary.size() >= 1 && data.componentSummary.size() <= 160
+        && data.binCode is string && data.binCode.size() >= 1 && data.binCode.size() <= 60
+        && data.action in ['IN', 'OUT', 'ADJUST']
+        && data.delta is number && data.delta >= -10000000 && data.delta <= 10000000
+        && data.beforeQty is number && data.beforeQty >= 0 && data.beforeQty <= 10000000
+        && data.afterQty is number && data.afterQty >= 0 && data.afterQty <= 10000000
+        && data.reason is string && data.reason.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidEsp32Config(data) {
+      return data.keys().hasAll([
+          'ownerId', 'endpointUrl', 'dispatchMode', 'method',
+          'customHeadersJson', 'defaultColorHex', 'durationSec',
+          'onPayloadTemplate', 'offPayloadTemplate', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'endpointUrl', 'dispatchMode', 'method',
+          'customHeadersJson', 'defaultColorHex', 'durationSec',
+          'onPayloadTemplate', 'offPayloadTemplate', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.endpointUrl is string && data.endpointUrl.size() <= 500
+        && (data.endpointUrl == '' || data.endpointUrl.matches('^https?://.*'))
+        && data.dispatchMode in ['direct', 'proxy']
+        && data.method in ['POST', 'PUT', 'GET']
+        && data.customHeadersJson is string && data.customHeadersJson.size() <= 1000
+        && data.defaultColorHex is string && data.defaultColorHex.size() == 7 && data.defaultColorHex.matches('^#[0-9a-fA-F]{6}$')
+        && data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 3600
+        && data.onPayloadTemplate is string && data.onPayloadTemplate.size() >= 1 && data.onPayloadTemplate.size() <= 1500
+        && data.offPayloadTemplate is string && data.offPayloadTemplate.size() >= 1 && data.offPayloadTemplate.size() <= 1500
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDispatchLog(data) {
+      return data.keys().hasAll([
+          'ownerId', 'componentId', 'binCode', 'actionMode', 'dispatchMode',
+          'colorHex', 'status', 'httpStatus', 'latencyMs', 'message', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'componentId', 'binCode', 'actionMode', 'dispatchMode',
+          'colorHex', 'status', 'httpStatus', 'latencyMs', 'message', 'createdAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.componentId is string && data.componentId.size() <= 128
+        && data.binCode is string && data.binCode.size() >= 1 && data.binCode.size() <= 60
+        && data.actionMode in ['on', 'off', 'test']
+        && data.dispatchMode in ['direct', 'proxy']
+        && data.colorHex is string && data.colorHex.size() <= 20
+        && data.status in ['success', 'error', 'sent_opaque']
+        && data.httpStatus is number && data.httpStatus >= 0 && data.httpStatus <= 999
+        && data.latencyMs is number && data.latencyMs >= 0 && data.latencyMs <= 120000
+        && data.message is string && data.message.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    // 4. User-Scoped Collections
+    match /users/{userId} {
+      match /components/{componentId} {
+        allow get: if isValidId(userId) && isValidId(componentId) && isOwner(userId) && existing().ownerId == userId;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(componentId) && isOwner(userId)
+          && isValidComponent(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(componentId) && isOwner(userId)
+          && existing().ownerId == userId
+          && isValidComponent(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            // Action 1: Stock Inbound / Outbound / Adjustment
+            incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt'])
+            ||
+            // Action 2: Edit component fields & metadata
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'type', 'package', 'value', 'tolerance', 'binCode',
+              'partNumber', 'brand', 'quantity', 'minStock',
+              'hasPhoto', 'photoUrl', 'notes', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(componentId) && isOwner(userId) && existing().ownerId == userId;
+      }
+
+      match /componentPhotos/{componentId} {
+        allow get: if isValidId(userId) && isValidId(componentId) && isOwner(userId) && existing().ownerId == userId;
+        allow list: if false;
+        allow create: if isValidId(userId) && isValidId(componentId) && isOwner(userId)
+          && isValidComponentPhoto(incoming(), componentId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId)/components/$(componentId));
+        allow update: if isValidId(userId) && isValidId(componentId) && isOwner(userId)
+          && existing().ownerId == userId
+          && isValidComponentPhoto(incoming(), componentId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().componentId == existing().componentId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['imageData', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(componentId) && isOwner(userId) && existing().ownerId == userId;
+      }
+
+      match /meta/dictionaries {
+        allow get: if isValidId(userId) && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId) && isOwner(userId)
+          && isValidDictionary(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isOwner(userId)
+          && existing().ownerId == userId
+          && isValidDictionary(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'customTypes', 'customPackages', 'customTolerances', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /meta/esp32Config {
+        allow get: if isValidId(userId) && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId) && isOwner(userId)
+          && isValidEsp32Config(incoming())
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isOwner(userId)
+          && existing().ownerId == userId
+          && isValidEsp32Config(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'endpointUrl', 'dispatchMode', 'method', 'customHeadersJson',
+            'defaultColorHex', 'durationSec', 'onPayloadTemplate',
+            'offPayloadTemplate', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /transactions/{transactionId} {
+        allow get: if isValidId(userId) && isValidId(transactionId) && isOwner(userId) && existing().ownerId == userId;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(transactionId) && isOwner(userId)
+          && isValidTransaction(incoming())
+          && incoming().createdAt == request.time;
+        allow update, delete: if false;
+      }
+
+      match /dispatchLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId) && existing().ownerId == userId;
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId) && isOwner(userId)
+          && isValidDispatchLog(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId) && existing().ownerId == userId;
+      }
+    }
+  }
+}

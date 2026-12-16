@@ -1,0 +1,370 @@
+{
+  "entities": {
+    "Component": {
+      "title": "SMD Electronic Component",
+      "description": "An electronic component record stored in the user's personal inventory.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Component type (e.g., 贴片电容, 贴片电阻, or custom)"
+        },
+        "package": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Component footprint/package (e.g., 0603, 0805, 0204)"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Component electrical value (e.g., 100nF / 50V, 10kΩ)"
+        },
+        "tolerance": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Component precision/tolerance (e.g., ±1%, ±5%, C0G/NP0)"
+        },
+        "binCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Storage bin/slot identifier for ESP32 RGB locator"
+        },
+        "partNumber": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "minStock": {
+          "type": "number"
+        },
+        "hasPhoto": {
+          "type": "boolean"
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "type",
+        "package",
+        "value",
+        "tolerance",
+        "binCode",
+        "partNumber",
+        "brand",
+        "quantity",
+        "minStock",
+        "hasPhoto",
+        "photoUrl",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ComponentPhoto": {
+      "title": "Component Photo",
+      "description": "Compressed thumbnail photo stored separately from the main component list.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "componentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "imageData": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "componentId", "imageData", "updatedAt"]
+    },
+    "UserDictionary": {
+      "title": "User Custom Dictionaries",
+      "description": "User-defined component types, packages, and tolerances.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customTypes": {
+          "type": "array"
+        },
+        "customPackages": {
+          "type": "array"
+        },
+        "customTolerances": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "customTypes", "customPackages", "customTolerances", "updatedAt"]
+    },
+    "StockTransaction": {
+      "title": "Stock Transaction",
+      "description": "Immutable inbound, outbound, and stock adjustment ledger entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "componentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "componentSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "binCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "action": {
+          "type": "string",
+          "enum": ["IN", "OUT", "ADJUST"]
+        },
+        "delta": {
+          "type": "number"
+        },
+        "beforeQty": {
+          "type": "number"
+        },
+        "afterQty": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "componentId",
+        "componentSummary",
+        "binCode",
+        "action",
+        "delta",
+        "beforeQty",
+        "afterQty",
+        "reason",
+        "createdAt"
+      ]
+    },
+    "Esp32Config": {
+      "title": "ESP32 RGB Locator Configuration",
+      "description": "User settings for ESP32 RGB LED rack API endpoint and payload templates.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "endpointUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "dispatchMode": {
+          "type": "string",
+          "enum": ["direct", "proxy"]
+        },
+        "method": {
+          "type": "string",
+          "enum": ["POST", "PUT", "GET"]
+        },
+        "customHeadersJson": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "defaultColorHex": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "onPayloadTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "offPayloadTemplate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "endpointUrl",
+        "dispatchMode",
+        "method",
+        "customHeadersJson",
+        "defaultColorHex",
+        "durationSec",
+        "onPayloadTemplate",
+        "offPayloadTemplate",
+        "updatedAt"
+      ]
+    },
+    "DispatchLog": {
+      "title": "ESP32 Dispatch Log",
+      "description": "History of ESP32 RGB bin locator calls.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "componentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "binCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "actionMode": {
+          "type": "string",
+          "enum": ["on", "off", "test"]
+        },
+        "dispatchMode": {
+          "type": "string",
+          "enum": ["direct", "proxy"]
+        },
+        "colorHex": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["success", "error", "sent_opaque"]
+        },
+        "httpStatus": {
+          "type": "number"
+        },
+        "latencyMs": {
+          "type": "number"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "componentId",
+        "binCode",
+        "actionMode",
+        "dispatchMode",
+        "colorHex",
+        "status",
+        "httpStatus",
+        "latencyMs",
+        "message",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/components/{componentId}": {
+      "schema": { "$ref": "#/entities/Component" },
+      "description": "SMD electronic components owned by the authenticated user."
+    },
+    "/users/{userId}/componentPhotos/{componentId}": {
+      "schema": { "$ref": "#/entities/ComponentPhoto" },
+      "description": "Compressed real component thumbnail photos separated for fast list queries."
+    },
+    "/users/{userId}/meta/dictionaries": {
+      "schema": { "$ref": "#/entities/UserDictionary" },
+      "description": "User custom component types, packages, and tolerances."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/StockTransaction" },
+      "description": "Append-only stock inbound, outbound, and adjustment ledger."
+    },
+    "/users/{userId}/meta/esp32Config": {
+      "schema": { "$ref": "#/entities/Esp32Config" },
+      "description": "ESP32 RGB indicator API endpoint and payload template configuration."
+    },
+    "/users/{userId}/dispatchLogs/{logId}": {
+      "schema": { "$ref": "#/entities/DispatchLog" },
+      "description": "ESP32 RGB indicator call history logs."
+    }
+  }
+}
