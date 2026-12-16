@@ -1,5 +1,6 @@
 import {
   Boxes,
+  FileCode2,
   History,
   SlidersHorizontal,
   Lightbulb,
@@ -14,10 +15,11 @@ interface MobileBottomNavProps {
 
 const MOBILE_TABS: { id: NavTab; label: string; icon: typeof Boxes }[] = [
   { id: 'inventory', label: '库存', icon: Boxes },
+  { id: 'bom', label: 'iBOM', icon: FileCode2 },
   { id: 'transactions', label: '流水', icon: History },
   { id: 'dictionaries', label: '字典', icon: SlidersHorizontal },
-  { id: 'esp32', label: 'ESP32', icon: Lightbulb },
-  { id: 'nas', label: 'NAS同步', icon: HardDrive },
+  { id: 'esp32', label: '灯光', icon: Lightbulb },
+  { id: 'nas', label: 'NAS', icon: HardDrive },
 ];
 
 export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps) {
@@ -26,7 +28,7 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
       aria-label="移动端底部导航"
       className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#101722]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#233044]"
     >
-      <div className="grid grid-cols-5 h-16">
+      <div className="grid grid-cols-6 h-16">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;

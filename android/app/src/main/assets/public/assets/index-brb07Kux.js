@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-ZsrTzrw4.js","assets/ort.bundle.min-BKn60INa.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-Bru3KUs4.js","assets/ort.bundle.min-B-OGPUX8.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -11673,6 +11673,26 @@ var Check = createLucideIcon("check", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ChevronLeft = createLucideIcon("chevron-left", [["path", {
+	d: "m15 18-6-6 6-6",
+	key: "1wnfg3"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ChevronRight = createLucideIcon("chevron-right", [["path", {
+	d: "m9 18 6-6-6-6",
+	key: "mthhwq"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var CircleAlert = createLucideIcon("circle-alert", [
 	["circle", {
 		cx: "12",
@@ -11710,6 +11730,28 @@ var CircleCheck = createLucideIcon("circle-check", [["circle", {
 	d: "m9 12 2 2 4-4",
 	key: "dzmm74"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var CircleX = createLucideIcon("circle-x", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "m15 9-6 6",
+		key: "1uzhvr"
+	}],
+	["path", {
+		d: "m9 9 6 6",
+		key: "z0biqf"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -11756,6 +11798,23 @@ var CloudUpload = createLucideIcon("cloud-upload", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Columns2 = createLucideIcon("columns-2", [["rect", {
+	width: "18",
+	height: "18",
+	x: "3",
+	y: "3",
+	rx: "2",
+	key: "afitv7"
+}], ["path", {
+	d: "M12 3v18",
+	key: "108xh3"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Database = createLucideIcon("database", [
 	["ellipse", {
 		cx: "12",
@@ -11791,6 +11850,45 @@ var Download = createLucideIcon("download", [
 	["path", {
 		d: "m7 10 5 5 5-5",
 		key: "brsn70"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Eye = createLucideIcon("eye", [["path", {
+	d: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0",
+	key: "1nclc0"
+}], ["circle", {
+	cx: "12",
+	cy: "12",
+	r: "3",
+	key: "1v7zrd"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var FileCode2 = createLucideIcon("file-code-2", [
+	["path", {
+		d: "M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4",
+		key: "1pf5j1"
+	}],
+	["path", {
+		d: "M14 2v4a2 2 0 0 0 2 2h4",
+		key: "tnqrlb"
+	}],
+	["path", {
+		d: "m5 12-3 3 3 3",
+		key: "oke12k"
+	}],
+	["path", {
+		d: "m9 18 3-3-3-3",
+		key: "112psh"
 	}]
 ]);
 /**
@@ -11955,6 +12053,57 @@ var Lightbulb = createLucideIcon("lightbulb", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Link2 = createLucideIcon("link-2", [
+	["path", {
+		d: "M9 17H7A5 5 0 0 1 7 7h2",
+		key: "8i5ue5"
+	}],
+	["path", {
+		d: "M15 7h2a5 5 0 1 1 0 10h-2",
+		key: "1b9ql8"
+	}],
+	["line", {
+		x1: "8",
+		x2: "16",
+		y1: "12",
+		y2: "12",
+		key: "1jonct"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ListChecks = createLucideIcon("list-checks", [
+	["path", {
+		d: "M13 5h8",
+		key: "a7qcls"
+	}],
+	["path", {
+		d: "M13 12h8",
+		key: "h98zly"
+	}],
+	["path", {
+		d: "M13 19h8",
+		key: "c3s6r1"
+	}],
+	["path", {
+		d: "m3 17 2 2 4-4",
+		key: "1jhpwq"
+	}],
+	["path", {
+		d: "m3 7 2 2 4-4",
+		key: "1obspn"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var LoaderCircle = createLucideIcon("loader-circle", [["path", {
 	d: "M21 12a9 9 0 1 1-6.219-8.56",
 	key: "13zald"
@@ -11999,6 +12148,37 @@ var Moon = createLucideIcon("moon", [["path", {
 	d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
 	key: "kfwtm"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PackageMinus = createLucideIcon("package-minus", [
+	["path", {
+		d: "M16 16h6",
+		key: "100bgy"
+	}],
+	["path", {
+		d: "M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14",
+		key: "e7tb2h"
+	}],
+	["path", {
+		d: "m7.5 4.27 9 5.15",
+		key: "1c824w"
+	}],
+	["polyline", {
+		points: "3.29 7 12 12 20.71 7",
+		key: "ousv84"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12",
+		y1: "22",
+		y2: "12",
+		key: "a4e8g8"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -16010,9 +16190,9 @@ var import_sql_wasm_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJ
 	});
 	else if (typeof exports === "object") exports["Module"] = initSqlJs;
 })))(), 1);
-var IDB_NAME = "smd_lab_client_sqlite";
-var IDB_STORE = "db_blobs";
-var IDB_KEY = "smd_inventory_v1";
+var IDB_NAME$1 = "smd_lab_client_sqlite";
+var IDB_STORE$1 = "db_blobs";
+var IDB_KEY$1 = "smd_inventory_v1";
 var sqlModulePromise = null;
 var dbPromise = null;
 var persistQueue = Promise.resolve();
@@ -16022,10 +16202,10 @@ function generateId() {
 }
 function openIdb() {
 	return new Promise((resolve, reject) => {
-		const req = indexedDB.open(IDB_NAME, 1);
+		const req = indexedDB.open(IDB_NAME$1, 1);
 		req.onupgradeneeded = () => {
 			const db = req.result;
-			if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+			if (!db.objectStoreNames.contains(IDB_STORE$1)) db.createObjectStore(IDB_STORE$1);
 		};
 		req.onsuccess = () => resolve(req.result);
 		req.onerror = () => reject(req.error || /* @__PURE__ */ new Error("IndexedDB 打开失败"));
@@ -16036,7 +16216,7 @@ async function readIdbBlob() {
 	const idb = await openIdb();
 	try {
 		return await new Promise((resolve, reject) => {
-			const req = idb.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(IDB_KEY);
+			const req = idb.transaction(IDB_STORE$1, "readonly").objectStore(IDB_STORE$1).get(IDB_KEY$1);
 			req.onsuccess = () => {
 				const res = req.result;
 				resolve(res instanceof Uint8Array ? res : null);
@@ -16052,8 +16232,8 @@ async function writeIdbBlob(bytes) {
 	const idb = await openIdb();
 	try {
 		await new Promise((resolve, reject) => {
-			const tx = idb.transaction(IDB_STORE, "readwrite");
-			tx.objectStore(IDB_STORE).put(bytes, IDB_KEY);
+			const tx = idb.transaction(IDB_STORE$1, "readwrite");
+			tx.objectStore(IDB_STORE$1).put(bytes, IDB_KEY$1);
 			tx.oncomplete = () => resolve();
 			tx.onerror = () => reject(tx.error || /* @__PURE__ */ new Error("写入本地 SQLite 失败"));
 		});
@@ -17156,6 +17336,11 @@ var NAV_ITEMS = [
 		icon: Boxes
 	},
 	{
+		id: "bom",
+		label: "iBOM 匹配亮灯",
+		icon: FileCode2
+	},
+	{
 		id: "transactions",
 		label: "出入库流水",
 		icon: History
@@ -17242,6 +17427,11 @@ var MOBILE_TABS = [
 		icon: Boxes
 	},
 	{
+		id: "bom",
+		label: "iBOM",
+		icon: FileCode2
+	},
+	{
 		id: "transactions",
 		label: "流水",
 		icon: History
@@ -17253,12 +17443,12 @@ var MOBILE_TABS = [
 	},
 	{
 		id: "esp32",
-		label: "ESP32",
+		label: "灯光",
 		icon: Lightbulb
 	},
 	{
 		id: "nas",
-		label: "NAS同步",
+		label: "NAS",
 		icon: HardDrive
 	}
 ];
@@ -17267,7 +17457,7 @@ function MobileBottomNav({ activeTab, onSelectTab }) {
 		"aria-label": "移动端底部导航",
 		className: "lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#101722]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#233044]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			className: "grid grid-cols-5 h-16",
+			className: "grid grid-cols-6 h-16",
 			children: MOBILE_TABS.map((tab) => {
 				const Icon = tab.icon;
 				const active = activeTab === tab.id;
@@ -17303,7 +17493,7 @@ function cleanNumber(num) {
 	if (Math.abs(rounded) >= 1e9 || Math.abs(rounded) > 0 && Math.abs(rounded) < 1e-6) return String(rounded);
 	return String(rounded);
 }
-function nearlyEqual(a, b) {
+function nearlyEqual$1(a, b) {
 	if (a === b) return true;
 	const scale = Math.max(Math.abs(a), Math.abs(b), 1e-12);
 	return Math.abs(a - b) <= scale * 1e-6;
@@ -17360,7 +17550,7 @@ function buildCapacitanceAliases(pf) {
 	} else if (pf >= 1e3 && pf < 1e5) list.push(`${cleanNumber(pf / 1e6)}µF`);
 	if (pf >= 10 && pf < 1e9) {
 		const rounded = Math.round(pf);
-		if (nearlyEqual(pf, rounded) && rounded >= 10) {
+		if (nearlyEqual$1(pf, rounded) && rounded >= 10) {
 			const s = String(rounded);
 			const firstTwo = Number(s.slice(0, 2));
 			const zeros = s.length - 2;
@@ -17377,7 +17567,7 @@ function buildResistanceAliases(ohms) {
 	else if (ohms >= .001 && ohms < 1) list.push(`${cleanNumber(ohms * 1e3)}mΩ`);
 	if (ohms >= 10 && ohms <= 99e8) {
 		const rounded = Math.round(ohms);
-		if (nearlyEqual(ohms, rounded)) {
+		if (nearlyEqual$1(ohms, rounded)) {
 			const s = String(rounded);
 			if (s.length >= 2) {
 				const twoDigits = Number(s.slice(0, 2));
@@ -17397,7 +17587,7 @@ function buildResistanceAliases(ohms) {
 function buildInductanceAliases(nh) {
 	const list = [];
 	const uh = nh / 1e3;
-	if (uh >= 10 && Number.isInteger(Math.round(uh)) && nearlyEqual(uh, Math.round(uh))) {
+	if (uh >= 10 && Number.isInteger(Math.round(uh)) && nearlyEqual$1(uh, Math.round(uh))) {
 		const s = String(Math.round(uh));
 		if (s.length >= 2) {
 			const two = Number(s.slice(0, 2));
@@ -17707,7 +17897,7 @@ function matchComponentWithConversion(item, query) {
 	const parsedItem = parseAndStandardizeValue(item.value, item.type);
 	const wholeInterps = getSearchInterpretations(trimmed);
 	if (parsedItem) {
-		const matchedWhole = wholeInterps.find((interp) => interp.domain === parsedItem.domain && nearlyEqual(interp.baseValue, parsedItem.baseValue));
+		const matchedWhole = wholeInterps.find((interp) => interp.domain === parsedItem.domain && nearlyEqual$1(interp.baseValue, parsedItem.baseValue));
 		if (matchedWhole) return {
 			matched: true,
 			convertedMatchLabel: directLiteral ? null : matchedWhole.standardized
@@ -17727,7 +17917,7 @@ function matchComponentWithConversion(item, query) {
 		const tokenLower = token.toLowerCase();
 		if (literalFields.some((f) => f.toLowerCase().includes(tokenLower))) continue;
 		if (parsedItem) {
-			const hit = getSearchInterpretations(token).find((interp) => interp.domain === parsedItem.domain && nearlyEqual(interp.baseValue, parsedItem.baseValue));
+			const hit = getSearchInterpretations(token).find((interp) => interp.domain === parsedItem.domain && nearlyEqual$1(interp.baseValue, parsedItem.baseValue));
 			if (hit) {
 				convertedLabel = hit.standardized;
 				continue;
@@ -18272,6 +18462,2068 @@ function InventoryView({ items, loading, allTypes, allPackages, dispatchingId, a
 						})]
 					})
 				})] })
+			})
+		]
+	});
+}
+// src/utils/ibomParser.ts
+var LZ_KEY_STR_BASE64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+var baseReverseDic = /* @__PURE__ */ new Map();
+for (let i = 0; i < 65; i++) baseReverseDic.set(LZ_KEY_STR_BASE64.charAt(i), i);
+function decompressLzStringBase64(input) {
+	if (!input) return "";
+	const cleaned = input.replace(/\s+/g, "");
+	if (!cleaned) return "";
+	const length = cleaned.length;
+	const getNextValue = (index) => baseReverseDic.get(cleaned.charAt(index)) ?? 0;
+	const dictionary = [
+		0,
+		1,
+		2
+	];
+	let enlargeIn = 4;
+	let dictSize = 4;
+	let numBits = 3;
+	let entry = "";
+	const result = [];
+	let w;
+	let c;
+	const data = {
+		val: getNextValue(0),
+		position: 32,
+		index: 1
+	};
+	const readBits = (nBits) => {
+		let bits = 0;
+		const maxpower = 2 ** nBits;
+		let power = 1;
+		while (power !== maxpower) {
+			const resb = data.val & data.position;
+			data.position >>= 1;
+			if (data.position === 0) {
+				data.position = 32;
+				data.val = data.index < length ? getNextValue(data.index++) : 0;
+			}
+			bits |= (resb > 0 ? 1 : 0) * power;
+			power <<= 1;
+		}
+		return bits;
+	};
+	switch (readBits(2)) {
+		case 0:
+			c = String.fromCharCode(readBits(8));
+			break;
+		case 1:
+			c = String.fromCharCode(readBits(16));
+			break;
+		case 2: return "";
+		default: return null;
+	}
+	dictionary[3] = c;
+	w = c;
+	result.push(c);
+	while (true) {
+		if (data.index > length) return "";
+		const cc = readBits(numBits);
+		let nextCode = cc;
+		if (cc === 0) {
+			dictionary[dictSize++] = String.fromCharCode(readBits(8));
+			nextCode = dictSize - 1;
+			enlargeIn--;
+		} else if (cc === 1) {
+			dictionary[dictSize++] = String.fromCharCode(readBits(16));
+			nextCode = dictSize - 1;
+			enlargeIn--;
+		} else if (cc === 2) return result.join("");
+		if (enlargeIn === 0) {
+			enlargeIn = 2 ** numBits;
+			numBits++;
+		}
+		if (dictionary[nextCode] !== void 0) entry = String(dictionary[nextCode]);
+		else if (nextCode === dictSize) entry = w + w.charAt(0);
+		else return null;
+		result.push(entry);
+		dictionary[dictSize++] = w + entry.charAt(0);
+		enlargeIn--;
+		w = entry;
+		if (enlargeIn === 0) {
+			enlargeIn = 2 ** numBits;
+			numBits++;
+		}
+	}
+}
+function unescapeJsStringLiteral(raw, quote) {
+	try {
+		if (quote === "\"") return JSON.parse(`"${raw}"`);
+		const escaped = raw.replace(/\\/g, "\\\\").replace(/"/g, "\\\"").replace(/\\'/g, "'");
+		return JSON.parse(`"${escaped}"`);
+	} catch {
+		return raw.replace(/\\(.)/g, "$1");
+	}
+}
+function extractBalancedObject(source, startBraceIndex) {
+	let depth = 0;
+	let inString = null;
+	let escaped = false;
+	for (let i = startBraceIndex; i < source.length; i++) {
+		const ch = source[i];
+		if (inString) {
+			if (escaped) escaped = false;
+			else if (ch === "\\") escaped = true;
+			else if (ch === inString) inString = null;
+			continue;
+		}
+		if (ch === "\"" || ch === "'") inString = ch;
+		else if (ch === "{") depth++;
+		else if (ch === "}") {
+			depth--;
+			if (depth === 0) return source.slice(startBraceIndex, i + 1);
+		}
+	}
+	return null;
+}
+function extractPcbDataFromHtml(html) {
+	const lzMatch = html.match(/(?:var|let|const|window\.)?\s*pcbdata\s*=\s*JSON\.parse\(\s*LZString\.decompressFromBase64\(\s*(["'])([\s\S]*?)\1\s*\)\s*\)/);
+	if (lzMatch) {
+		const quote = lzMatch[1];
+		const jsonText = decompressLzStringBase64(unescapeJsStringLiteral(lzMatch[2], quote));
+		if (jsonText) try {
+			return JSON.parse(jsonText);
+		} catch {}
+	}
+	const jsonParseMatch = html.match(/(?:var|let|const|window\.)?\s*pcbdata\s*=\s*JSON\.parse\(\s*(["'])([\s\S]*?)\1\s*\)/);
+	if (jsonParseMatch) {
+		const quote = jsonParseMatch[1];
+		const jsonText = unescapeJsStringLiteral(jsonParseMatch[2], quote);
+		try {
+			return JSON.parse(jsonText);
+		} catch {}
+	}
+	const assignMatch = html.match(/(?:var|let|const|window\.)?\s*pcbdata\s*=\s*\{/);
+	if (assignMatch && assignMatch.index !== void 0) {
+		const braceStart = html.indexOf("{", assignMatch.index);
+		if (braceStart >= 0) {
+			const objText = extractBalancedObject(html, braceStart);
+			if (objText) try {
+				return JSON.parse(objText);
+			} catch {}
+		}
+	}
+	return null;
+}
+function extractPackageFromFootprint(rawFootprint) {
+	const fp = (rawFootprint || "").trim();
+	if (!fp) return "";
+	const afterColon = fp.includes(":") ? fp.split(":").slice(1).join(":") : fp;
+	const smdSizeMatch = afterColon.toUpperCase().match(/(?:^|[^0-9])(0201|0402|0603|0805|1206|1210|1812|2010|2512|0204)(?:[^0-9]|$)/);
+	if (smdSizeMatch) return smdSizeMatch[1];
+	const pkgPatterns = [
+		[/SOD[-_]?123/i, () => "SOD-123"],
+		[/SOD[-_]?323/i, () => "SOD-323"],
+		[/SOD[-_]?523/i, () => "SOD-523"],
+		[/SOT[-_]?223/i, () => "SOT-223"],
+		[/SOT[-_]?23(?:[-_]?\d+)?/i, () => "SOT-23"],
+		[/SOT[-_]?89/i, () => "SOT-89"],
+		[/(?:SOIC|SOP)[-_]?(\d+)/i, (m) => `SOP-${m[1]}`],
+		[/TSSOP[-_]?(\d+)/i, (m) => `TSSOP-${m[1]}`],
+		[/TSSOP/i, () => "TSSOP"],
+		[/LQFP[-_]?(\d+)/i, (m) => `LQFP-${m[1]}`],
+		[/LQFP/i, () => "LQFP"],
+		[/QFN[-_]?(\d+)/i, (m) => `QFN-${m[1]}`],
+		[/QFN/i, () => "QFN"],
+		[/DFN[-_]?(\d+)/i, (m) => `DFN-${m[1]}`],
+		[/SMA|SMB|SMC/i, (m) => m[0].toUpperCase()]
+	];
+	for (const [re, fmt] of pkgPatterns) {
+		const m = afterColon.match(re);
+		if (m) return fmt(m);
+	}
+	return afterColon.replace(/_/g, " ").slice(0, 40);
+}
+function inferComponentTypeFromBom(refs, value, footprint) {
+	const firstRef = (refs[0] || "").toUpperCase();
+	const combined = `${value} ${footprint}`.toUpperCase();
+	if (firstRef.startsWith("C")) return "贴片电容";
+	if (firstRef.startsWith("R")) return "贴片电阻";
+	if (firstRef.startsWith("L")) return "贴片电感";
+	if (firstRef.startsWith("FB") || firstRef.startsWith("F")) return "磁珠/保险丝";
+	if (firstRef.startsWith("LED") || firstRef.startsWith("D") && combined.includes("LED")) return "贴片LED";
+	if (firstRef.startsWith("D")) return "贴片二极管";
+	if (firstRef.startsWith("Q")) {
+		if (/(MOS|FET|2N700|AO34|SI23|IRF|IRL|DMG|BSS138)/i.test(combined)) return "贴片MOS管";
+		return "贴片三极管";
+	}
+	if (firstRef.startsWith("Y") || firstRef.startsWith("X")) return "贴片晶振";
+	if (firstRef.startsWith("U") || firstRef.startsWith("IC")) return "贴片IC";
+	const domain = detectValueDomain(combined);
+	if (domain === "capacitance") return "贴片电容";
+	if (domain === "resistance") return "贴片电阻";
+	if (domain === "inductance") return "贴片电感";
+	return "贴片IC";
+}
+function findMpnFromFields(fields, extra) {
+	if (!extra) return "";
+	if (Array.isArray(extra) && Array.isArray(fields)) for (let i = 0; i < fields.length; i++) {
+		const col = String(fields[i] || "").toLowerCase();
+		if (col.includes("mpn") || col.includes("lcsc") || col.includes("part") || col.includes("料号") || col.includes("型号")) {
+			const v = String(extra[i] || "").trim();
+			if (v) return v;
+		}
+	}
+	else if (typeof extra === "object" && !Array.isArray(extra)) for (const [k, v] of Object.entries(extra)) {
+		const col = k.toLowerCase();
+		if (col.includes("mpn") || col.includes("lcsc") || col.includes("part") || col.includes("料号") || col.includes("型号")) {
+			const s = String(v || "").trim();
+			if (s) return s;
+		}
+	}
+	return "";
+}
+function parseBomFromDomFallback(html) {
+	if (typeof DOMParser === "undefined") return null;
+	const doc = new DOMParser().parseFromString(html, "text/html");
+	const title = doc.title?.trim() || "InteractiveHtmlBom";
+	const tables = Array.from(doc.querySelectorAll("table"));
+	for (const table of tables) {
+		const trs = Array.from(table.querySelectorAll("tr"));
+		if (trs.length < 2) continue;
+		const headers = Array.from(trs[0].querySelectorAll("th,td")).map((el) => (el.textContent || "").trim().toLowerCase());
+		const refIdx = headers.findIndex((h) => h.includes("ref") || h.includes("位号"));
+		const valIdx = headers.findIndex((h) => h.includes("val") || h.includes("值") || h.includes("comment"));
+		const fpIdx = headers.findIndex((h) => h.includes("foot") || h.includes("pkg") || h.includes("封装"));
+		if (refIdx < 0 || valIdx < 0) continue;
+		const rows = [];
+		for (let i = 1; i < trs.length; i++) {
+			const cells = Array.from(trs[i].querySelectorAll("td")).map((c) => (c.textContent || "").trim());
+			if (cells.length === 0) continue;
+			const refs = (cells[refIdx] || "").split(/[\s,;]+/).map((r) => r.trim()).filter(Boolean);
+			const value = cells[valIdx] || "";
+			const footprint = fpIdx >= 0 ? cells[fpIdx] || "" : "";
+			if (!value && refs.length === 0) continue;
+			rows.push({
+				key: `${i}-${value}-${footprint}`,
+				refs,
+				quantity: Math.max(1, refs.length),
+				value,
+				footprint,
+				extractedPackage: extractPackageFromFootprint(footprint),
+				inferredType: inferComponentTypeFromBom(refs, value, footprint),
+				partNumber: "",
+				layer: "Both"
+			});
+		}
+		if (rows.length > 0) return {
+			fileName: title,
+			metadata: {
+				title,
+				revision: "",
+				company: "",
+				date: ""
+			},
+			rows,
+			totalPlacements: rows.reduce((sum, r) => sum + r.quantity, 0)
+		};
+	}
+	return null;
+}
+function parseInteractiveHtmlBom(html, fileName) {
+	const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+	const htmlTitle = titleMatch ? titleMatch[1].trim() : "";
+	const pcbdata = extractPcbDataFromHtml(html);
+	if (!pcbdata) {
+		const domParsed = parseBomFromDomFallback(html);
+		if (domParsed) return {
+			...domParsed,
+			fileName
+		};
+		throw new Error("未能从该 HTML 文件中解析出 InteractiveHtmlBom 数据，请确认上传的是 KiCad / EasyEDA 导出的 ibom.html 文件。");
+	}
+	const metadata = {
+		title: pcbdata.metadata?.title || htmlTitle || fileName.replace(/\.html?$/i, ""),
+		revision: pcbdata.metadata?.revision || "",
+		company: pcbdata.metadata?.company || "",
+		date: pcbdata.metadata?.date || ""
+	};
+	const footprints = pcbdata.footprints || pcbdata.modules || [];
+	const fRefs = /* @__PURE__ */ new Set();
+	const bRefs = /* @__PURE__ */ new Set();
+	for (const fp of footprints) {
+		if (!fp?.ref) continue;
+		if (fp.layer === "F") fRefs.add(fp.ref);
+		if (fp.layer === "B") bRefs.add(fp.ref);
+	}
+	const rows = [];
+	const bomLists = (pcbdata.bom?.both && pcbdata.bom.both.length > 0 ? pcbdata.bom.both : [...pcbdata.bom?.F || [], ...pcbdata.bom?.B || []]) || [];
+	if (bomLists.length > 0) bomLists.forEach((rawRow, idx) => {
+		if (!Array.isArray(rawRow) || rawRow.length < 4) return;
+		const qtyNum = Number(rawRow[0]) || 0;
+		const value = String(rawRow[1] ?? "").trim();
+		const footprint = String(rawRow[2] ?? "").trim();
+		const refsRaw = Array.isArray(rawRow[3]) ? rawRow[3] : [];
+		const refs = [];
+		for (const entry of refsRaw) if (Array.isArray(entry) && entry[0]) refs.push(String(entry[0]).trim());
+		else if (typeof entry === "string" && entry.trim()) refs.push(entry.trim());
+		if (refs.length === 0 && !value) return;
+		const hasF = refs.some((r) => fRefs.has(r));
+		const hasB = refs.some((r) => bRefs.has(r));
+		const layer = hasF && !hasB ? "F" : !hasF && hasB ? "B" : "Both";
+		const partNumber = findMpnFromFields(pcbdata.bom?.fields, rawRow[4]);
+		rows.push({
+			key: `${idx}-${value}-${footprint}`,
+			refs,
+			quantity: Math.max(qtyNum, refs.length, 1),
+			value,
+			footprint,
+			extractedPackage: extractPackageFromFootprint(footprint),
+			inferredType: inferComponentTypeFromBom(refs, value, footprint),
+			partNumber,
+			layer
+		});
+	});
+	else if (footprints.length > 0) {
+		const groups = /* @__PURE__ */ new Map();
+		for (const fp of footprints) {
+			const value = String(fp.val || "").trim();
+			const footprint = String(fp.footprint || "").trim();
+			const ref = String(fp.ref || "").trim();
+			if (!ref && !value) continue;
+			const key = `${value}|||${footprint}`;
+			let g = groups.get(key);
+			if (!g) {
+				g = {
+					refs: [],
+					value,
+					footprint,
+					partNumber: findMpnFromFields(void 0, fp.extra_fields),
+					layers: /* @__PURE__ */ new Set()
+				};
+				groups.set(key, g);
+			}
+			if (ref) g.refs.push(ref);
+			if (fp.layer) g.layers.add(fp.layer);
+		}
+		let idx = 0;
+		for (const g of groups.values()) {
+			const layer = g.layers.size === 1 && g.layers.has("F") ? "F" : g.layers.size === 1 && g.layers.has("B") ? "B" : "Both";
+			rows.push({
+				key: `${idx++}-${g.value}-${g.footprint}`,
+				refs: g.refs,
+				quantity: Math.max(1, g.refs.length),
+				value: g.value,
+				footprint: g.footprint,
+				extractedPackage: extractPackageFromFootprint(g.footprint),
+				inferredType: inferComponentTypeFromBom(g.refs, g.value, g.footprint),
+				partNumber: g.partNumber,
+				layer
+			});
+		}
+	}
+	return {
+		fileName,
+		metadata,
+		rows,
+		totalPlacements: rows.reduce((sum, r) => sum + r.quantity, 0)
+	};
+}
+function nearlyEqual(a, b) {
+	if (a === b) return true;
+	const scale = Math.max(Math.abs(a), Math.abs(b), 1e-12);
+	return Math.abs(a - b) <= scale * 1e-5;
+}
+function normalizePkgAlias(pkg) {
+	const upper = (pkg || "").trim().toUpperCase().replace(/\s+/g, "");
+	if (upper.startsWith("SOIC-8") || upper === "SOP8") return "SOP-8";
+	if (upper === "SMA" || upper === "SMB") return "SMA/SMB";
+	return upper;
+}
+function isFourDigitSmdPkg(pkg) {
+	return /^(0201|0402|0603|0805|1206|1210|1812|2010|2512|0204)$/.test(pkg);
+}
+function matchBomRowToInventory(row, inventory) {
+	const bomValLower = row.value.trim().toLowerCase();
+	const bomPartLower = row.partNumber.trim().toLowerCase();
+	const bomPkgNorm = normalizePkgAlias(row.extractedPackage);
+	const parsedBom = parseAndStandardizeValue(row.value, row.inferredType);
+	const bomInterps = getSearchInterpretations(row.value);
+	const candidates = [];
+	for (const item of inventory) {
+		let score = 0;
+		const reasons = [];
+		const itemValLower = item.value.trim().toLowerCase();
+		const itemPartLower = item.partNumber.trim().toLowerCase();
+		const itemPkgNorm = normalizePkgAlias(item.package);
+		if (bomPartLower && itemPartLower && (itemPartLower === bomPartLower || itemPartLower.includes(bomPartLower)) || bomValLower.length >= 4 && itemPartLower && (itemPartLower === bomValLower || itemPartLower.includes(bomValLower))) {
+			score += 100;
+			reasons.push("料号精确匹配");
+		}
+		const parsedItem = parseAndStandardizeValue(item.value, item.type);
+		let valueMatched = false;
+		if (parsedBom && parsedItem && parsedBom.domain === parsedItem.domain) {
+			if (nearlyEqual(parsedBom.baseValue, parsedItem.baseValue)) {
+				score += 75;
+				valueMatched = true;
+				reasons.push(parsedBom.standardized === parsedItem.standardized ? `参数一致 (${parsedItem.standardized})` : `自动换算匹配 (${row.value} = ${parsedItem.standardized})`);
+			}
+		} else if (parsedItem && bomInterps.length > 0) {
+			if (bomInterps.find((interp) => interp.domain === parsedItem.domain && nearlyEqual(interp.baseValue, parsedItem.baseValue))) {
+				score += 72;
+				valueMatched = true;
+				reasons.push(`自动换算匹配 (${row.value} = ${parsedItem.standardized})`);
+			}
+		}
+		if (!valueMatched && bomValLower && itemValLower) {
+			if (itemValLower === bomValLower) {
+				score += 75;
+				valueMatched = true;
+				reasons.push("型号/元件值一致");
+			} else if (bomValLower.length >= 4 && (itemValLower.includes(bomValLower) || bomValLower.includes(itemValLower))) {
+				score += 55;
+				valueMatched = true;
+				reasons.push("型号名称相近");
+			}
+		}
+		if (score === 0) continue;
+		if (bomPkgNorm && itemPkgNorm) {
+			if (bomPkgNorm === itemPkgNorm || itemPkgNorm.includes(bomPkgNorm) || bomPkgNorm.includes(itemPkgNorm)) {
+				score += 30;
+				reasons.push(`封装 ${item.package}`);
+			} else if (isFourDigitSmdPkg(bomPkgNorm) && isFourDigitSmdPkg(itemPkgNorm)) {
+				score -= 25;
+				reasons.push(`封装差异: 库存 ${item.package}`);
+			}
+		}
+		if (row.inferredType && item.type === row.inferredType) score += 15;
+		if (score >= 45) candidates.push({
+			item,
+			score,
+			reason: reasons.join(" · ")
+		});
+	}
+	candidates.sort((a, b) => {
+		if (b.score !== a.score) return b.score - a.score;
+		return b.item.quantity - a.item.quantity;
+	});
+	const top = candidates[0];
+	if (!top) return {
+		bestMatch: null,
+		candidates: [],
+		matchStatus: "unmatched",
+		matchReason: "库存中暂无匹配元件"
+	};
+	if (top.score >= 85) return {
+		bestMatch: top.item,
+		candidates: candidates.slice(0, 6),
+		matchStatus: "exact",
+		matchReason: top.reason
+	};
+	return {
+		bestMatch: top.item,
+		candidates: candidates.slice(0, 6),
+		matchStatus: "partial",
+		matchReason: top.reason
+	};
+}
+var IBOM_BRIDGE_SCRIPT = `<script>
+(function() {
+  if (window.__smdIbomBridgeInstalled) return;
+  window.__smdIbomBridgeInstalled = true;
+
+  var suppressOutboundUntil = 0;
+  var lastSentSig = '';
+  var lastSentAt = 0;
+
+  function findRefColumnIndex(table) {
+    if (!table) return -1;
+    var headers = table.querySelectorAll('thead th, tr:first-child th');
+    for (var i = 0; i < headers.length; i++) {
+      var label = (headers[i].textContent || '').trim().toLowerCase();
+      if (
+        label === 'ref' ||
+        label === 'refs' ||
+        label === 'reference' ||
+        label === 'references' ||
+        label === 'designator' ||
+        label === 'designators' ||
+        label === '位号' ||
+        label.indexOf('reference') !== -1 ||
+        label.indexOf('designator') !== -1 ||
+        label.indexOf('位号') !== -1
+      ) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  function tokenizeRefs(text) {
+    if (!text) return [];
+    return String(text)
+      .split(/[\\s,;]+/)
+      .map(function(t) { return t.trim(); })
+      .filter(function(t) { return t && t !== '-' && t !== 'N/A'; });
+  }
+
+  function looksLikePackageCell(text) {
+    return /\\b(0201|0402|0603|0805|1206|1210|2010|2512|LQFP|QFP|TQFP|QFN|DFN|SOIC|SSOP|TSSOP|MSOP|SOT|SOD|SMA|SMB|SMC|BGA|FBGA|DIP|SIP|SC70|TO-?\\d+)\\b/i.test(text);
+  }
+
+  function extractRefsFromRow(tr) {
+    if (!tr) return [];
+    var dataRefs = tr.getAttribute('data-refs');
+    if (dataRefs) {
+      var parsedData = tokenizeRefs(dataRefs);
+      if (parsedData.length > 0) return parsedData;
+    }
+
+    var explicitCell = tr.querySelector('td.references, td[data-col="references"]');
+    if (explicitCell) {
+      var explicitRefs = tokenizeRefs(explicitCell.textContent || '');
+      if (explicitRefs.length > 0) return explicitRefs;
+    }
+
+    var table = tr.closest('table');
+    var refColIdx = findRefColumnIndex(table);
+    var cells = tr.querySelectorAll('td');
+    if (refColIdx >= 0 && cells[refColIdx]) {
+      var colRefs = tokenizeRefs(cells[refColIdx].textContent || '');
+      if (colRefs.length > 0) return colRefs;
+    }
+
+    for (var i = 0; i < cells.length; i++) {
+      var cell = cells[i];
+      if (cell.querySelector('input[type="checkbox"]')) continue;
+      var raw = (cell.textContent || '').trim();
+      if (!raw || /^\\d+$/.test(raw) || looksLikePackageCell(raw)) continue;
+      var tokens = tokenizeRefs(raw);
+      if (
+        tokens.length > 0 &&
+        tokens.every(function(tok) { return /^[A-Za-z]{1,6}\\d+[A-Za-z0-9_]*$/.test(tok); })
+      ) {
+        return tokens;
+      }
+    }
+    return [];
+  }
+
+  function findMatchingBomRow(refs, value, footprint) {
+    var targetSet = new Set(
+      (refs || [])
+        .map(function(r) { return String(r || '').trim().toUpperCase(); })
+        .filter(Boolean)
+    );
+    var rows = document.querySelectorAll('#bombody tr, #bom-body tr, #bomtable tbody tr, table tbody tr');
+    var bestRow = null;
+    var bestScore = 0;
+
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      var rowRefs = extractRefsFromRow(tr);
+      var tokens = rowRefs.length > 0 ? rowRefs : tokenizeRefs(tr.textContent || '');
+      var hits = 0;
+      for (var j = 0; j < tokens.length; j++) {
+        if (targetSet.has(tokens[j].toUpperCase())) {
+          hits++;
+        }
+      }
+      if (hits > 0) {
+        var score = hits * 100 - Math.max(0, tokens.length - hits);
+        if (score > bestScore) {
+          bestScore = score;
+          bestRow = tr;
+        }
+      }
+    }
+
+    if (bestRow) return bestRow;
+
+    if (value) {
+      var valLower = String(value).trim().toLowerCase();
+      var fpLower = String(footprint || '').trim().toLowerCase();
+      for (var k = 0; k < rows.length; k++) {
+        var textLower = (rows[k].textContent || '').toLowerCase();
+        if (textLower.indexOf(valLower) !== -1 && (!fpLower || textLower.indexOf(fpLower.split(':').pop()) !== -1)) {
+          return rows[k];
+        }
+      }
+    }
+    return null;
+  }
+
+  function isRowHighlighted(tr) {
+    if (!tr || !tr.classList) return false;
+    return (
+      tr.classList.contains('highlighted') ||
+      tr.classList.contains('selected') ||
+      tr.classList.contains('active')
+    );
+  }
+
+  function emitSelectedRefs(refs) {
+    if (Date.now() < suppressOutboundUntil) return;
+    var clean = [];
+    var seen = new Set();
+    for (var i = 0; i < (refs || []).length; i++) {
+      var r = String(refs[i] || '').trim();
+      if (r && !seen.has(r)) {
+        seen.add(r);
+        clean.push(r);
+      }
+    }
+    if (clean.length === 0) return;
+
+    var sig = clean.join('|');
+    var now = Date.now();
+    if (sig === lastSentSig && now - lastSentAt < 120) return;
+    lastSentSig = sig;
+    lastSentAt = now;
+
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'smd-ibom-selected', refs: clean }, '*');
+    }
+  }
+
+  function scanHighlightedRowsAndEmit() {
+    var highlighted = document.querySelectorAll(
+      '#bombody tr.highlighted, #bombody tr.selected, #bom-body tr.selected, #bomtable tbody tr.highlighted, #bomtable tbody tr.selected, table tbody tr.highlighted, table tbody tr.selected'
+    );
+    if (!highlighted || highlighted.length === 0) return false;
+    var collected = [];
+    for (var i = 0; i < highlighted.length; i++) {
+      var refs = extractRefsFromRow(highlighted[i]);
+      for (var j = 0; j < refs.length; j++) {
+        collected.push(refs[j]);
+      }
+    }
+    if (collected.length > 0) {
+      emitSelectedRefs(collected);
+      return true;
+    }
+    return false;
+  }
+
+  window.addEventListener('message', function(event) {
+    var data = event && event.data;
+    if (!data || typeof data !== 'object' || data.type !== 'smd-ibom-highlight') return;
+    var refs = Array.isArray(data.refs) ? data.refs : [];
+
+    if (typeof window.__smdSelectRefs === 'function') {
+      window.__smdSelectRefs(refs, data.value, data.footprint);
+      return;
+    }
+
+    var row = findMatchingBomRow(refs, data.value, data.footprint);
+    if (!row) return;
+
+    suppressOutboundUntil = Date.now() + 450;
+    if (!isRowHighlighted(row)) {
+      var clickTarget = row.querySelector('td:not(.bom-checkbox)') || row;
+      clickTarget.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    }
+    if (typeof row.scrollIntoView === 'function') {
+      row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  });
+
+  function installObservers() {
+    if (window.__smdNativeBridgeHandled) return;
+
+    if (typeof MutationObserver !== 'undefined' && document.body) {
+      var observer = new MutationObserver(function(mutations) {
+        if (Date.now() < suppressOutboundUntil) return;
+        for (var i = 0; i < mutations.length; i++) {
+          var target = mutations[i].target;
+          if (!target || target.nodeType !== 1) continue;
+          var tr = target.tagName === 'TR' ? target : (target.closest ? target.closest('tr') : null);
+          if (!tr || !tr.closest('table')) continue;
+          if (isRowHighlighted(tr)) {
+            var refs = extractRefsFromRow(tr);
+            if (refs.length > 0) {
+              emitSelectedRefs(refs);
+              return;
+            }
+          }
+        }
+      });
+      observer.observe(document.body, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class', 'style']
+      });
+    }
+
+    document.addEventListener('click', function(ev) {
+      if (window.__smdNativeBridgeHandled || Date.now() < suppressOutboundUntil) return;
+      var el = ev.target;
+      if (!el || el.nodeType !== 1) return;
+
+      var clickedTr = el.closest ? el.closest('#bombody tr, #bom-body tr, #bomtable tbody tr, table tbody tr') : null;
+      if (clickedTr) {
+        setTimeout(function() {
+          if (!scanHighlightedRowsAndEmit()) {
+            var refs = extractRefsFromRow(clickedTr);
+            if (refs.length > 0) emitSelectedRefs(refs);
+          }
+        }, 30);
+        return;
+      }
+
+      if (el.tagName === 'CANVAS' || (el.closest && el.closest('svg'))) {
+        setTimeout(scanHighlightedRowsAndEmit, 40);
+        setTimeout(scanHighlightedRowsAndEmit, 150);
+      }
+    }, true);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', installObservers);
+  } else {
+    installObservers();
+  }
+})();
+<\/script>`;
+function injectIbomInteractionBridge(rawHtml) {
+	if (!rawHtml) return "";
+	const bodyCloseIdx = rawHtml.toLowerCase().lastIndexOf("</body>");
+	if (bodyCloseIdx !== -1) return `${rawHtml.slice(0, bodyCloseIdx)}\n${IBOM_BRIDGE_SCRIPT}\n${rawHtml.slice(bodyCloseIdx)}`;
+	const htmlCloseIdx = rawHtml.toLowerCase().lastIndexOf("</html>");
+	if (htmlCloseIdx !== -1) return `${rawHtml.slice(0, htmlCloseIdx)}\n${IBOM_BRIDGE_SCRIPT}\n${rawHtml.slice(htmlCloseIdx)}`;
+	return `${rawHtml}\n${IBOM_BRIDGE_SCRIPT}`;
+}
+function buildSampleInteractiveHtmlBom() {
+	return `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>ESP32-SMD-Controller · InteractiveHtmlBom</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: ui-sans-serif, system-ui, sans-serif; background: #0d141d; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+    header { padding: 10px 14px; background: #131c28; border-bottom: 1px solid #243247; display: flex; align-items: center; justify-content: space-between; font-size: 12px; gap: 12px; }
+    .meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .title { font-weight: 700; color: #38bdf8; }
+    .layers { display: flex; gap: 6px; }
+    .layers button { padding: 4px 10px; border-radius: 6px; border: 1px solid #2d3e57; background: #0d141d; color: #cbd5e1; cursor: pointer; font-size: 11px; }
+    .layers button.active { background: #0f766e; border-color: #14b8a6; color: #fff; }
+    .workspace { flex: 1; display: grid; grid-template-columns: 1fr 1.2fr; min-height: 0; }
+    @media (max-width: 720px) { .workspace { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+    .bom-pane { border-right: 1px solid #243247; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { position: sticky; top: 0; background: #131c28; text-align: left; padding: 8px 10px; border-bottom: 1px solid #243247; color: #94a3b8; font-weight: 600; }
+    td { padding: 8px 10px; border-bottom: 1px solid #1c2838; cursor: pointer; }
+    tr:hover td, tr.selected td { background: rgba(20, 184, 166, 0.18); }
+    .pcb-pane { position: relative; background: #090e14; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 16px; }
+    svg { width: 100%; height: 100%; max-width: 440px; max-height: 320px; }
+    .hint { position: absolute; bottom: 10px; left: 14px; font-size: 11px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="meta">
+      <span class="title">ESP32-SMD-Controller</span>
+      <span>Rev v1.2</span>
+      <span>2026-12-15</span>
+    </div>
+    <div class="layers">
+      <button type="button" class="active" data-layer="all">F + B</button>
+      <button type="button" data-layer="F">正面 (F)</button>
+      <button type="button" data-layer="B">背面 (B)</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <div class="bom-pane">
+      <table>
+        <thead><tr><th>位号</th><th>元件值</th><th>封装</th><th>数量</th></tr></thead>
+        <tbody id="bom-body"></tbody>
+      </table>
+    </div>
+    <div class="pcb-pane">
+      <svg id="pcb-svg" viewBox="0 0 280 200">
+        <rect x="16" y="16" width="248" height="168" rx="10" fill="#0d261c" stroke="#16a34a" stroke-width="2" />
+        <g id="pads-layer"></g>
+      </svg>
+      <div class="hint" id="sel-hint">点击左侧库存行或右侧焊盘可双向联动高亮</div>
+    </div>
+  </div>
+  <script>
+    window.__smdNativeBridgeHandled = true;
+    var pcbdata = ${JSON.stringify({
+		metadata: {
+			title: "ESP32-SMD-Controller",
+			revision: "v1.2",
+			company: "SMD Lab Demo",
+			date: "2026-12-15"
+		},
+		bom: {
+			fields: ["MPN"],
+			both: [
+				[
+					4,
+					"100nF",
+					"Capacitor_SMD:C_0603_1608Metric",
+					[
+						["C1", 0],
+						["C2", 1],
+						["C3", 2],
+						["C4", 3]
+					],
+					["CL10B104KB8NNNC"]
+				],
+				[
+					3,
+					"10k",
+					"Resistor_SMD:R_0603_1608Metric",
+					[
+						["R1", 4],
+						["R2", 5],
+						["R3", 6]
+					],
+					["RC0603FR-0710KL"]
+				],
+				[
+					2,
+					"1000",
+					"Resistor_SMD:R_0805_2012Metric",
+					[["R4", 7], ["R5", 8]],
+					["RC0805FR-071KL"]
+				],
+				[
+					1,
+					"1N4148W",
+					"Diode_SMD:D_SOD-123",
+					[["D1", 9]],
+					["1N4148W-7-F"]
+				],
+				[
+					1,
+					"LL4148",
+					"Diode_SMD:D_MiniMELF_0204",
+					[["D2", 10]],
+					["LL4148"]
+				],
+				[
+					1,
+					"STM32F103C8T6",
+					"Package_QFP:LQFP-48_7x7mm_P0.5mm",
+					[["U1", 11]],
+					["STM32F103C8T6"]
+				]
+			]
+		},
+		footprints: [
+			{
+				ref: "C1",
+				val: "100nF",
+				footprint: "Capacitor_SMD:C_0603_1608Metric",
+				layer: "F",
+				x: 75,
+				y: 55,
+				w: 12,
+				h: 7
+			},
+			{
+				ref: "C2",
+				val: "100nF",
+				footprint: "Capacitor_SMD:C_0603_1608Metric",
+				layer: "F",
+				x: 105,
+				y: 55,
+				w: 12,
+				h: 7
+			},
+			{
+				ref: "C3",
+				val: "100nF",
+				footprint: "Capacitor_SMD:C_0603_1608Metric",
+				layer: "F",
+				x: 175,
+				y: 120,
+				w: 12,
+				h: 7
+			},
+			{
+				ref: "C4",
+				val: "100nF",
+				footprint: "Capacitor_SMD:C_0603_1608Metric",
+				layer: "B",
+				x: 140,
+				y: 150,
+				w: 12,
+				h: 7
+			},
+			{
+				ref: "R1",
+				val: "10k",
+				footprint: "Resistor_SMD:R_0603_1608Metric",
+				layer: "F",
+				x: 75,
+				y: 80,
+				w: 12,
+				h: 7
+			},
+			{
+				ref: "R2",
+				val: "10k",
+				footprint: "Resistor_SMD:R_0603_1608Metric",
+				layer: "F",
+				x: 75,
+				y: 98,
+				w: 12,
+				h: 7
+			},
+			{
+				ref: "R3",
+				val: "10k",
+				footprint: "Resistor_SMD:R_0603_1608Metric",
+				layer: "F",
+				x: 215,
+				y: 80,
+				w: 12,
+				h: 7
+			},
+			{
+				ref: "R4",
+				val: "1000",
+				footprint: "Resistor_SMD:R_0805_2012Metric",
+				layer: "F",
+				x: 215,
+				y: 105,
+				w: 15,
+				h: 9
+			},
+			{
+				ref: "R5",
+				val: "1000",
+				footprint: "Resistor_SMD:R_0805_2012Metric",
+				layer: "F",
+				x: 215,
+				y: 124,
+				w: 15,
+				h: 9
+			},
+			{
+				ref: "D1",
+				val: "1N4148W",
+				footprint: "Diode_SMD:D_SOD-123",
+				layer: "F",
+				x: 110,
+				y: 150,
+				w: 18,
+				h: 9
+			},
+			{
+				ref: "D2",
+				val: "LL4148",
+				footprint: "Diode_SMD:D_MiniMELF_0204",
+				layer: "F",
+				x: 175,
+				y: 150,
+				w: 18,
+				h: 9
+			},
+			{
+				ref: "U1",
+				val: "STM32F103C8T6",
+				footprint: "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+				layer: "F",
+				x: 142,
+				y: 95,
+				w: 40,
+				h: 40
+			}
+		]
+	})};
+    var activeRefs = new Set();
+    var activeLayer = 'all';
+    var bomBody = document.getElementById('bom-body');
+    var padsLayer = document.getElementById('pads-layer');
+    var selHint = document.getElementById('sel-hint');
+
+    function notifyParentSelection() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'smd-ibom-selected', refs: Array.from(activeRefs) }, '*');
+      }
+    }
+
+    window.__smdSelectRefs = function(refs, value) {
+      activeRefs = new Set((refs || []).map(function(r){ return String(r).trim(); }).filter(Boolean));
+      var label = Array.from(activeRefs).join(', ');
+      selHint.textContent = label
+        ? ('联动选中：' + label + (value ? ' (' + value + ')' : ''))
+        : '点击左侧库存行或右侧焊盘可双向联动高亮';
+      render();
+      var selectedTr = bomBody.querySelector('tr.selected');
+      if (selectedTr && typeof selectedTr.scrollIntoView === 'function') {
+        selectedTr.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    };
+
+    function render() {
+      bomBody.innerHTML = '';
+      pcbdata.bom.both.forEach(function(row) {
+        var refs = row[3].map(function(r){ return r[0]; });
+        var tr = document.createElement('tr');
+        var isSel = refs.some(function(r){ return activeRefs.has(r); });
+        if (isSel) tr.className = 'selected';
+        tr.innerHTML = '<td>' + refs.join(', ') + '</td><td>' + row[1] + '</td><td>' + row[2].split(':').pop() + '</td><td>' + row[0] + '</td>';
+        tr.onclick = function() {
+          activeRefs = new Set(refs);
+          selHint.textContent = '当前选中：' + refs.join(', ') + ' (' + row[1] + ')';
+          render();
+          notifyParentSelection();
+        };
+        bomBody.appendChild(tr);
+      });
+
+      padsLayer.innerHTML = '';
+      pcbdata.footprints.forEach(function(fp) {
+        if (activeLayer !== 'all' && fp.layer !== activeLayer) return;
+        var hit = activeRefs.has(fp.ref);
+        var g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.style.cursor = 'pointer';
+        var rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', fp.x - fp.w / 2);
+        rect.setAttribute('y', fp.y - fp.h / 2);
+        rect.setAttribute('width', fp.w);
+        rect.setAttribute('height', fp.h);
+        rect.setAttribute('rx', '2');
+        rect.setAttribute('fill', hit ? '#14b8a6' : (fp.layer === 'B' ? '#1e3a5f' : '#263547'));
+        rect.setAttribute('stroke', hit ? '#5eead4' : '#94a3b8');
+        rect.setAttribute('stroke-width', hit ? '2.2' : '1');
+        var text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', fp.x);
+        text.setAttribute('y', fp.y + 3);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('font-size', '7');
+        text.setAttribute('fill', hit ? '#042f2e' : '#e2e8f0');
+        text.textContent = fp.ref;
+        g.appendChild(rect);
+        g.appendChild(text);
+        g.onclick = function() {
+          activeRefs = new Set([fp.ref]);
+          selHint.textContent = '选中位号 ' + fp.ref + '：' + fp.val + ' (' + fp.layer + '面)';
+          render();
+          notifyParentSelection();
+        };
+        padsLayer.appendChild(g);
+      });
+    }
+
+    document.querySelectorAll('.layers button').forEach(function(btn) {
+      btn.onclick = function() {
+        document.querySelectorAll('.layers button').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        activeLayer = btn.getAttribute('data-layer');
+        render();
+      };
+    });
+    render();
+  <\/script>
+</body>
+</html>`;
+}
+// src/utils/ibomStorage.ts
+var IDB_NAME = "smd_lab_ibom_cache";
+var IDB_STORE = "ibom_files";
+var IDB_KEY = "latest_ibom_v1";
+function openIbomIdb() {
+	return new Promise((resolve, reject) => {
+		const req = indexedDB.open(IDB_NAME, 1);
+		req.onupgradeneeded = () => {
+			const db = req.result;
+			if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+		};
+		req.onsuccess = () => resolve(req.result);
+		req.onerror = () => reject(req.error || /* @__PURE__ */ new Error("IndexedDB 打开失败"));
+	});
+}
+async function loadCachedIbomSession() {
+	if (typeof indexedDB === "undefined") return null;
+	try {
+		const idb = await openIbomIdb();
+		try {
+			return await new Promise((resolve, reject) => {
+				const req = idb.transaction(IDB_STORE, "readonly").objectStore(IDB_STORE).get(IDB_KEY);
+				req.onsuccess = () => {
+					const val = req.result;
+					if (val && typeof val.htmlContent === "string" && typeof val.fileName === "string") resolve({
+						fileName: val.fileName,
+						htmlContent: val.htmlContent,
+						uploadedAt: Number(val.uploadedAt || Date.now()),
+						overrides: val.overrides && typeof val.overrides === "object" ? val.overrides : {}
+					});
+					else resolve(null);
+				};
+				req.onerror = () => reject(req.error);
+			});
+		} finally {
+			idb.close();
+		}
+	} catch {
+		return null;
+	}
+}
+async function saveCachedIbomSession(session) {
+	if (typeof indexedDB === "undefined") return;
+	try {
+		const idb = await openIbomIdb();
+		try {
+			await new Promise((resolve, reject) => {
+				const tx = idb.transaction(IDB_STORE, "readwrite");
+				tx.objectStore(IDB_STORE).put(session, IDB_KEY);
+				tx.oncomplete = () => resolve();
+				tx.onerror = () => reject(tx.error);
+			});
+		} finally {
+			idb.close();
+		}
+	} catch {}
+}
+async function clearCachedIbomSession() {
+	if (typeof indexedDB === "undefined") return;
+	try {
+		const idb = await openIbomIdb();
+		try {
+			await new Promise((resolve, reject) => {
+				const tx = idb.transaction(IDB_STORE, "readwrite");
+				tx.objectStore(IDB_STORE).delete(IDB_KEY);
+				tx.oncomplete = () => resolve();
+				tx.onerror = () => reject(tx.error);
+			});
+		} finally {
+			idb.close();
+		}
+	} catch {}
+}
+// src/components/IbomViewerView.tsx
+function IbomViewerView({ inventory, dispatchingId, activeLitBin, onLocateOn, onLocateOff, onDeductStock, onCreateComponentFromBom, onToast }) {
+	const fileInputRef = (0, import_react.useRef)(null);
+	const iframeRef = (0, import_react.useRef)(null);
+	const rowDomRefs = (0, import_react.useRef)({});
+	const pendingScrollKeyRef = (0, import_react.useRef)(null);
+	const [htmlContent, setHtmlContent] = (0, import_react.useState)("");
+	const [parsedDoc, setParsedDoc] = (0, import_react.useState)(null);
+	const [overrides, setOverrides] = (0, import_react.useState)({});
+	const [loadingCache, setLoadingCache] = (0, import_react.useState)(true);
+	const [desktopMode, setDesktopMode] = (0, import_react.useState)("split");
+	const [mobileMode, setMobileMode] = (0, import_react.useState)("bom");
+	const [filterMode, setFilterMode] = (0, import_react.useState)("all");
+	const [searchQuery, setSearchQuery] = (0, import_react.useState)("");
+	const [boardCount, setBoardCount] = (0, import_react.useState)(1);
+	const [selectedRowKey, setSelectedRowKey] = (0, import_react.useState)(null);
+	const [stepIndex, setStepIndex] = (0, import_react.useState)(0);
+	const [batchLighting, setBatchLighting] = (0, import_react.useState)(false);
+	const batchCancelRef = (0, import_react.useRef)(false);
+	const [bindingRow, setBindingRow] = (0, import_react.useState)(null);
+	const [bindingQuery, setBindingQuery] = (0, import_react.useState)("");
+	const [confirmBatchDeduct, setConfirmBatchDeduct] = (0, import_react.useState)(false);
+	const [deductingBatch, setDeductingBatch] = (0, import_react.useState)(false);
+	(0, import_react.useEffect)(() => {
+		let active = true;
+		loadCachedIbomSession().then((cached) => {
+			if (!active || !cached) return;
+			try {
+				const doc = parseInteractiveHtmlBom(cached.htmlContent, cached.fileName);
+				setHtmlContent(cached.htmlContent);
+				setParsedDoc(doc);
+				setOverrides(cached.overrides);
+			} catch {}
+		}).finally(() => {
+			if (active) setLoadingCache(false);
+		});
+		return () => {
+			active = false;
+		};
+	}, []);
+	const persistSession = async (fileName, nextHtml, nextOverrides) => {
+		await saveCachedIbomSession({
+			fileName,
+			htmlContent: nextHtml,
+			uploadedAt: Date.now(),
+			overrides: nextOverrides
+		});
+	};
+	const handleLoadHtml = async (fileName, text) => {
+		try {
+			const doc = parseInteractiveHtmlBom(text, fileName);
+			if (doc.rows.length === 0) {
+				onToast("error", "该 InteractiveHtmlBom 文件中未检测到 BOM 元件清单");
+				return;
+			}
+			setHtmlContent(text);
+			setParsedDoc(doc);
+			setOverrides({});
+			setSelectedRowKey(null);
+			setStepIndex(0);
+			setConfirmBatchDeduct(false);
+			await persistSession(fileName, text, {});
+			onToast("success", `已加载「${doc.metadata.title}」(${doc.rows.length} 种元件，共 ${doc.totalPlacements} 颗)`);
+		} catch (err) {
+			onToast("error", err instanceof Error ? err.message : "解析 InteractiveHtmlBom 失败");
+		}
+	};
+	const handleFileChange = async (e) => {
+		const file = e.target.files?.[0];
+		e.target.value = "";
+		if (!file) return;
+		if (file.size > 41943040) {
+			onToast("error", "HTML 文件过大（超过 40 MB），请先精简后导入。");
+			return;
+		}
+		try {
+			const text = await file.text();
+			await handleLoadHtml(file.name, text);
+		} catch (err) {
+			onToast("error", err instanceof Error ? err.message : "读取文件失败");
+		}
+	};
+	const handleLoadSample = async () => {
+		const sampleHtml = buildSampleInteractiveHtmlBom();
+		await handleLoadHtml("ESP32-SMD-Controller-ibom.html", sampleHtml);
+	};
+	const handleClearIbom = async () => {
+		batchCancelRef.current = true;
+		setHtmlContent("");
+		setParsedDoc(null);
+		setOverrides({});
+		setSelectedRowKey(null);
+		setConfirmBatchDeduct(false);
+		await clearCachedIbomSession();
+	};
+	const resolvedEntries = (0, import_react.useMemo)(() => {
+		if (!parsedDoc) return [];
+		return parsedDoc.rows.map((row) => {
+			const match = matchBomRowToInventory(row, inventory);
+			const overrideId = overrides[row.key];
+			const overrideItem = overrideId ? inventory.find((c) => c.id === overrideId) || null : null;
+			return {
+				row,
+				match,
+				selectedItem: overrideItem || match.bestMatch,
+				isManualOverride: Boolean(overrideItem)
+			};
+		});
+	}, [
+		parsedDoc,
+		inventory,
+		overrides
+	]);
+	const stats = (0, import_react.useMemo)(() => {
+		let matched = 0;
+		let enoughStock = 0;
+		let shortOrMissing = 0;
+		for (const entry of resolvedEntries) {
+			const needed = entry.row.quantity * Math.max(1, boardCount);
+			if (entry.selectedItem) {
+				matched++;
+				if (entry.selectedItem.quantity >= needed) enoughStock++;
+				else shortOrMissing++;
+			} else shortOrMissing++;
+		}
+		return {
+			totalLines: resolvedEntries.length,
+			matched,
+			enoughStock,
+			shortOrMissing
+		};
+	}, [resolvedEntries, boardCount]);
+	const filteredEntries = (0, import_react.useMemo)(() => {
+		const q = searchQuery.trim().toLowerCase();
+		return resolvedEntries.filter((entry) => {
+			const needed = entry.row.quantity * Math.max(1, boardCount);
+			if (filterMode === "matched" && !entry.selectedItem) return false;
+			if (filterMode === "missing" && entry.selectedItem && entry.selectedItem.quantity >= needed) return false;
+			if (!q) return true;
+			return [
+				entry.row.refs.join(" "),
+				entry.row.value,
+				entry.row.extractedPackage,
+				entry.row.partNumber,
+				entry.selectedItem?.binCode || "",
+				entry.selectedItem?.value || "",
+				entry.selectedItem?.partNumber || ""
+			].some((f) => f.toLowerCase().includes(q));
+		});
+	}, [
+		resolvedEntries,
+		filterMode,
+		searchQuery,
+		boardCount
+	]);
+	const matchedEntries = (0, import_react.useMemo)(() => resolvedEntries.filter((e) => Boolean(e.selectedItem)), [resolvedEntries]);
+	const bridgedHtml = (0, import_react.useMemo)(() => htmlContent ? injectIbomInteractionBridge(htmlContent) : "", [htmlContent]);
+	const highlightRowInIframe = (0, import_react.useCallback)((row) => {
+		const targetWindow = iframeRef.current?.contentWindow;
+		if (!targetWindow) return;
+		targetWindow.postMessage({
+			type: "smd-ibom-highlight",
+			refs: row.refs,
+			value: row.value,
+			footprint: row.footprint
+		}, "*");
+	}, []);
+	const handleSelectLeftRow = (0, import_react.useCallback)((entry) => {
+		setSelectedRowKey(entry.row.key);
+		const matchedIdx = matchedEntries.findIndex((m) => m.row.key === entry.row.key);
+		if (matchedIdx !== -1) setStepIndex(matchedIdx);
+		highlightRowInIframe(entry.row);
+	}, [matchedEntries, highlightRowInIframe]);
+	(0, import_react.useEffect)(() => {
+		const handleIframeMessage = (event) => {
+			if (!iframeRef.current?.contentWindow || event.source !== iframeRef.current.contentWindow) return;
+			const data = event.data;
+			if (!data || typeof data !== "object" || data.type !== "smd-ibom-selected") return;
+			if (!Array.isArray(data.refs)) return;
+			const clickedRefs = data.refs.filter((r) => typeof r === "string").map((r) => r.trim()).filter(Boolean);
+			if (clickedRefs.length === 0) return;
+			const clickedUpper = new Set(clickedRefs.map((r) => r.toUpperCase()));
+			const matched = resolvedEntries.find((entry) => entry.row.refs.some((r) => clickedUpper.has(r.trim().toUpperCase())));
+			if (!matched) return;
+			pendingScrollKeyRef.current = matched.row.key;
+			setSelectedRowKey(matched.row.key);
+			const matchedIdx = matchedEntries.findIndex((m) => m.row.key === matched.row.key);
+			if (matchedIdx !== -1) setStepIndex(matchedIdx);
+			if (!filteredEntries.some((f) => f.row.key === matched.row.key)) {
+				setFilterMode("all");
+				setSearchQuery("");
+			}
+		};
+		window.addEventListener("message", handleIframeMessage);
+		return () => window.removeEventListener("message", handleIframeMessage);
+	}, [
+		resolvedEntries,
+		matchedEntries,
+		filteredEntries
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!selectedRowKey || pendingScrollKeyRef.current !== selectedRowKey) return;
+		const el = rowDomRefs.current[selectedRowKey];
+		if (el) {
+			el.scrollIntoView({
+				behavior: "smooth",
+				block: "nearest"
+			});
+			pendingScrollKeyRef.current = null;
+		}
+	}, [selectedRowKey, filteredEntries]);
+	const safeStepIndex = matchedEntries.length > 0 ? Math.min(stepIndex, matchedEntries.length - 1) : 0;
+	const activeStepEntry = matchedEntries[safeStepIndex] || null;
+	const handleStepLocate = async (nextIdx) => {
+		if (matchedEntries.length === 0) {
+			onToast("error", "当前没有匹配到库存的 BOM 元件");
+			return;
+		}
+		const wrapped = (nextIdx + matchedEntries.length) % matchedEntries.length;
+		setStepIndex(wrapped);
+		const target = matchedEntries[wrapped];
+		if (target) {
+			pendingScrollKeyRef.current = target.row.key;
+			setSelectedRowKey(target.row.key);
+			highlightRowInIframe(target.row);
+			if (target.selectedItem) await onLocateOn(target.selectedItem);
+		}
+	};
+	const handleLightAllMatched = async () => {
+		if (batchLighting) {
+			batchCancelRef.current = true;
+			setBatchLighting(false);
+			return;
+		}
+		const uniqueItems = [];
+		const seenBins = /* @__PURE__ */ new Set();
+		for (const entry of matchedEntries) {
+			if (!entry.selectedItem) continue;
+			if (seenBins.has(entry.selectedItem.binCode)) continue;
+			seenBins.add(entry.selectedItem.binCode);
+			uniqueItems.push(entry.selectedItem);
+		}
+		if (uniqueItems.length === 0) {
+			onToast("error", "没有可点亮的匹配货位");
+			return;
+		}
+		batchCancelRef.current = false;
+		setBatchLighting(true);
+		try {
+			for (const item of uniqueItems) {
+				if (batchCancelRef.current) break;
+				await onLocateOn(item);
+				await new Promise((r) => setTimeout(r, 140));
+			}
+			if (!batchCancelRef.current) onToast("success", `已完成 ${uniqueItems.length} 个匹配货位的亮灯指令下发`);
+		} finally {
+			setBatchLighting(false);
+		}
+	};
+	const handleTurnOffActiveBin = async () => {
+		if (!activeLitBin) return;
+		const item = inventory.find((c) => c.binCode === activeLitBin);
+		if (item) await onLocateOff(item);
+	};
+	const handleSelectOverride = async (rowKey, componentId) => {
+		const next = { ...overrides };
+		if (componentId) next[rowKey] = componentId;
+		else delete next[rowKey];
+		setOverrides(next);
+		setBindingRow(null);
+		setBindingQuery("");
+		if (parsedDoc) await persistSession(parsedDoc.fileName, htmlContent, next);
+	};
+	const handleBatchDeductConfirm = async () => {
+		if (!parsedDoc) return;
+		const multiplier = Math.max(1, boardCount);
+		const aggregated = /* @__PURE__ */ new Map();
+		for (const entry of matchedEntries) {
+			if (!entry.selectedItem) continue;
+			const need = entry.row.quantity * multiplier;
+			const prev = aggregated.get(entry.selectedItem.id);
+			aggregated.set(entry.selectedItem.id, {
+				item: entry.selectedItem,
+				qty: (prev?.qty || 0) + need
+			});
+		}
+		const deductList = Array.from(aggregated.values()).filter((x) => x.item.quantity >= x.qty && x.qty > 0);
+		if (deductList.length === 0) {
+			onToast("error", "没有库存充足的匹配元件可供扣减");
+			setConfirmBatchDeduct(false);
+			return;
+		}
+		setDeductingBatch(true);
+		try {
+			const reason = `iBOM 焊板出库 (${parsedDoc.metadata.title} × ${multiplier}板)`;
+			for (const entry of deductList) await onDeductStock(entry.item, entry.qty, reason);
+			setConfirmBatchDeduct(false);
+			onToast("success", `已完成 ${deductList.length} 种匹配元件的出库扣减`);
+		} finally {
+			setDeductingBatch(false);
+		}
+	};
+	const bindingRowMatch = (0, import_react.useMemo)(() => {
+		if (!bindingRow) return null;
+		return matchBomRowToInventory(bindingRow, inventory);
+	}, [bindingRow, inventory]);
+	const bindingCandidates = (0, import_react.useMemo)(() => {
+		if (!bindingRow) return [];
+		const q = bindingQuery.trim().toLowerCase();
+		const candidateIds = new Set((bindingRowMatch?.candidates || []).map((c) => c.item.id));
+		return inventory.filter((item) => {
+			if (!q) return true;
+			return item.value.toLowerCase().includes(q) || item.package.toLowerCase().includes(q) || item.binCode.toLowerCase().includes(q) || item.partNumber.toLowerCase().includes(q) || item.type.toLowerCase().includes(q);
+		}).sort((a, b) => {
+			const aCand = candidateIds.has(a.id) ? 1 : 0;
+			const bCand = candidateIds.has(b.id) ? 1 : 0;
+			if (aCand !== bCand) return bCand - aCand;
+			return b.quantity - a.quantity;
+		});
+	}, [
+		bindingRow,
+		bindingRowMatch,
+		inventory,
+		bindingQuery
+	]);
+	if (loadingCache) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl p-10 text-center text-sm text-slate-500 dark:text-slate-400",
+		children: "正在加载本地 iBOM 工作区..."
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "space-y-5",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				ref: fileInputRef,
+				type: "file",
+				accept: ".html,.htm",
+				onChange: handleFileChange,
+				className: "hidden"
+			}),
+			!parsedDoc ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl p-8 sm:p-12 text-center space-y-5",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "w-12 h-12 rounded-xl bg-accent-soft text-accent mx-auto flex items-center justify-center",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileCode2, { className: "w-6 h-6" })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "max-w-lg mx-auto space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							className: "text-lg font-semibold text-slate-900 dark:text-slate-50",
+							children: "导入 InteractiveHtmlBom (.html) 交互图纸"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-xs sm:text-sm text-slate-500 dark:text-slate-400 leading-relaxed",
+							children: [
+								"支持直接浏览 KiCad / EasyEDA 导出的 ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono-tabular",
+									children: "ibom.html"
+								}),
+								" 文件，自动解析位号、元件值与封装（支持 104 / 0.1µF / 100nF、103 / 10kΩ 等单位自动换算），匹配本地 SQLite 库存并联动 ESP32 亮灯找料。"
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center justify-center gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => fileInputRef.current?.click(),
+							className: "min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg btn-accent text-xs font-semibold cursor-pointer whitespace-nowrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "选择 InteractiveHtmlBom 文件 (.html)" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							onClick: () => void handleLoadSample(),
+							className: "min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#233247] cursor-pointer whitespace-nowrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileCode2, { className: "w-4 h-4 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "加载示例 iBOM 工程体验" })]
+						})]
+					})
+				]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl p-4 sm:p-5 space-y-4",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex flex-col lg:flex-row lg:items-center justify-between gap-4",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "min-w-0 space-y-1",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2.5 flex-wrap",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								className: "text-base font-semibold text-slate-900 dark:text-slate-50 truncate",
+								children: parsedDoc.metadata.title
+							}), parsedDoc.metadata.revision && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "text-xs font-mono-tabular text-slate-500 dark:text-slate-400",
+								children: ["Rev ", parsedDoc.metadata.revision]
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400 font-mono-tabular",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: parsedDoc.fileName }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
+									"BOM ",
+									stats.totalLines,
+									" 行 / 共 ",
+									parsedDoc.totalPlacements,
+									" 颗"
+								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-emerald-600 dark:text-emerald-400",
+									children: ["已匹配 ", stats.matched]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									"aria-hidden": "true",
+									children: "·"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: stats.shortOrMissing > 0 ? "text-amber-600 dark:text-amber-400" : "text-slate-500 dark:text-slate-400",
+									children: ["缺料/未匹配 ", stats.shortOrMissing]
+								})
+							]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2 shrink-0",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => fileInputRef.current?.click(),
+								className: "min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#233247] cursor-pointer whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Upload, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "更换文件" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void handleLightAllMatched(),
+								className: "min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg btn-accent text-xs font-semibold cursor-pointer whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lightbulb, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: batchLighting ? "停止依次亮灯" : "依次点亮匹配货位" })]
+							}),
+							activeLitBin && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => void handleTurnOffActiveBin(),
+								className: "min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#233247] cursor-pointer whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PowerOff, { className: "w-3.5 h-3.5 text-amber-500" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["熄灭 ", activeLitBin] })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => void handleClearIbom(),
+								title: "关闭当前 iBOM",
+								"aria-label": "关闭当前 iBOM",
+								className: "min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-4 h-4" })
+							})
+						]
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "pt-3 border-t border-slate-200 dark:border-[#233044] flex flex-col xl:flex-row xl:items-center justify-between gap-3",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap",
+								children: "焊板步进亮灯："
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: matchedEntries.length === 0,
+								onClick: () => void handleStepLocate(safeStepIndex - 1),
+								className: "min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192434] disabled:opacity-40 cursor-pointer whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronLeft, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "上一个" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: matchedEntries.length === 0,
+								onClick: () => void handleStepLocate(safeStepIndex + 1),
+								className: "min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-accent-soft border border-accent text-xs font-medium text-accent disabled:opacity-40 cursor-pointer whitespace-nowrap",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lightbulb, { className: "w-3.5 h-3.5" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "下一个并亮灯" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChevronRight, { className: "w-3.5 h-3.5" })
+								]
+							}),
+							activeStepEntry?.selectedItem && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "text-xs font-mono-tabular text-slate-600 dark:text-slate-300",
+								children: [
+									safeStepIndex + 1,
+									"/",
+									matchedEntries.length,
+									" ·",
+									" ",
+									activeStepEntry.row.refs.slice(0, 3).join(","),
+									activeStepEntry.row.refs.length > 3 ? "..." : "",
+									" → 货位",
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+										className: "text-accent",
+										children: activeStepEntry.selectedItem.binCode
+									})
+								]
+							})
+						]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex flex-wrap items-center gap-2.5",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+								className: "inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "焊接套数" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "number",
+									min: 1,
+									max: 999,
+									value: boardCount,
+									onChange: (e) => setBoardCount(Math.max(1, Math.min(999, Math.round(Number(e.target.value) || 1)))),
+									className: "w-16 px-2 py-1 rounded-md bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-center text-slate-900 dark:text-slate-100"
+								})]
+							}),
+							!confirmBatchDeduct ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: matchedEntries.length === 0,
+								onClick: () => setConfirmBatchDeduct(true),
+								className: "min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192434] disabled:opacity-40 cursor-pointer whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PackageMinus, { className: "w-3.5 h-3.5 text-amber-600 dark:text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "按 BOM 批量扣减库存" })]
+							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "inline-flex items-center gap-1.5",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									disabled: deductingBatch,
+									onClick: () => void handleBatchDeductConfirm(),
+									className: "min-h-[36px] px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold hover:bg-amber-500 disabled:opacity-60 cursor-pointer whitespace-nowrap",
+									children: deductingBatch ? "扣减中..." : `确认出库 (${boardCount}板)`
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setConfirmBatchDeduct(false),
+									className: "min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#1A2535] text-xs text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap",
+									children: "取消"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "hidden lg:flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044]",
+								children: [
+									{
+										id: "split",
+										label: "分栏对照",
+										icon: Columns2
+									},
+									{
+										id: "bom",
+										label: "仅 BOM 匹配",
+										icon: ListChecks
+									},
+									{
+										id: "preview",
+										label: "仅看 iBOM",
+										icon: Eye
+									}
+								].map((opt) => {
+									const Icon = opt.icon;
+									const active = desktopMode === opt.id;
+									return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setDesktopMode(opt.id),
+										className: `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${active ? "bg-white dark:bg-[#1A2535] text-accent shadow-xs" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: opt.label })]
+									}, opt.id);
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex lg:hidden items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] w-full sm:w-auto",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setMobileMode("bom"),
+									className: `flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${mobileMode === "bom" ? "bg-white dark:bg-[#1A2535] text-accent shadow-xs" : "text-slate-600 dark:text-slate-400"}`,
+									children: "BOM 匹配亮灯"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => setMobileMode("preview"),
+									className: `flex-1 sm:flex-initial px-3 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${mobileMode === "preview" ? "bg-white dark:bg-[#1A2535] text-accent shadow-xs" : "text-slate-600 dark:text-slate-400"}`,
+									children: "iBOM 图纸预览"
+								})]
+							})
+						]
+					})]
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: `grid gap-5 items-stretch ${desktopMode === "split" ? "lg:grid-cols-12" : "grid-cols-1"}`,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: `${desktopMode === "preview" ? "hidden" : desktopMode === "split" ? "lg:col-span-6" : ""} ${mobileMode === "preview" ? "hidden lg:block" : "block"} bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden flex flex-col`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 border-b border-slate-200 dark:border-[#233044] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "relative flex-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "text",
+								value: searchQuery,
+								onChange: (e) => setSearchQuery(e.target.value),
+								placeholder: "搜索位号 (C1)、阻容值 (104 / 10k)、封装或货位...",
+								className: "w-full pl-9 pr-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex items-center p-0.5 rounded-lg bg-slate-100 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] shrink-0",
+							children: [
+								{
+									id: "all",
+									label: `全部 (${stats.totalLines})`
+								},
+								{
+									id: "matched",
+									label: `已匹配 (${stats.matched})`
+								},
+								{
+									id: "missing",
+									label: `缺料 (${stats.shortOrMissing})`
+								}
+							].map((f) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setFilterMode(f.id),
+								className: `px-2.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap cursor-pointer ${filterMode === f.id ? "bg-white dark:bg-[#1A2535] text-accent" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"}`,
+								children: f.label
+							}, f.id))
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "overflow-y-auto max-h-[68vh] divide-y divide-slate-200 dark:divide-[#233044]",
+						children: filteredEntries.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "p-8 text-center text-xs text-slate-500 dark:text-slate-400",
+							children: "没有符合当前筛选条件的 BOM 元件记录。"
+						}) : filteredEntries.map((entry) => {
+							const { row, match, selectedItem, isManualOverride } = entry;
+							const needed = row.quantity * Math.max(1, boardCount);
+							const isShort = Boolean(selectedItem && selectedItem.quantity < needed);
+							const isLit = Boolean(selectedItem && activeLitBin === selectedItem.binCode);
+							const isBusy = Boolean(selectedItem && dispatchingId === selectedItem.id);
+							const isSelected = selectedRowKey === row.key;
+							const isActiveStep = activeStepEntry?.row.key === row.key;
+							return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								ref: (el) => {
+									rowDomRefs.current[row.key] = el;
+								},
+								role: "button",
+								tabIndex: 0,
+								"aria-selected": isSelected,
+								onClick: () => handleSelectLeftRow(entry),
+								onKeyDown: (e) => {
+									if (e.key === "Enter" || e.key === " ") {
+										e.preventDefault();
+										handleSelectLeftRow(entry);
+									}
+								},
+								className: `p-4 transition-colors cursor-pointer focus:outline-none ${isSelected ? "bg-accent-soft ring-1 ring-inset ring-[var(--accent-bg)]" : isActiveStep ? "bg-accent-soft/50" : "hover:bg-slate-50 dark:hover:bg-[#192434]"}`,
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex flex-col sm:flex-row sm:items-start justify-between gap-3",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0 flex-1 space-y-1.5",
+										children: [
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center gap-x-2 gap-y-1",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "font-mono-tabular text-sm font-semibold text-slate-900 dark:text-slate-50",
+														children: row.value || "未命名元件"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs font-mono-tabular text-slate-500 dark:text-slate-400",
+														children: row.extractedPackage || row.footprint || "未知封装"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "text-slate-300 dark:text-slate-600",
+														children: "·"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-xs font-mono-tabular text-accent font-semibold",
+														children: [
+															"需 ",
+															needed,
+															" 颗"
+														]
+													}),
+													row.layer !== "Both" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "text-slate-300 dark:text-slate-600",
+														children: "·"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-xs text-slate-500 dark:text-slate-400",
+														children: row.layer === "F" ? "正面" : "背面"
+													})] }),
+													isSelected && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "text-slate-300 dark:text-slate-600",
+														children: "·"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-[11px] font-medium text-accent",
+														children: "已选中联动"
+													})] })
+												]
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-xs font-mono-tabular text-slate-500 dark:text-slate-400 break-all",
+												children: [
+													"位号：",
+													row.refs.join(", ") || "-",
+													row.partNumber ? ` · 料号 ${row.partNumber}` : ""
+												]
+											}),
+											selectedItem ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex flex-wrap items-center gap-x-2 gap-y-1 pt-0.5 text-xs",
+												children: [
+													isShort ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-medium",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "库存不足" })]
+													}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium",
+														children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isManualOverride ? "手动绑定" : "已匹配库存" })]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "text-slate-300 dark:text-slate-600",
+														children: "·"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "font-mono-tabular font-semibold text-accent",
+														children: ["货位 ", selectedItem.binCode]
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "text-slate-300 dark:text-slate-600",
+														children: "·"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+														className: "text-slate-700 dark:text-slate-200 font-mono-tabular",
+														children: [
+															selectedItem.value,
+															" (",
+															selectedItem.package,
+															") · 库存 ",
+															selectedItem.quantity
+														]
+													}),
+													!isManualOverride && match.matchReason && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														"aria-hidden": "true",
+														className: "text-slate-300 dark:text-slate-600",
+														children: "·"
+													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+														className: "text-slate-500 dark:text-slate-400",
+														children: match.matchReason
+													})] })
+												]
+											}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "flex items-center gap-1.5 pt-0.5 text-xs text-rose-600 dark:text-rose-400",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleX, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "库存中未找到对应元件" })]
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex flex-wrap items-center gap-2 shrink-0",
+										children: [selectedItem ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											disabled: isBusy,
+											onClick: (e) => {
+												e.stopPropagation();
+												handleSelectLeftRow(entry);
+												isLit ? onLocateOff(selectedItem) : onLocateOn(selectedItem);
+											},
+											className: `min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${isLit ? "bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300" : "btn-accent"}`,
+											children: isLit ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PowerOff, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "熄灯" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lightbulb, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: isBusy ? "呼叫中..." : "亮灯" })] })
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											disabled: selectedItem.quantity < needed,
+											onClick: (e) => {
+												e.stopPropagation();
+												onDeductStock(selectedItem, needed, `iBOM 单项出库 (${row.refs.slice(0, 4).join(",")})`);
+											},
+											title: `从库存扣除 ${needed} 颗`,
+											className: "min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#233247] disabled:opacity-40 cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PackageMinus, { className: "w-3.5 h-3.5 text-amber-600 dark:text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["-", needed] })]
+										})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: (e) => {
+												e.stopPropagation();
+												onCreateComponentFromBom({
+													type: row.inferredType,
+													packageName: row.extractedPackage || "0603",
+													value: row.value,
+													partNumber: row.partNumber,
+													notes: `来自 iBOM: ${parsedDoc.metadata.title} (${row.refs.slice(0, 5).join(", ")})`
+												});
+											},
+											className: "min-h-[38px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-accent hover:bg-slate-200 dark:hover:bg-[#233247] cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "建档入库" })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+											type: "button",
+											onClick: (e) => {
+												e.stopPropagation();
+												handleSelectLeftRow(entry);
+												setBindingRow(row);
+												setBindingQuery("");
+											},
+											title: "手动关联或更换匹配的库存元件",
+											className: "min-h-[38px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer whitespace-nowrap",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Link2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: selectedItem ? "更换" : "匹配" })]
+										})]
+									})]
+								})
+							}, row.key);
+						})
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: `${desktopMode === "bom" ? "hidden" : desktopMode === "split" ? "lg:col-span-6" : ""} ${mobileMode === "bom" ? "hidden lg:block" : "block"} bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden flex flex-col`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-4 py-3 border-b border-slate-200 dark:border-[#233044] flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileCode2, { className: "w-4 h-4 text-accent shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "InteractiveHtmlBom 原生交互浏览" })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "text-[11px] text-slate-500 dark:text-slate-400",
+							children: "沙箱隔离视图 · 左右双向点击联动高亮"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "flex-1 min-h-[540px] lg:min-h-[68vh] bg-[#0B1117]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("iframe", {
+							ref: iframeRef,
+							title: "InteractiveHtmlBom 交互预览",
+							sandbox: "allow-scripts",
+							srcDoc: bridgedHtml,
+							onLoad: () => {
+								if (!selectedRowKey) return;
+								const selectedEntry = resolvedEntries.find((entry) => entry.row.key === selectedRowKey);
+								if (selectedEntry) highlightRowInIframe(selectedEntry.row);
+							},
+							className: "w-full h-full min-h-[540px] lg:min-h-[68vh] border-0"
+						})
+					})]
+				})]
+			})] }),
+			bindingRow && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "w-full max-w-lg bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden shadow-xl flex flex-col max-h-[82vh]",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "px-5 py-4 border-b border-slate-200 dark:border-[#233044] flex items-center justify-between gap-3",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+									className: "text-base font-semibold text-slate-900 dark:text-slate-50 truncate",
+									children: "为 BOM 行绑定库存元件"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "text-xs text-slate-500 dark:text-slate-400 font-mono-tabular truncate mt-0.5",
+									children: [
+										bindingRow.value,
+										" · ",
+										bindingRow.extractedPackage || bindingRow.footprint,
+										" ·",
+										" ",
+										bindingRow.refs.slice(0, 4).join(", ")
+									]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setBindingRow(null),
+								"aria-label": "关闭绑定弹窗",
+								className: "min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-4 h-4" })
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "p-4 border-b border-slate-200 dark:border-[#233044] flex items-center gap-2",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "relative flex-1",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "text",
+									value: bindingQuery,
+									onChange: (e) => setBindingQuery(e.target.value),
+									placeholder: "搜索库存元件值、封装、货位号或料号...",
+									className: "w-full pl-9 pr-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-[var(--accent-bg)]"
+								})]
+							}), overrides[bindingRow.key] && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => void handleSelectOverride(bindingRow.key, null),
+								className: "px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] text-xs text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer whitespace-nowrap",
+								children: "恢复自动匹配"
+							})]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex-1 overflow-y-auto divide-y divide-slate-200 dark:divide-[#233044]",
+							children: bindingCandidates.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "p-6 text-center text-xs text-slate-500 dark:text-slate-400",
+								children: "没有找到匹配的库存元件。"
+							}) : bindingCandidates.slice(0, 60).map((item) => {
+								const candReason = bindingRowMatch?.candidates.find((c) => c.item.id === item.id)?.reason;
+								return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: () => void handleSelectOverride(bindingRow.key, item.id),
+									className: "w-full px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-[#192434] flex items-center justify-between gap-3 cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "min-w-0 space-y-0.5",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-xs font-semibold text-slate-900 dark:text-slate-100 truncate",
+											children: [
+												item.value,
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+													className: "font-mono-tabular font-normal text-slate-500 dark:text-slate-400",
+													children: [
+														"· ",
+														item.type,
+														" · ",
+														item.package
+													]
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "text-[11px] text-slate-500 dark:text-slate-400 font-mono-tabular truncate",
+											children: [
+												"货位 ",
+												item.binCode,
+												" · 库存 ",
+												item.quantity,
+												item.partNumber ? ` · ${item.partNumber}` : "",
+												candReason ? ` · ${candReason}` : ""
+											]
+										})]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-xs font-medium text-accent shrink-0",
+										children: "选择"
+									})]
+								}, item.id);
+							})
+						})
+					]
+				})
 			})
 		]
 	});
@@ -20821,7 +23073,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-BKn60INa.js"), []), __vitePreload(() => import("./build-ZsrTzrw4.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-B-OGPUX8.js"), []), __vitePreload(() => import("./build-Bru3KUs4.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -23661,6 +25913,10 @@ var PAGE_TITLES = {
 		section: "元件库存清单",
 		desc: "本地 SQLite 实时检索，点击「亮灯」呼叫 ESP32 RGB 指示灯定位货位"
 	},
+	bom: {
+		section: "InteractiveHtmlBom 匹配找料",
+		desc: "导入并交互浏览 iBOM 图纸，自动换算元件值匹配库存并一键点亮 ESP32 指示灯"
+	},
 	transactions: {
 		section: "出入库流水",
 		desc: "记录每一笔入库、出库与盘点调整明细"
@@ -24198,6 +26454,33 @@ function LabWorkspace() {
 							onOpenImportCsv: () => setCsvImportOpen(true),
 							onExportCsv: (list) => exportComponentsToCsv(list),
 							onSeedSamples: handleSeedSamples
+						}),
+						activeTab === "bom" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(IbomViewerView, {
+							inventory: components,
+							dispatchingId,
+							activeLitBin,
+							onLocateOn: (item, color) => handleLocateComponent(item, "on", color),
+							onLocateOff: (item) => handleLocateComponent(item, "off"),
+							onDeductStock: async (item, qtyToDeduct, reason) => {
+								const nextQty = Math.max(0, item.quantity - qtyToDeduct);
+								await handleStockAdjust(item, "OUT", nextQty, -qtyToDeduct, reason);
+							},
+							onCreateComponentFromBom: (prefill) => {
+								setEditingItem(null);
+								setOcrDraft({
+									type: prefill.type,
+									packageName: prefill.packageName,
+									value: prefill.value,
+									tolerance: "通用",
+									brand: "",
+									partNumber: prefill.partNumber,
+									quantity: 10,
+									notes: prefill.notes,
+									photoData: null
+								});
+								setFormModalOpen(true);
+							},
+							onToast: showToast
 						}),
 						activeTab === "transactions" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TransactionsView, {
 							transactions,

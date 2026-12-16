@@ -1,4 +1,4 @@
-export type NavTab = 'inventory' | 'transactions' | 'dictionaries' | 'esp32' | 'nas';
+export type NavTab = 'inventory' | 'bom' | 'transactions' | 'dictionaries' | 'esp32' | 'nas';
 
 export type StockAction = 'IN' | 'OUT' | 'ADJUST';
 

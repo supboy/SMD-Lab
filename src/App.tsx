@@ -40,6 +40,7 @@ import { useThemeSettings } from './hooks/useThemeSettings';
 import { Sidebar } from './components/Sidebar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { InventoryView } from './components/InventoryView';
+import { IbomViewerView } from './components/IbomViewerView';
 import { TransactionsView } from './components/TransactionsView';
 import { DictionariesView } from './components/DictionariesView';
 import { Esp32SettingsView } from './components/Esp32SettingsView';
@@ -66,6 +67,10 @@ const PAGE_TITLES: Record<NavTab, { section: string; desc: string }> = {
   inventory: {
     section: '元件库存清单',
     desc: '本地 SQLite 实时检索，点击「亮灯」呼叫 ESP32 RGB 指示灯定位货位',
+  },
+  bom: {
+    section: 'InteractiveHtmlBom 匹配找料',
+    desc: '导入并交互浏览 iBOM 图纸，自动换算元件值匹配库存并一键点亮 ESP32 指示灯',
   },
   transactions: {
     section: '出入库流水',
@@ -724,6 +729,36 @@ function LabWorkspace() {
               onOpenImportCsv={() => setCsvImportOpen(true)}
               onExportCsv={(list) => exportComponentsToCsv(list)}
               onSeedSamples={handleSeedSamples}
+            />
+          )}
+
+          {activeTab === 'bom' && (
+            <IbomViewerView
+              inventory={components}
+              dispatchingId={dispatchingId}
+              activeLitBin={activeLitBin}
+              onLocateOn={(item, color) => handleLocateComponent(item, 'on', color)}
+              onLocateOff={(item) => handleLocateComponent(item, 'off')}
+              onDeductStock={async (item, qtyToDeduct, reason) => {
+                const nextQty = Math.max(0, item.quantity - qtyToDeduct);
+                await handleStockAdjust(item, 'OUT', nextQty, -qtyToDeduct, reason);
+              }}
+              onCreateComponentFromBom={(prefill) => {
+                setEditingItem(null);
+                setOcrDraft({
+                  type: prefill.type,
+                  packageName: prefill.packageName,
+                  value: prefill.value,
+                  tolerance: '通用',
+                  brand: '',
+                  partNumber: prefill.partNumber,
+                  quantity: 10,
+                  notes: prefill.notes,
+                  photoData: null,
+                });
+                setFormModalOpen(true);
+              }}
+              onToast={showToast}
             />
           )}
 

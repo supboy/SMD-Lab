@@ -1,5 +1,6 @@
 import {
   Boxes,
+  FileCode2,
   History,
   SlidersHorizontal,
   Lightbulb,
@@ -19,6 +20,7 @@ interface SidebarProps {
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: typeof Boxes }[] = [
   { id: 'inventory', label: '元件库存清单', icon: Boxes },
+  { id: 'bom', label: 'iBOM 匹配亮灯', icon: FileCode2 },
   { id: 'transactions', label: '出入库流水', icon: History },
   { id: 'dictionaries', label: '类型与封装', icon: SlidersHorizontal },
   { id: 'esp32', label: 'ESP32 灯光', icon: Lightbulb },
