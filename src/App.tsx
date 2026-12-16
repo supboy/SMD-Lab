@@ -621,7 +621,7 @@ function LabWorkspace() {
   const pageMeta = PAGE_TITLES[activeTab];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1117] text-slate-900 dark:text-slate-100 flex transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1117] text-slate-900 dark:text-slate-100 flex pl-[var(--safe-left)] pr-[var(--safe-right)] transition-colors">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -632,7 +632,7 @@ function LabWorkspace() {
 
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="h-14 lg:h-16 px-4 sm:px-6 border-b border-slate-200 dark:border-[#233044] bg-white/95 dark:bg-[#0B1117]/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 sticky top-0 z-30">
+        <header className="pt-[var(--safe-top)] min-h-[calc(3.5rem+var(--safe-top))] lg:min-h-[calc(4rem+var(--safe-top))] px-4 sm:px-6 border-b border-slate-200 dark:border-[#233044] bg-white/95 dark:bg-[#0B1117]/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 sticky top-0 z-30">
           <div className="min-w-0">
             <div className="flex items-center gap-2 text-sm font-medium text-slate-900 dark:text-slate-100 truncate">
               <span className="font-display font-bold text-slate-900 dark:text-slate-50 lg:text-slate-500 dark:lg:text-slate-400">
@@ -704,7 +704,7 @@ function LabWorkspace() {
         </header>
 
         {/* Main Viewport */}
-        <main className="flex-1 p-4 sm:p-6 pb-24 lg:pb-6 max-w-[1440px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 pb-[calc(5.5rem+var(--safe-bottom))] lg:pb-[calc(1.5rem+var(--safe-bottom))] max-w-[1440px] w-full mx-auto">
           {activeTab === 'inventory' && (
             <InventoryView
               items={components}
@@ -892,7 +892,7 @@ function LabWorkspace() {
 
       {toast && (
         <div
-          className={`fixed bottom-20 lg:bottom-5 right-4 z-50 max-w-sm flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs ${
+          className={`fixed bottom-[calc(4.75rem+var(--safe-bottom))] lg:bottom-5 right-4 z-50 max-w-sm flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs ${
             toast.type === 'success'
               ? 'bg-white dark:bg-[#141D29] border-accent text-slate-900 dark:text-slate-100'
               : 'bg-rose-50 dark:bg-[#1F141A] border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200'

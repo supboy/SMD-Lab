@@ -18,6 +18,11 @@
     --scroll-track: #f1f5f9;
     --scroll-thumb: #cbd5e1;
     --scroll-thumb-hover: #94a3b8;
+
+    --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+    --safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+    --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+    --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
   }
 
   .dark {

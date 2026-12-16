@@ -540,8 +540,8 @@ export function CameraOcrModal({
   const roi = getRoiRegion(roiMode);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/70 backdrop-blur-[2px]">
-      <div className="w-full sm:max-w-2xl max-h-[95vh] sm:max-h-[92vh] flex flex-col bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center pt-[var(--safe-top)] pb-[var(--safe-bottom)] sm:p-4 bg-black/70 backdrop-blur-[2px]">
+      <div className="w-full sm:max-w-2xl max-h-[calc(95vh-var(--safe-top)-var(--safe-bottom))] sm:max-h-[92vh] flex flex-col bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-[#233044] shrink-0">
           <div className="min-w-0">

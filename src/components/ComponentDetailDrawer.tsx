@@ -81,7 +81,7 @@ export function ComponentDetailDrawer({
         onClick={onClose}
         aria-hidden="true"
       />
-      <aside className="w-full max-w-md h-full overflow-y-auto bg-white dark:bg-[#141D29] border-l border-slate-200 dark:border-[#233044] flex flex-col shadow-2xl">
+      <aside className="w-full max-w-md h-full pt-[var(--safe-top)] pb-[var(--safe-bottom)] overflow-y-auto bg-white dark:bg-[#141D29] border-l border-slate-200 dark:border-[#233044] flex flex-col shadow-2xl">
         <div className="px-6 py-4 border-b border-slate-200 dark:border-[#233044] flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs text-slate-500 dark:text-slate-400">

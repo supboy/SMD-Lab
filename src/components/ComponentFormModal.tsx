@@ -262,8 +262,8 @@ export function ComponentFormModal({
   const previewSrc = photoData || (isValidHttpUrl(photoUrl) && photoUrl.trim() ? photoUrl.trim() : null);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]">
-      <div className="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]">
+      <div className="w-full max-w-2xl max-h-[calc(92vh-var(--safe-top)-var(--safe-bottom))] overflow-y-auto bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl">
         <div className="flex items-center justify-between gap-2 px-6 py-4 border-b border-slate-200 dark:border-[#233044]">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50 truncate">
             {editingItem ? '编辑贴片元件信息' : '新增贴片元件'}

@@ -26,7 +26,7 @@ export function MobileBottomNav({ activeTab, onSelectTab }: MobileBottomNavProps
   return (
     <nav
       aria-label="移动端底部导航"
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#101722]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#233044]"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)] bg-white/95 dark:bg-[#101722]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#233044]"
     >
       <div className="grid grid-cols-6 h-16">
         {MOBILE_TABS.map((tab) => {

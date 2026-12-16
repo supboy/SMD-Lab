@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-Bru3KUs4.js","assets/ort.bundle.min-B-OGPUX8.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-9f0GuLKD.js","assets/ort.bundle.min-BuuqiHAA.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -13322,7 +13322,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 		this.unavailable("not available for web");
 	}
 };
-registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
+var SystemBars = registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
 // src/lib/localClientDb.ts
 var import_sql_wasm_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var define;
@@ -17271,6 +17271,7 @@ function useThemeSettings() {
 		root.setAttribute("data-accent", accentScheme);
 		const metaTheme = document.querySelector("meta[name=\"theme-color\"]");
 		if (metaTheme) metaTheme.setAttribute("content", resolvedDark ? "#0B1117" : "#F8FAFC");
+		if (Capacitor.isNativePlatform()) SystemBars.setStyle({ style: resolvedDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light }).catch(() => {});
 		try {
 			localStorage.setItem(THEME_STORAGE_KEY, themeMode);
 			localStorage.setItem(ACCENT_STORAGE_KEY, accentScheme);
@@ -17455,7 +17456,7 @@ var MOBILE_TABS = [
 function MobileBottomNav({ activeTab, onSelectTab }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
 		"aria-label": "移动端底部导航",
-		className: "lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#101722]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#233044]",
+		className: "lg:hidden fixed bottom-0 left-0 right-0 z-40 pb-[var(--safe-bottom)] pl-[var(--safe-left)] pr-[var(--safe-right)] bg-white/95 dark:bg-[#101722]/95 backdrop-blur-md border-t border-slate-200 dark:border-[#233044]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "grid grid-cols-6 h-16",
 			children: MOBILE_TABS.map((tab) => {
@@ -20428,9 +20429,9 @@ function IbomViewerView({ inventory, dispatchingId, activeLitBin, onLocateOn, on
 				})]
 			})] }),
 			bindingRow && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60",
+				className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/60",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "w-full max-w-lg bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden shadow-xl flex flex-col max-h-[82vh]",
+					className: "w-full max-w-lg bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden shadow-xl flex flex-col max-h-[calc(82vh-var(--safe-top)-var(--safe-bottom))]",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "px-5 py-4 border-b border-slate-200 dark:border-[#233044] flex items-center justify-between gap-3",
@@ -22120,7 +22121,7 @@ function SystemSettingsModal({ open, themeMode, accentScheme, resolvedDark, comp
 		onClose();
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60",
+		className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/60",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "w-full max-w-lg bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden shadow-xl",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -22488,9 +22489,9 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 	};
 	const previewSrc = photoData || (isValidHttpUrl(photoUrl) && photoUrl.trim() ? photoUrl.trim() : null);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]",
+		className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl",
+			className: "w-full max-w-2xl max-h-[calc(92vh-var(--safe-top)-var(--safe-bottom))] overflow-y-auto bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-center justify-between gap-2 px-6 py-4 border-b border-slate-200 dark:border-[#233044]",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
@@ -23073,7 +23074,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-B-OGPUX8.js"), []), __vitePreload(() => import("./build-Bru3KUs4.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-BuuqiHAA.js"), []), __vitePreload(() => import("./build-9f0GuLKD.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -24235,9 +24236,9 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 	if (!open) return null;
 	const roi = getRoiRegion(roiMode);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/70 backdrop-blur-[2px]",
+		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center pt-[var(--safe-top)] pb-[var(--safe-bottom)] sm:p-4 bg-black/70 backdrop-blur-[2px]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full sm:max-w-2xl max-h-[95vh] sm:max-h-[92vh] flex flex-col bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden",
+			className: "w-full sm:max-w-2xl max-h-[calc(95vh-var(--safe-top)-var(--safe-bottom))] sm:max-h-[92vh] flex flex-col bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-[#233044] shrink-0",
@@ -24803,7 +24804,7 @@ function StockAdjustModal({ open, item, initialAction = "OUT", onClose, onConfir
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]",
+		className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "w-full max-w-md bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -24971,7 +24972,7 @@ function ComponentDetailDrawer({ item, photoData, photoLoading, defaultColorHex,
 			onClick: onClose,
 			"aria-hidden": "true"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-			className: "w-full max-w-md h-full overflow-y-auto bg-white dark:bg-[#141D29] border-l border-slate-200 dark:border-[#233044] flex flex-col shadow-2xl",
+			className: "w-full max-w-md h-full pt-[var(--safe-top)] pb-[var(--safe-bottom)] overflow-y-auto bg-white dark:bg-[#141D29] border-l border-slate-200 dark:border-[#233044] flex flex-col shadow-2xl",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "px-6 py-4 border-b border-slate-200 dark:border-[#233044] flex items-center justify-between gap-3",
@@ -25523,9 +25524,9 @@ function CsvImportModal({ open, onClose, onImportRows }) {
 		}
 	};
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]",
+		className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "w-full max-w-3xl max-h-[88vh] flex flex-col bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl",
+			className: "w-full max-w-3xl max-h-[calc(88vh-var(--safe-top)-var(--safe-bottom))] flex flex-col bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#233044]",
@@ -26349,7 +26350,7 @@ function LabWorkspace() {
 	};
 	const pageMeta = PAGE_TITLES[activeTab];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "min-h-screen bg-slate-50 dark:bg-[#0B1117] text-slate-900 dark:text-slate-100 flex transition-colors",
+		className: "min-h-screen bg-slate-50 dark:bg-[#0B1117] text-slate-900 dark:text-slate-100 flex pl-[var(--safe-left)] pr-[var(--safe-right)] transition-colors",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sidebar, {
 				activeTab,
@@ -26361,7 +26362,7 @@ function LabWorkspace() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex-1 min-w-0 flex flex-col",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-					className: "h-14 lg:h-16 px-4 sm:px-6 border-b border-slate-200 dark:border-[#233044] bg-white/95 dark:bg-[#0B1117]/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 sticky top-0 z-30",
+					className: "pt-[var(--safe-top)] min-h-[calc(3.5rem+var(--safe-top))] lg:min-h-[calc(4rem+var(--safe-top))] px-4 sm:px-6 border-b border-slate-200 dark:border-[#233044] bg-white/95 dark:bg-[#0B1117]/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0 sticky top-0 z-30",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "min-w-0",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -26429,7 +26430,7 @@ function LabWorkspace() {
 						]
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-					className: "flex-1 p-4 sm:p-6 pb-24 lg:pb-6 max-w-[1440px] w-full mx-auto",
+					className: "flex-1 p-4 sm:p-6 pb-[calc(5.5rem+var(--safe-bottom))] lg:pb-[calc(1.5rem+var(--safe-bottom))] max-w-[1440px] w-full mx-auto",
 					children: [
 						activeTab === "inventory" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(InventoryView, {
 							items: components,
@@ -26596,7 +26597,7 @@ function LabWorkspace() {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OfflineIndicator, {}),
 			toast && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: `fixed bottom-20 lg:bottom-5 right-4 z-50 max-w-sm flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs ${toast.type === "success" ? "bg-white dark:bg-[#141D29] border-accent text-slate-900 dark:text-slate-100" : "bg-rose-50 dark:bg-[#1F141A] border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200"}`,
+				className: `fixed bottom-[calc(4.75rem+var(--safe-bottom))] lg:bottom-5 right-4 z-50 max-w-sm flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs ${toast.type === "success" ? "bg-white dark:bg-[#141D29] border-accent text-slate-900 dark:text-slate-100" : "bg-rose-50 dark:bg-[#1F141A] border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200"}`,
 				children: [
 					toast.type === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 text-accent shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 text-rose-500 dark:text-rose-400 shrink-0" }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {

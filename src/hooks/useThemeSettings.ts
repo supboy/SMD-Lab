@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 
 export type ThemeMode = 'dark' | 'light' | 'system';
 export type AccentScheme = 'teal' | 'blue' | 'emerald' | 'amber';
@@ -55,6 +56,12 @@ export function useThemeSettings() {
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
       metaTheme.setAttribute('content', resolvedDark ? '#0B1117' : '#F8FAFC');
+    }
+
+    if (Capacitor.isNativePlatform()) {
+      void SystemBars.setStyle({
+        style: resolvedDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+      }).catch(() => {});
     }
 
     try {

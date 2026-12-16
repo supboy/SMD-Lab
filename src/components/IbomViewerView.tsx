@@ -1091,8 +1091,8 @@ export function IbomViewerView({
 
       {/* 手动绑定库存元件弹窗 */}
       {bindingRow && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60">
-          <div className="w-full max-w-lg bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden shadow-xl flex flex-col max-h-[82vh]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/60">
+          <div className="w-full max-w-lg bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl overflow-hidden shadow-xl flex flex-col max-h-[calc(82vh-var(--safe-top)-var(--safe-bottom))]">
             <div className="px-5 py-4 border-b border-slate-200 dark:border-[#233044] flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
