@@ -3,7 +3,12 @@ import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor
 export const APP_VERSION =
   typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0';
 
-const GITHUB_REPO_STORAGE_KEY = 'smd_lab_github_repo';
+export const DEFAULT_GITHUB_REPO = 'supboy/SMD-Lab';
+export const DEFAULT_GITHUB_URL = `https://github.com/${DEFAULT_GITHUB_REPO}`;
+
+const AUTO_CHECK_STORAGE_KEY = 'smd_lab_auto_check_updates';
+const LAST_CHECK_AT_STORAGE_KEY = 'smd_lab_last_update_check_at';
+const AUTO_CHECK_COOLDOWN_MS = 30 * 60 * 1000;
 
 interface AppUpdaterPlugin {
   downloadAndInstall(options: {
@@ -45,17 +50,36 @@ export interface UpdateCheckResult {
   hasUpdate: boolean;
 }
 
-export function getSavedGitHubRepo(): string {
+export function getAutoCheckUpdatesEnabled(): boolean {
   try {
-    return localStorage.getItem(GITHUB_REPO_STORAGE_KEY) || '';
+    const raw = localStorage.getItem(AUTO_CHECK_STORAGE_KEY);
+    return raw === null ? true : raw === 'true';
   } catch {
-    return '';
+    return true;
   }
 }
 
-export function saveGitHubRepo(repo: string): void {
+export function setAutoCheckUpdatesEnabled(enabled: boolean): void {
   try {
-    localStorage.setItem(GITHUB_REPO_STORAGE_KEY, repo);
+    localStorage.setItem(AUTO_CHECK_STORAGE_KEY, String(enabled));
+  } catch {
+    // ignore
+  }
+}
+
+export function shouldRunAutoCheckNow(): boolean {
+  if (!getAutoCheckUpdatesEnabled()) return false;
+  try {
+    const last = Number(localStorage.getItem(LAST_CHECK_AT_STORAGE_KEY) || 0);
+    return !last || Date.now() - last >= AUTO_CHECK_COOLDOWN_MS;
+  } catch {
+    return true;
+  }
+}
+
+export function markAutoCheckRan(): void {
+  try {
+    localStorage.setItem(LAST_CHECK_AT_STORAGE_KEY, String(Date.now()));
   } catch {
     // ignore
   }
@@ -155,6 +179,7 @@ interface GitHubReleasePayload {
   tag_name?: unknown;
   name?: unknown;
   body?: unknown;
+  draft?: unknown;
   published_at?: unknown;
   html_url?: unknown;
   zipball_url?: unknown;
@@ -162,20 +187,15 @@ interface GitHubReleasePayload {
 }
 
 export async function checkGitHubReleaseUpdate(
-  repoInput: string
+  repoInput: string = DEFAULT_GITHUB_REPO
 ): Promise<UpdateCheckResult> {
-  const repo = normalizeGitHubRepo(repoInput);
-  if (!repo) {
-    throw new Error('请输入有效的 GitHub 仓库（格式如：用户名/SMD-Lab 或完整仓库链接）');
-  }
-
-  saveGitHubRepo(repo);
+  const repo = normalizeGitHubRepo(repoInput) || DEFAULT_GITHUB_REPO;
 
   const headers = {
     Accept: 'application/vnd.github+json',
   };
 
-  let resp = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+  const resp = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
     method: 'GET',
     headers,
     cache: 'no-store',
@@ -185,7 +205,7 @@ export async function checkGitHubReleaseUpdate(
 
   if (resp.status === 404) {
     const listResp = await fetch(
-      `https://api.github.com/repos/${repo}/releases?per_page=1`,
+      `https://api.github.com/repos/${repo}/releases?per_page=10`,
       {
         method: 'GET',
         headers,
@@ -199,7 +219,9 @@ export async function checkGitHubReleaseUpdate(
       throw new Error(`查询 GitHub Release 失败 (HTTP ${listResp.status})`);
     }
     const list = (await listResp.json()) as GitHubReleasePayload[];
-    releaseData = Array.isArray(list) && list.length > 0 ? list[0] : null;
+    releaseData = Array.isArray(list)
+      ? list.find((item) => !item.draft && typeof item.tag_name === 'string') || null
+      : null;
   } else if (!resp.ok) {
     if (resp.status === 403 || resp.status === 429) {
       throw new Error('GitHub API 请求过于频繁，请稍后再试。');
@@ -247,8 +269,11 @@ export async function checkGitHubReleaseUpdate(
         downloadUrl: String(a.browser_download_url),
       }));
 
+    const apkAssets = validAssets.filter((a) => a.name.toLowerCase().endsWith('.apk'));
     apkAsset =
-      validAssets.find((a) => a.name.toLowerCase().endsWith('.apk')) || null;
+      apkAssets.find((a) => a.name.toLowerCase().includes('release')) ||
+      apkAssets[0] ||
+      null;
   }
 
   return {

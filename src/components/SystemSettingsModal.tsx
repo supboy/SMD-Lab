@@ -26,10 +26,13 @@ import type {
 } from '../types/inventory';
 import {
   APP_VERSION,
+  DEFAULT_GITHUB_REPO,
+  DEFAULT_GITHUB_URL,
   checkGitHubReleaseUpdate,
   downloadAndInstallRelease,
   formatBytes,
-  getSavedGitHubRepo,
+  getAutoCheckUpdatesEnabled,
+  setAutoCheckUpdatesEnabled,
   type UpdateCheckResult,
 } from '../utils/appUpdater';
 import { Esp32SettingsView } from './Esp32SettingsView';
@@ -44,6 +47,8 @@ interface SystemSettingsModalProps {
   accentScheme: AccentScheme;
   resolvedDark: boolean;
   componentsCount: number;
+  initialUpdateResult?: UpdateCheckResult | null;
+  onUpdateChecked?: (result: UpdateCheckResult) => void;
   onChangeThemeMode: (mode: ThemeMode) => void;
   onChangeAccent: (accent: AccentScheme) => void;
   // Dictionaries
@@ -103,6 +108,8 @@ export function SystemSettingsModal({
   accentScheme,
   resolvedDark,
   componentsCount,
+  initialUpdateResult = null,
+  onUpdateChecked,
   onChangeThemeMode,
   onChangeAccent,
   dictionaries,
@@ -122,9 +129,11 @@ export function SystemSettingsModal({
   onToast,
   onClose,
 }: SystemSettingsModalProps) {
-  const [githubRepo, setGithubRepo] = useState<string>(() => getSavedGitHubRepo());
+  const [autoCheckEnabled, setAutoCheckEnabled] = useState<boolean>(() =>
+    getAutoCheckUpdatesEnabled()
+  );
   const [checkingUpdate, setCheckingUpdate] = useState(false);
-  const [updateResult, setUpdateResult] = useState<UpdateCheckResult | null>(null);
+  const [manualUpdateResult, setManualUpdateResult] = useState<UpdateCheckResult | null>(null);
   const [updateError, setUpdateError] = useState<string | null>(null);
   const [downloadingUpdate, setDownloadingUpdate] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState<number | null>(null);
@@ -132,19 +141,26 @@ export function SystemSettingsModal({
 
   if (!open) return null;
 
+  const updateResult = manualUpdateResult ?? initialUpdateResult;
+
   const isNativeAndroid =
     Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+
+  const handleToggleAutoCheck = (next: boolean) => {
+    setAutoCheckEnabled(next);
+    setAutoCheckUpdatesEnabled(next);
+  };
 
   const handleCheckUpdate = async () => {
     setCheckingUpdate(true);
     setUpdateError(null);
     setDownloadNotice(null);
     try {
-      const result = await checkGitHubReleaseUpdate(githubRepo);
-      setGithubRepo(result.repo);
-      setUpdateResult(result);
+      const result = await checkGitHubReleaseUpdate(DEFAULT_GITHUB_REPO);
+      setManualUpdateResult(result);
+      onUpdateChecked?.(result);
     } catch (err) {
-      setUpdateResult(null);
+      setManualUpdateResult(null);
       setUpdateError(err instanceof Error ? err.message : '检查更新失败');
     } finally {
       setCheckingUpdate(false);
@@ -311,26 +327,38 @@ export function SystemSettingsModal({
               {/* 版本检测与更新 */}
               <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-[#233044]">
                 <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="github-repo-input"
-                    className="text-xs font-medium text-slate-600 dark:text-slate-300"
-                  >
-                    GitHub 版本检测与更新
-                  </label>
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    应用版本与在线更新
+                  </span>
                   <span className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
                     当前版本 v{APP_VERSION} · {isNativeAndroid ? 'Android 版' : 'Web 版'}
                   </span>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    id="github-repo-input"
-                    type="text"
-                    value={githubRepo}
-                    onChange={(e) => setGithubRepo(e.target.value)}
-                    placeholder="输入仓库，如：用户名/SMD-Lab"
-                    className="flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
-                  />
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044]">
+                  <div className="space-y-1 min-w-0">
+                    <div className="text-xs text-slate-700 dark:text-slate-200 flex items-center gap-1.5 flex-wrap">
+                      <span>官方发布源：</span>
+                      <a
+                        href={`${DEFAULT_GITHUB_URL}/releases`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono-tabular text-accent hover:underline truncate"
+                      >
+                        {DEFAULT_GITHUB_REPO}
+                      </a>
+                    </div>
+                    <label className="inline-flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={autoCheckEnabled}
+                        onChange={(e) => handleToggleAutoCheck(e.target.checked)}
+                        className="rounded border-slate-300 dark:border-[#2B3B52] accent-[var(--accent-bg)]"
+                      />
+                      <span>启动应用时自动检测 GitHub Releases 新版本</span>
+                    </label>
+                  </div>
+
                   <button
                     type="button"
                     disabled={checkingUpdate}
@@ -342,7 +370,7 @@ export function SystemSettingsModal({
                     ) : (
                       <RefreshCw className="w-3.5 h-3.5" />
                     )}
-                    <span>{checkingUpdate ? '检测中...' : '检测更新'}</span>
+                    <span>{checkingUpdate ? '检测中...' : '立即检测更新'}</span>
                   </button>
                 </div>
 

@@ -12,6 +12,7 @@ interface SidebarProps {
   onSelectTab: (tab: NavTab) => void;
   lowStockCount: number;
   lastNasSyncStatus: 'idle' | 'success' | 'error';
+  hasAppUpdate?: boolean;
   onOpenSettings: () => void;
 }
 
@@ -26,6 +27,7 @@ export function Sidebar({
   onSelectTab,
   lowStockCount,
   lastNasSyncStatus,
+  hasAppUpdate = false,
   onOpenSettings,
 }: SidebarProps) {
   return (
@@ -75,11 +77,15 @@ export function Sidebar({
             <Settings className="w-4 h-4 text-accent shrink-0" />
             <span>系统设置</span>
           </span>
-          {lastNasSyncStatus === 'success' && (
+          {hasAppUpdate ? (
+            <span className="text-[11px] font-semibold text-accent">
+              有新版本
+            </span>
+          ) : lastNasSyncStatus === 'success' ? (
             <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
               NAS 已同步
             </span>
-          )}
+          ) : null}
         </button>
 
         <div className="px-1 space-y-1">

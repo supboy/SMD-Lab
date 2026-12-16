@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-BSaA4QQC.js","assets/ort.bundle.min-BFgaGryy.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-FTC9qD5O.js","assets/ort.bundle.min-DV0duSRr.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -17387,7 +17387,7 @@ var NAV_ITEMS = [
 		icon: History
 	}
 ];
-function Sidebar({ activeTab, onSelectTab, lowStockCount, lastNasSyncStatus, onOpenSettings }) {
+function Sidebar({ activeTab, onSelectTab, lowStockCount, lastNasSyncStatus, hasAppUpdate = false, onOpenSettings }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
 		className: "hidden lg:flex flex-col bg-white dark:bg-[#101722] border-r border-slate-200 dark:border-[#233044] w-60 shrink-0",
 		children: [
@@ -17426,10 +17426,13 @@ function Sidebar({ activeTab, onSelectTab, lowStockCount, lastNasSyncStatus, onO
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 						className: "flex items-center gap-2.5",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-accent shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "系统设置" })]
-					}), lastNasSyncStatus === "success" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					}), hasAppUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-[11px] font-semibold text-accent",
+						children: "有新版本"
+					}) : lastNasSyncStatus === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "text-[11px] text-emerald-600 dark:text-emerald-400",
 						children: "NAS 已同步"
-					})]
+					}) : null]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "px-1 space-y-1",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -20712,18 +20715,37 @@ function TransactionsView({ transactions, loading }) {
 }
 // src/utils/appUpdater.ts
 var APP_VERSION = "1.0.0";
-var GITHUB_REPO_STORAGE_KEY = "smd_lab_github_repo";
+var DEFAULT_GITHUB_REPO = "supboy/SMD-Lab";
+`${DEFAULT_GITHUB_REPO}`;
+var AUTO_CHECK_STORAGE_KEY = "smd_lab_auto_check_updates";
+var LAST_CHECK_AT_STORAGE_KEY = "smd_lab_last_update_check_at";
+var AUTO_CHECK_COOLDOWN_MS = 18e5;
 var NativeAppUpdater = registerPlugin("AppUpdater");
-function getSavedGitHubRepo() {
+function getAutoCheckUpdatesEnabled() {
 	try {
-		return localStorage.getItem(GITHUB_REPO_STORAGE_KEY) || "";
+		const raw = localStorage.getItem(AUTO_CHECK_STORAGE_KEY);
+		return raw === null ? true : raw === "true";
 	} catch {
-		return "";
+		return true;
 	}
 }
-function saveGitHubRepo(repo) {
+function setAutoCheckUpdatesEnabled(enabled) {
 	try {
-		localStorage.setItem(GITHUB_REPO_STORAGE_KEY, repo);
+		localStorage.setItem(AUTO_CHECK_STORAGE_KEY, String(enabled));
+	} catch {}
+}
+function shouldRunAutoCheckNow() {
+	if (!getAutoCheckUpdatesEnabled()) return false;
+	try {
+		const last = Number(localStorage.getItem(LAST_CHECK_AT_STORAGE_KEY) || 0);
+		return !last || Date.now() - last >= AUTO_CHECK_COOLDOWN_MS;
+	} catch {
+		return true;
+	}
+}
+function markAutoCheckRan() {
+	try {
+		localStorage.setItem(LAST_CHECK_AT_STORAGE_KEY, String(Date.now()));
 	} catch {}
 }
 function normalizeGitHubRepo(rawInput) {
@@ -20785,19 +20807,17 @@ function formatBytes(bytes) {
 	if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
 	return `${(bytes / 1048576).toFixed(2)} MB`;
 }
-async function checkGitHubReleaseUpdate(repoInput) {
-	const repo = normalizeGitHubRepo(repoInput);
-	if (!repo) throw new Error("请输入有效的 GitHub 仓库（格式如：用户名/SMD-Lab 或完整仓库链接）");
-	saveGitHubRepo(repo);
+async function checkGitHubReleaseUpdate(repoInput = DEFAULT_GITHUB_REPO) {
+	const repo = normalizeGitHubRepo(repoInput) || "supboy/SMD-Lab";
 	const headers = { Accept: "application/vnd.github+json" };
-	let resp = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+	const resp = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
 		method: "GET",
 		headers,
 		cache: "no-store"
 	});
 	let releaseData = null;
 	if (resp.status === 404) {
-		const listResp = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=1`, {
+		const listResp = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=10`, {
 			method: "GET",
 			headers,
 			cache: "no-store"
@@ -20807,7 +20827,7 @@ async function checkGitHubReleaseUpdate(repoInput) {
 			throw new Error(`查询 GitHub Release 失败 (HTTP ${listResp.status})`);
 		}
 		const list = await listResp.json();
-		releaseData = Array.isArray(list) && list.length > 0 ? list[0] : null;
+		releaseData = Array.isArray(list) ? list.find((item) => !item.draft && typeof item.tag_name === "string") || null : null;
 	} else if (!resp.ok) {
 		if (resp.status === 403 || resp.status === 429) throw new Error("GitHub API 请求过于频繁，请稍后再试。");
 		throw new Error(`查询 GitHub Release 失败 (HTTP ${resp.status})`);
@@ -20821,11 +20841,14 @@ async function checkGitHubReleaseUpdate(repoInput) {
 	const releasePageUrl = typeof releaseData.html_url === "string" && isTrustedGitHubHttpsUrl(releaseData.html_url) ? releaseData.html_url : `https://github.com/${repo}/releases/latest`;
 	const fallbackZipUrl = typeof releaseData.zipball_url === "string" && isTrustedGitHubHttpsUrl(releaseData.zipball_url) ? releaseData.zipball_url : releasePageUrl;
 	let apkAsset = null;
-	if (Array.isArray(releaseData.assets)) apkAsset = releaseData.assets.filter((a) => typeof a?.name === "string" && typeof a?.browser_download_url === "string" && isTrustedGitHubHttpsUrl(a.browser_download_url)).map((a) => ({
-		name: String(a.name),
-		sizeBytes: Number(a.size || 0),
-		downloadUrl: String(a.browser_download_url)
-	})).find((a) => a.name.toLowerCase().endsWith(".apk")) || null;
+	if (Array.isArray(releaseData.assets)) {
+		const apkAssets = releaseData.assets.filter((a) => typeof a?.name === "string" && typeof a?.browser_download_url === "string" && isTrustedGitHubHttpsUrl(a.browser_download_url)).map((a) => ({
+			name: String(a.name),
+			sizeBytes: Number(a.size || 0),
+			downloadUrl: String(a.browser_download_url)
+		})).filter((a) => a.name.toLowerCase().endsWith(".apk"));
+		apkAsset = apkAssets.find((a) => a.name.toLowerCase().includes("release")) || apkAssets[0] || null;
+	}
 	return {
 		repo,
 		currentVersion: APP_VERSION,
@@ -22313,26 +22336,31 @@ var SETTINGS_TABS = [
 		icon: SlidersHorizontal
 	}
 ];
-function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, onSaveEsp32Config, onTestEsp32Dispatch, nasConfig, onNasConfigUpdated, onDataChanged, onToast, onClose }) {
-	const [githubRepo, setGithubRepo] = (0, import_react.useState)(() => getSavedGitHubRepo());
+function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, initialUpdateResult = null, onUpdateChecked, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, onSaveEsp32Config, onTestEsp32Dispatch, nasConfig, onNasConfigUpdated, onDataChanged, onToast, onClose }) {
+	const [autoCheckEnabled, setAutoCheckEnabled] = (0, import_react.useState)(() => getAutoCheckUpdatesEnabled());
 	const [checkingUpdate, setCheckingUpdate] = (0, import_react.useState)(false);
-	const [updateResult, setUpdateResult] = (0, import_react.useState)(null);
+	const [manualUpdateResult, setManualUpdateResult] = (0, import_react.useState)(null);
 	const [updateError, setUpdateError] = (0, import_react.useState)(null);
 	const [downloadingUpdate, setDownloadingUpdate] = (0, import_react.useState)(false);
 	const [downloadProgress, setDownloadProgress] = (0, import_react.useState)(null);
 	const [downloadNotice, setDownloadNotice] = (0, import_react.useState)(null);
 	if (!open) return null;
+	const updateResult = manualUpdateResult ?? initialUpdateResult;
 	const isNativeAndroid = Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+	const handleToggleAutoCheck = (next) => {
+		setAutoCheckEnabled(next);
+		setAutoCheckUpdatesEnabled(next);
+	};
 	const handleCheckUpdate = async () => {
 		setCheckingUpdate(true);
 		setUpdateError(null);
 		setDownloadNotice(null);
 		try {
-			const result = await checkGitHubReleaseUpdate(githubRepo);
-			setGithubRepo(result.repo);
-			setUpdateResult(result);
+			const result = await checkGitHubReleaseUpdate(DEFAULT_GITHUB_REPO);
+			setManualUpdateResult(result);
+			onUpdateChecked?.(result);
 		} catch (err) {
-			setUpdateResult(null);
+			setManualUpdateResult(null);
 			setUpdateError(err instanceof Error ? err.message : "检查更新失败");
 		} finally {
 			setCheckingUpdate(false);
@@ -22475,10 +22503,9 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 								children: [
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "flex items-center justify-between gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											htmlFor: "github-repo-input",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "text-xs font-medium text-slate-600 dark:text-slate-300",
-											children: "GitHub 版本检测与更新"
+											children: "应用版本与在线更新"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 											className: "text-xs font-mono-tabular text-slate-500 dark:text-slate-400",
 											children: [
@@ -22490,20 +22517,33 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 										})]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex flex-col sm:flex-row gap-2",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											id: "github-repo-input",
-											type: "text",
-											value: githubRepo,
-											onChange: (e) => setGithubRepo(e.target.value),
-											placeholder: "输入仓库，如：用户名/SMD-Lab",
-											className: "flex-1 min-h-[40px] px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
+										className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "space-y-1 min-w-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+												className: "text-xs text-slate-700 dark:text-slate-200 flex items-center gap-1.5 flex-wrap",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "官方发布源：" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+													href: `https://github.com/supboy/SMD-Lab/releases`,
+													target: "_blank",
+													rel: "noopener noreferrer",
+													className: "font-mono-tabular text-accent hover:underline truncate",
+													children: "supboy/SMD-Lab"
+												})]
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+												className: "inline-flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 cursor-pointer select-none",
+												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+													type: "checkbox",
+													checked: autoCheckEnabled,
+													onChange: (e) => handleToggleAutoCheck(e.target.checked),
+													className: "rounded border-slate-300 dark:border-[#2B3B52] accent-[var(--accent-bg)]"
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "启动应用时自动检测 GitHub Releases 新版本" })]
+											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 											type: "button",
 											disabled: checkingUpdate,
 											onClick: () => void handleCheckUpdate(),
 											className: "min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg btn-accent text-xs font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0",
-											children: [checkingUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? "检测中..." : "检测更新" })]
+											children: [checkingUpdate ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: checkingUpdate ? "检测中..." : "立即检测更新" })]
 										})]
 									}),
 									updateError && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -23478,7 +23518,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-BFgaGryy.js"), []), __vitePreload(() => import("./build-BSaA4QQC.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-DV0duSRr.js"), []), __vitePreload(() => import("./build-FTC9qD5O.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -26355,6 +26395,7 @@ function LabWorkspace() {
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [settingsOpen, setSettingsOpen] = (0, import_react.useState)(false);
 	const [settingsTab, setSettingsTab] = (0, import_react.useState)("general");
+	const [latestUpdateResult, setLatestUpdateResult] = (0, import_react.useState)(null);
 	const openSettingsModal = (0, import_react.useCallback)((tab = "general") => {
 		setSettingsTab(tab);
 		setSettingsOpen(true);
@@ -26412,6 +26453,19 @@ function LabWorkspace() {
 	(0, import_react.useEffect)(() => {
 		reloadAll();
 	}, [reloadAll]);
+	(0, import_react.useEffect)(() => {
+		if (!shouldRunAutoCheckNow()) return;
+		markAutoCheckRan();
+		let cancelled = false;
+		checkGitHubReleaseUpdate().then((res) => {
+			if (cancelled) return;
+			setLatestUpdateResult(res);
+			if (res.hasUpdate) showToast("success", `发现新版本 ${res.tagName}，请在「系统设置」中下载更新`);
+		}).catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [showToast]);
 	const allTypes = (0, import_react.useMemo)(() => Array.from(/* @__PURE__ */ new Set([...BUILTIN_TYPES, ...dictionaries.customTypes])), [dictionaries.customTypes]);
 	const allPackages = (0, import_react.useMemo)(() => Array.from(/* @__PURE__ */ new Set([...BUILTIN_PACKAGES, ...dictionaries.customPackages])), [dictionaries.customPackages]);
 	const allTolerances = (0, import_react.useMemo)(() => Array.from(/* @__PURE__ */ new Set([...BUILTIN_TOLERANCES, ...dictionaries.customTolerances])), [dictionaries.customTolerances]);
@@ -26754,6 +26808,7 @@ function LabWorkspace() {
 				onSelectTab: setActiveTab,
 				lowStockCount,
 				lastNasSyncStatus: nasConfig.lastSyncStatus,
+				hasAppUpdate: Boolean(latestUpdateResult?.hasUpdate),
 				onOpenSettings: () => openSettingsModal("general")
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -26799,10 +26854,17 @@ function LabWorkspace() {
 								onClick: () => openSettingsModal("general"),
 								title: "系统设置",
 								className: "min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "hidden sm:inline",
-									children: "系统设置"
-								})]
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-accent" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "hidden sm:inline",
+										children: "系统设置"
+									}),
+									latestUpdateResult?.hasUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[11px] font-semibold text-accent",
+										children: "新版本"
+									})
+								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
@@ -26899,6 +26961,8 @@ function LabWorkspace() {
 				accentScheme,
 				resolvedDark,
 				componentsCount: components.length,
+				initialUpdateResult: latestUpdateResult,
+				onUpdateChecked: setLatestUpdateResult,
 				onChangeThemeMode: setThemeMode,
 				onChangeAccent: setAccentScheme,
 				dictionaries,

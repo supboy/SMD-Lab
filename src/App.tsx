@@ -60,6 +60,12 @@ import {
   buildComponentContext,
   dispatchEsp32Locator,
 } from './utils/esp32Dispatch';
+import {
+  checkGitHubReleaseUpdate,
+  markAutoCheckRan,
+  shouldRunAutoCheckNow,
+  type UpdateCheckResult,
+} from './utils/appUpdater';
 
 const PAGE_TITLES: Record<NavTab, { section: string; desc: string }> = {
   inventory: {
@@ -114,6 +120,7 @@ function LabWorkspace() {
   const [loading, setLoading] = useState(true);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
+  const [latestUpdateResult, setLatestUpdateResult] = useState<UpdateCheckResult | null>(null);
 
   const openSettingsModal = useCallback((tab: SettingsTab = 'general') => {
     setSettingsTab(tab);
@@ -180,6 +187,26 @@ function LabWorkspace() {
   useEffect(() => {
     void reloadAll();
   }, [reloadAll]);
+
+  useEffect(() => {
+    if (!shouldRunAutoCheckNow()) return;
+    markAutoCheckRan();
+    let cancelled = false;
+    void checkGitHubReleaseUpdate()
+      .then((res) => {
+        if (cancelled) return;
+        setLatestUpdateResult(res);
+        if (res.hasUpdate) {
+          showToast('success', `发现新版本 ${res.tagName}，请在「系统设置」中下载更新`);
+        }
+      })
+      .catch(() => {
+        // 离线或限流时静默跳过，不干扰本地使用
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [showToast]);
 
   const allTypes = useMemo(
     () => Array.from(new Set([...BUILTIN_TYPES, ...dictionaries.customTypes])),
@@ -619,6 +646,7 @@ function LabWorkspace() {
         onSelectTab={setActiveTab}
         lowStockCount={lowStockCount}
         lastNasSyncStatus={nasConfig.lastSyncStatus}
+        hasAppUpdate={Boolean(latestUpdateResult?.hasUpdate)}
         onOpenSettings={() => openSettingsModal('general')}
       />
 
@@ -665,6 +693,11 @@ function LabWorkspace() {
             >
               <Settings className="w-4 h-4 text-accent" />
               <span className="hidden sm:inline">系统设置</span>
+              {latestUpdateResult?.hasUpdate && (
+                <span className="text-[11px] font-semibold text-accent">
+                  新版本
+                </span>
+              )}
             </button>
 
             {/* 拍照识别入库（图标按钮） */}
@@ -772,6 +805,8 @@ function LabWorkspace() {
         accentScheme={accentScheme}
         resolvedDark={resolvedDark}
         componentsCount={components.length}
+        initialUpdateResult={latestUpdateResult}
+        onUpdateChecked={setLatestUpdateResult}
         onChangeThemeMode={setThemeMode}
         onChangeAccent={setAccentScheme}
         dictionaries={dictionaries}

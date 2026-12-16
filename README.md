@@ -33,10 +33,11 @@
 
 > 本项目已通过 Capacitor v8 适配 Android 15 / 16（`targetSdkVersion 36`）Edge-to-Edge 安全区，状态栏、挖孔屏与底部手势导航条均做了自动避让与图标反色同步，并内置相机权限及局域网明文 HTTP 支持。
 
-### 方式 1：GitHub Actions 云端自动编译 APK（推荐，无需安装 Android Studio）
-1. 将完整仓库（务必包含根目录 `package-lock.json` 与隐藏目录 `.github/workflows/build-android-apk.yml`）推送到 GitHub 的 `main` 或 `master` 分支。
-2. 打开 GitHub 仓库的 **Actions** 页面，等待 `Build Android APK` 工作流运行完成（也可点击 **Run workflow** 手动触发）。
-3. 在构建详情页底部的 **Artifacts** 中下载 **`smd-lab-android-debug`**，解压得到 `app-debug.apk` 安装到手机即可。
+### 方式 1：GitHub Actions 云端自动编译并发布 Release（推荐，无需安装 Android Studio）
+1. 推送代码到 `main` / `master` 分支时，工作流会自动读取当前版本号并按修订号递增（例如 `v1.0.1`、`v1.0.2`……），同时将该版本号写入前端构建与 Android `versionName`/`versionCode`，编译完成后自动发布到仓库的 **GitHub Releases** 并附带 `SMD-Lab-vX.Y.Z.apk`（若提交信息包含 `[skip release]` 则仅生成 CI 构建产物不发版）。
+2. 如需发布主版本或次版本（如 `v1.1.0`），可直接推送对应 `v*` Git Tag，或在 Actions 页点击 **Run workflow** 手动指定版本号。
+3. 手机端在 **「系统设置 → 外观与更新」** 中已内置官方仓库 `supboy/SMD-Lab` 的自动更新检测，检测到新版本后可一键下载并唤起安装器升级。
+4. **签名一致提示（重要）**：若希望手机每次直接覆盖安装而不提示“签名冲突”，建议在 GitHub 仓库 `Settings → Secrets and variables → Actions` 中配置 `ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD` 四个密钥，工作流会自动签名正式版 Release APK（未配置时默认使用 Debug 签名构建）。
 
 ### 方式 2：使用 Android Studio 本地打包
 前置环境：**Node.js 22+**、**JDK 21**、**Android Studio**。
