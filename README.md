@@ -59,15 +59,18 @@ npm run cap:open
 
 ## 三、NAS / 电脑端部署说明
 
-### 方式 1：NAS / 电脑 Docker 一键部署 Web 服务端（推荐）
-适用群晖、威联通、飞牛 fnOS、Unraid 或任意装有 Docker 的主机：
+### 方式 1：NAS / 电脑 Docker 一键部署 Web 服务端 + 自动更新（推荐）
+适用群晖、威联通、飞牛 fnOS、Unraid 或任意装有 Docker 的主机。  
+GitHub Actions 每次发版时会自动构建并推送多架构（`linux/amd64` + `linux/arm64`）镜像到 `ghcr.io/supboy/smd-lab:latest`，配合 `docker-compose.nas.yml` 内置的 Watchtower（仅监听本服务容器标签，不影响其他容器）即可实现 NAS 端定时自动拉取新版并重启，同时完整保留 `./smd_web_data` 中的 SQLite 数据：
 
 ```bash
-docker compose -f docker-compose.nas.yml up -d --build
+docker compose -f docker-compose.nas.yml up -d
 ```
 
 - 默认端口：`3000`（浏览器访问 `http://NAS_IP:3000`）
 - 数据持久化路径：宿主机 `./smd_web_data/smd_inventory.db`（容器内 `/app/data/smd_inventory.db`）
+- 如需手动立即升级：`docker compose -f docker-compose.nas.yml pull && docker compose -f docker-compose.nas.yml up -d`
+- 如需本地从源码构建：取消 `docker-compose.nas.yml` 中的 `build: .` 注释并运行 `docker compose -f docker-compose.nas.yml up -d --build`
 - 环境变量：
   - `NODE_ENV=production`
   - `SQLITE_DB_PATH=/app/data/smd_inventory.db`

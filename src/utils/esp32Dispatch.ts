@@ -371,3 +371,67 @@ export async function probeEsp32Connection(
   }
 }
 
+function waitAbortable(ms: number, signal?: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) {
+      resolve(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve(true);
+    }, ms);
+    const onAbort = () => {
+      window.clearTimeout(timer);
+      resolve(false);
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+/**
+ * 闪烁目标库位指示灯（默认亮-灭-亮-灭-常亮），提示操作人员将元件放入对应库位
+ */
+export async function blinkEsp32Locator(
+  config: Esp32Config,
+  baseCtx: Omit<TemplateContext, 'mode'>,
+  options?: { signal?: AbortSignal; flashes?: number; onMs?: number; offMs?: number }
+): Promise<DispatchResult> {
+  if (!config.endpointUrl.trim()) {
+    return {
+      status: 'error',
+      httpStatus: 0,
+      latencyMs: 0,
+      message: '未配置 ESP32 接口地址',
+    };
+  }
+
+  const flashes = Math.max(1, Math.min(4, options?.flashes ?? 2));
+  const onMs = options?.onMs ?? 380;
+  const offMs = options?.offMs ?? 240;
+  const signal = options?.signal;
+
+  let lastResult: DispatchResult = {
+    status: 'error',
+    httpStatus: 0,
+    latencyMs: 0,
+    message: '未执行灯光指令',
+  };
+
+  for (let i = 0; i < flashes; i++) {
+    if (signal?.aborted) return lastResult;
+    lastResult = await dispatchEsp32Locator(config, { ...baseCtx, mode: 'on' });
+    if (lastResult.status === 'error') {
+      return lastResult;
+    }
+    if (!(await waitAbortable(onMs, signal))) return lastResult;
+    await dispatchEsp32Locator(config, { ...baseCtx, mode: 'off' });
+    if (!(await waitAbortable(offMs, signal))) return lastResult;
+  }
+
+  if (signal?.aborted) return lastResult;
+  lastResult = await dispatchEsp32Locator(config, { ...baseCtx, mode: 'on' });
+  return lastResult;
+}
+
+

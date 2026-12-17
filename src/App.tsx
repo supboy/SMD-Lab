@@ -34,14 +34,19 @@ import {
   apiBatchImportComponents,
   apiCreateComponent,
   apiDeleteComponent,
+  apiSaveAppPreferences,
   apiSaveDictionaries,
   apiSaveEsp32Config,
   apiUpdateComponent,
-  checkBackendOnline,
   fetchAllData,
   fetchComponentPhoto,
+  fetchServerHealth,
 } from './lib/apiClient';
-import { useThemeSettings } from './hooks/useThemeSettings';
+import {
+  useThemeSettings,
+  type AccentScheme,
+  type ThemeMode,
+} from './hooks/useThemeSettings';
 import { Sidebar } from './components/Sidebar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { InventoryView } from './components/InventoryView';
@@ -72,10 +77,14 @@ import {
 import {
   executeNasSync,
   getNasAutoSyncEnabled,
+  importNasAutoSyncIfNewer,
   probeNasConnection,
 } from './utils/nasRealtimeSync';
 import { addSystemLog } from './utils/systemLogger';
-import { getLastEntryDefaults } from './utils/lastEntryDefaults';
+import {
+  getLastEntryDefaults,
+  importLastEntryDefaultsIfNewer,
+} from './utils/lastEntryDefaults';
 import {
   checkGitHubReleaseUpdate,
   markAutoCheckRan,
@@ -130,6 +139,7 @@ function LabWorkspace() {
     setAccentScheme,
     resolvedDark,
     toggleLightDark,
+    applyRemoteThemePreferences,
   } = useThemeSettings();
 
   const [activeTab, setActiveTab] = useState<NavTab>('inventory');
@@ -172,6 +182,7 @@ function LabWorkspace() {
   const [nasLiveStatus, setNasLiveStatus] = useState<NasLiveStatus>('unconfigured');
   const [nasLiveMessage, setNasLiveMessage] = useState<string>('');
   const [esp32LiveStatus, setEsp32LiveStatus] = useState<Esp32LiveStatus>('unconfigured');
+  const [serverVersion, setServerVersion] = useState<string | null>(null);
 
   const [bootVisible, setBootVisible] = useState(true);
   const [bootProgress, setBootProgress] = useState(12);
@@ -228,6 +239,14 @@ function LabWorkspace() {
       setDispatchLogs(data.dispatchLogs);
       setNasConfig(data.nasConfig);
       nasConfigRef.current = data.nasConfig;
+      if (data.appPreferences) {
+        applyRemoteThemePreferences(data.appPreferences);
+        importLastEntryDefaultsIfNewer(data.appPreferences.lastEntryDefaults);
+        importNasAutoSyncIfNewer(
+          data.appPreferences.nasAutoSyncEnabled,
+          data.appPreferences.updatedAt
+        );
+      }
       return data;
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : '读取 SQLite 数据失败');
@@ -235,7 +254,7 @@ function LabWorkspace() {
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [applyRemoteThemePreferences, showToast]);
 
   const runRealtimeNasSync = useCallback(
     async (reason: string, quiet = true) => {
@@ -302,6 +321,53 @@ function LabWorkspace() {
     [runRealtimeNasSync]
   );
 
+  const syncAppPreferencesNow = useCallback(
+    (
+      overrides?: Partial<{
+        themeMode: ThemeMode;
+        accentScheme: AccentScheme;
+        nasAutoSyncEnabled: boolean;
+      }>,
+      reason = '软件配置同步'
+    ) => {
+      const payload = {
+        themeMode: overrides?.themeMode ?? themeMode,
+        accentScheme: overrides?.accentScheme ?? accentScheme,
+        nasAutoSyncEnabled: overrides?.nasAutoSyncEnabled ?? getNasAutoSyncEnabled(),
+        lastEntryDefaults: getLastEntryDefaults(),
+        updatedAt: Date.now(),
+      };
+      void apiSaveAppPreferences(payload)
+        .then(() => {
+          scheduleRealtimeNasSync(reason);
+        })
+        .catch(() => {});
+    },
+    [accentScheme, scheduleRealtimeNasSync, themeMode]
+  );
+
+  const handleThemeModeChange = useCallback(
+    (mode: ThemeMode) => {
+      setThemeMode(mode);
+      syncAppPreferencesNow({ themeMode: mode }, '主题模式变更');
+    },
+    [setThemeMode, syncAppPreferencesNow]
+  );
+
+  const handleAccentChange = useCallback(
+    (accent: AccentScheme) => {
+      setAccentScheme(accent);
+      syncAppPreferencesNow({ accentScheme: accent }, '强调色变更');
+    },
+    [setAccentScheme, syncAppPreferencesNow]
+  );
+
+  const handleToggleLightDarkSynced = useCallback(() => {
+    const nextMode: ThemeMode = resolvedDark ? 'light' : 'dark';
+    toggleLightDark();
+    syncAppPreferencesNow({ themeMode: nextMode }, '明暗模式切换');
+  }, [resolvedDark, syncAppPreferencesNow, toggleLightDark]);
+
   useEffect(() => {
     return () => {
       if (autoSyncTimerRef.current !== null) {
@@ -342,8 +408,12 @@ function LabWorkspace() {
       setBootProgress(20);
       setDbTask({ state: 'running', detail: '正在加载本地 SQLite 库存与配置...' });
 
-      const data = await reloadAll();
+      const [data, health] = await Promise.all([reloadAll(), fetchServerHealth()]);
       if (cancelled) return;
+
+      if (health.isServerMode && health.version) {
+        setServerVersion(health.version);
+      }
 
       if (data) {
         setDbTask({
@@ -476,7 +546,11 @@ function LabWorkspace() {
       if (document.visibilityState === 'hidden') return;
       tickCount += 1;
 
-      const backendOk = await checkBackendOnline();
+      const health = await fetchServerHealth();
+      const backendOk = health.online;
+      if (health.isServerMode && health.version) {
+        setServerVersion(health.version);
+      }
       const cfg = nasConfigRef.current;
 
       if (!cfg.nasUrl.trim()) {
@@ -704,6 +778,7 @@ function LabWorkspace() {
         setPhotoCache((prev) => ({ ...prev, [created.id]: payload.photoData! }));
       }
       await reloadAll();
+      syncAppPreferencesNow(undefined, '新增元件同步配置');
       addSystemLog('success', 'inventory', `新增入库 ${created.value}`, `${created.type} · ${created.package} · 货位 ${created.binCode} · 数量 ${created.quantity}`);
       scheduleRealtimeNasSync('新增元件');
       showToast('success', '新元件已存入 SQLite 库存');
@@ -746,6 +821,7 @@ function LabWorkspace() {
       setPhotoCache((prev) => ({ ...prev, [created.id]: draft.photoData! }));
     }
     await reloadAll();
+    syncAppPreferencesNow(undefined, '拍照入库同步配置');
     addSystemLog('success', 'ocr', `拍照入库 ${created.value}`, `${created.type} · ${created.package} · 货位 ${created.binCode} · 数量 ${created.quantity}`);
     scheduleRealtimeNasSync('拍照快速入库');
     showToast('success', `拍照识别元件「${created.value}」已入库至货位 ${created.binCode}`);
@@ -1091,7 +1167,7 @@ function LabWorkspace() {
             {/* 快速明暗切换按钮 */}
             <button
               type="button"
-              onClick={toggleLightDark}
+              onClick={handleToggleLightDarkSynced}
               title={resolvedDark ? '切换到浅色模式' : '切换到深色模式'}
               aria-label={resolvedDark ? '切换到浅色模式' : '切换到深色模式'}
               className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors shrink-0 cursor-pointer"
@@ -1227,8 +1303,8 @@ function LabWorkspace() {
         componentsCount={components.length}
         initialUpdateResult={latestUpdateResult}
         onUpdateChecked={setLatestUpdateResult}
-        onChangeThemeMode={setThemeMode}
-        onChangeAccent={setAccentScheme}
+        onChangeThemeMode={handleThemeModeChange}
+        onChangeAccent={handleAccentChange}
         dictionaries={dictionaries}
         onAddType={handleAddCustomType}
         onRemoveType={handleRemoveCustomType}
@@ -1243,6 +1319,7 @@ function LabWorkspace() {
         nasConfig={nasConfig}
         nasLiveStatus={nasLiveStatus}
         nasLiveMessage={nasLiveMessage}
+        serverVersion={serverVersion}
         onNasConfigUpdated={(next) => {
           setNasConfig(next);
           nasConfigRef.current = next;
@@ -1257,6 +1334,9 @@ function LabWorkspace() {
             setNasLiveMessage(next.lastSyncMessage || 'NAS 离线');
           }
         }}
+        onAutoSyncChanged={(enabled) => {
+          syncAppPreferencesNow({ nasAutoSyncEnabled: enabled }, '自动同步开关变更');
+        }}
         onDataChanged={async () => {
           await reloadAll();
         }}
@@ -1269,6 +1349,8 @@ function LabWorkspace() {
         editingItem={editingItem}
         initialDraft={ocrDraft}
         initialPhotoData={editingItem ? photoCache[editingItem.id] || null : null}
+        existingItems={components}
+        esp32Config={esp32Config}
         allTypes={allTypes}
         allPackages={allPackages}
         allTolerances={allTolerances}
@@ -1293,6 +1375,7 @@ function LabWorkspace() {
         allPackages={allPackages}
         allTolerances={allTolerances}
         existingItems={components}
+        esp32Config={esp32Config}
         onClose={() => setOcrModalOpen(false)}
         onApplyToForm={(draft) => {
           setEditingItem(null);
@@ -1308,6 +1391,7 @@ function LabWorkspace() {
         open={Boolean(stockModalItem)}
         item={stockModalItem}
         initialAction={stockInitialAction}
+        esp32Config={esp32Config}
         onClose={() => setStockModalItem(null)}
         onConfirm={handleStockAdjust}
       />

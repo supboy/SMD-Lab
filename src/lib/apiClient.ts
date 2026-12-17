@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import type {
+  AppPreferencesSnapshot,
   ComponentItem,
   DispatchLog,
   Esp32Config,
@@ -23,6 +24,7 @@ import {
   localGetSnapshot,
   localImportSqliteFile,
   localRecordNasStatus,
+  localSaveAppPreferences,
   localSaveDictionaries,
   localSaveEsp32Config,
   localSaveNasConfig,
@@ -102,18 +104,20 @@ export async function fetchAllData(): Promise<{
   esp32Config: Esp32Config;
   dispatchLogs: DispatchLog[];
   nasConfig: NasConfig;
+  appPreferences: AppPreferencesSnapshot;
 }> {
   if ((await resolveStorageBackend()) === 'local-client') {
     return localFetchAllData();
   }
 
-  const [compRes, txRes, dictRes, espRes, logsRes, nasRes] = await Promise.all([
+  const [compRes, txRes, dictRes, espRes, logsRes, nasRes, prefRes] = await Promise.all([
     requestJson<{ items: ComponentItem[] }>('/api/components'),
     requestJson<{ items: StockTransaction[] }>('/api/transactions'),
     requestJson<UserDictionaries>('/api/dictionaries'),
     requestJson<Esp32Config>('/api/esp32/config'),
     requestJson<{ items: DispatchLog[] }>('/api/esp32/logs'),
     requestJson<NasConfig>('/api/nas/config'),
+    requestJson<AppPreferencesSnapshot>('/api/preferences').catch(() => ({ updatedAt: 0 })),
   ]);
 
   return {
@@ -123,7 +127,21 @@ export async function fetchAllData(): Promise<{
     esp32Config: espRes,
     dispatchLogs: logsRes.items,
     nasConfig: nasRes,
+    appPreferences: prefRes,
   };
+}
+
+export async function apiSaveAppPreferences(
+  prefs: Partial<AppPreferencesSnapshot>
+): Promise<AppPreferencesSnapshot> {
+  if ((await resolveStorageBackend()) === 'local-client') {
+    return localSaveAppPreferences(prefs);
+  }
+  const res = await requestJson<{ preferences: AppPreferencesSnapshot }>('/api/preferences', {
+    method: 'PUT',
+    body: JSON.stringify(prefs),
+  });
+  return res.preferences;
 }
 
 export async function fetchComponentPhoto(componentId: string): Promise<string | null> {
@@ -345,9 +363,16 @@ export async function apiPingEsp32Proxy(url: string): Promise<{
   });
 }
 
-export async function checkBackendOnline(): Promise<boolean> {
+export async function fetchServerHealth(): Promise<{
+  online: boolean;
+  isServerMode: boolean;
+  version?: string;
+}> {
   if ((await resolveStorageBackend()) === 'local-client') {
-    return typeof navigator !== 'undefined' ? navigator.onLine : true;
+    return {
+      online: typeof navigator !== 'undefined' ? navigator.onLine : true,
+      isServerMode: false,
+    };
   }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 3000);
@@ -357,12 +382,25 @@ export async function checkBackendOnline(): Promise<boolean> {
       cache: 'no-store',
       signal: controller.signal,
     });
-    return resp.ok;
+    if (!resp.ok) {
+      return { online: false, isServerMode: true };
+    }
+    const data = (await resp.json()) as { ok?: boolean; version?: string };
+    return {
+      online: data.ok === true,
+      isServerMode: true,
+      version: typeof data.version === 'string' ? data.version : undefined,
+    };
   } catch {
-    return false;
+    return { online: false, isServerMode: true };
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function checkBackendOnline(): Promise<boolean> {
+  const health = await fetchServerHealth();
+  return health.online;
 }
 
 export async function apiExportSqliteFile(): Promise<void> {

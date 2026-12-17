@@ -6,6 +6,7 @@ export interface LastEntryDefaults {
   quantity: number;
   minStock: number;
   notes: string;
+  lastBinCode?: string;
   updatedAt: number;
 }
 
@@ -31,6 +32,7 @@ export function getLastEntryDefaults(): LastEntryDefaults | null {
           ? Math.round(parsed.minStock)
           : 10,
       notes: typeof parsed.notes === 'string' ? parsed.notes : '',
+      lastBinCode: typeof parsed.lastBinCode === 'string' ? parsed.lastBinCode : undefined,
       updatedAt: Number(parsed.updatedAt || 0),
     };
   } catch {
@@ -46,6 +48,7 @@ export function saveLastEntryDefaults(input: {
   quantity: number;
   minStock?: number;
   notes: string;
+  lastBinCode?: string;
 }): void {
   const existing = getLastEntryDefaults();
   const payload: LastEntryDefaults = {
@@ -59,12 +62,30 @@ export function saveLastEntryDefaults(input: {
         ? Math.max(0, Math.round(Number(input.minStock) || 0))
         : existing?.minStock ?? 10,
     notes: input.notes.trim(),
+    lastBinCode:
+      input.lastBinCode !== undefined
+        ? input.lastBinCode.trim()
+        : existing?.lastBinCode,
     updatedAt: Date.now(),
   };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // ignore
+  }
+}
+
+export function importLastEntryDefaultsIfNewer(incoming: LastEntryDefaults | null | undefined): boolean {
+  if (!incoming || typeof incoming !== 'object') return false;
+  const existing = getLastEntryDefaults();
+  if (existing && (existing.updatedAt || 0) >= (incoming.updatedAt || 0)) {
+    return false;
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(incoming));
+    return true;
+  } catch {
+    return false;
   }
 }
 

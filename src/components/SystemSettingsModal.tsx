@@ -31,6 +31,7 @@ import {
   DEFAULT_GITHUB_REPO,
   DEFAULT_GITHUB_URL,
   checkGitHubReleaseUpdate,
+  compareSemver,
   downloadAndInstallRelease,
   formatBytes,
   getAutoCheckUpdatesEnabled,
@@ -76,7 +77,9 @@ interface SystemSettingsModalProps {
   nasConfig: NasConfig;
   nasLiveStatus?: NasLiveStatus;
   nasLiveMessage?: string;
+  serverVersion?: string | null;
   onNasConfigUpdated: (next: NasConfig) => void;
+  onAutoSyncChanged?: (enabled: boolean) => void;
   onDataChanged: () => Promise<void>;
   onToast: (type: 'success' | 'error', text: string) => void;
   onClose: () => void;
@@ -132,7 +135,9 @@ export function SystemSettingsModal({
   nasConfig,
   nasLiveStatus,
   nasLiveMessage,
+  serverVersion,
   onNasConfigUpdated,
+  onAutoSyncChanged,
   onDataChanged,
   onToast,
   onClose,
@@ -340,6 +345,7 @@ export function SystemSettingsModal({
                   </span>
                   <span className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
                     当前版本 v{APP_VERSION} · {isNativeAndroid ? 'Android 版' : 'Web 版'}
+                    {serverVersion ? ` ｜ NAS 服务端 v${serverVersion}` : ''}
                   </span>
                 </div>
 
@@ -420,6 +426,14 @@ export function SystemSettingsModal({
                     {updateResult.apkAsset && (
                       <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
                         安装包：{updateResult.apkAsset.name} ({formatBytes(updateResult.apkAsset.sizeBytes)})
+                      </div>
+                    )}
+
+                    {serverVersion && (
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono-tabular">
+                        {compareSemver(updateResult.latestVersion, serverVersion) > 0
+                          ? `NAS Docker 镜像（v${serverVersion}）可升级至 ${updateResult.tagName}：已配置 Watchtower 将自动拉取更新，或拉取 ghcr.io/supboy/smd-lab:latest`
+                          : `NAS Docker 镜像（v${serverVersion}）已与发布版本同步`}
                       </div>
                     )}
 
@@ -543,6 +557,7 @@ export function SystemSettingsModal({
               nasLiveMessage={nasLiveMessage}
               componentsCount={componentsCount}
               onConfigUpdated={onNasConfigUpdated}
+              onAutoSyncChanged={onAutoSyncChanged}
               onDataChanged={onDataChanged}
               onToast={onToast}
             />

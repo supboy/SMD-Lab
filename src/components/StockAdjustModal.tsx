@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { X, ArrowDownToLine, ArrowUpFromLine, Sliders } from 'lucide-react';
-import type { ComponentItem, StockAction } from '../types/inventory';
+import type { ComponentItem, Esp32Config, StockAction } from '../types/inventory';
+import { PutAwayConfirmModal } from './PutAwayConfirmModal';
 import { FIELD_LIMITS } from '../utils/validation';
 
 interface StockAdjustModalProps {
   open: boolean;
   item: ComponentItem | null;
   initialAction?: StockAction;
+  esp32Config: Esp32Config;
   onClose: () => void;
   onConfirm: (
     item: ComponentItem,
@@ -21,6 +23,7 @@ export function StockAdjustModal({
   open,
   item,
   initialAction = 'OUT',
+  esp32Config,
   onClose,
   onConfirm,
 }: StockAdjustModalProps) {
@@ -29,6 +32,11 @@ export function StockAdjustModal({
   const [reason, setReason] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pendingPutAway, setPendingPutAway] = useState<{
+    newQty: number;
+    delta: number;
+    reason: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!open || !item) return;
@@ -36,6 +44,7 @@ export function StockAdjustModal({
     setAmount(initialAction === 'ADJUST' ? String(item.quantity) : '10');
     setReason('');
     setErrorMsg(null);
+    setPendingPutAway(null);
   }, [open, item, initialAction]);
 
   if (!open || !item) return null;
@@ -90,27 +99,35 @@ export function StockAdjustModal({
       return;
     }
 
+    const defaultReason =
+      action === 'IN'
+        ? '采购入库'
+        : action === 'OUT'
+          ? '实验焊接领料'
+          : '盘点库存调整';
+    const finalReason = (reason.trim() || defaultReason).slice(0, FIELD_LIMITS.reasonMax);
+
+    if (action === 'IN') {
+      setPendingPutAway({ newQty: afterQty, delta, reason: finalReason });
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const defaultReason =
-        action === 'IN'
-          ? '采购入库'
-          : action === 'OUT'
-            ? '实验焊接领料'
-            : '盘点库存调整';
-      await onConfirm(
-        item,
-        action,
-        afterQty,
-        delta,
-        (reason.trim() || defaultReason).slice(0, FIELD_LIMITS.reasonMax)
-      );
+      await onConfirm(item, action, afterQty, delta, finalReason);
       onClose();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : '库存更新失败，请重试。');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleConfirmPutAway = async () => {
+    if (!pendingPutAway || !item) return;
+    await onConfirm(item, 'IN', pendingPutAway.newQty, pendingPutAway.delta, pendingPutAway.reason);
+    setPendingPutAway(null);
+    onClose();
   };
 
   return (
@@ -269,6 +286,24 @@ export function StockAdjustModal({
           </div>
         </form>
       </div>
+
+      <PutAwayConfirmModal
+        open={Boolean(pendingPutAway)}
+        componentSummary={`${item.type} · ${item.package} · ${item.value}`}
+        binCode={item.binCode}
+        quantityText={pendingPutAway ? `+${pendingPutAway.delta} 件` : ''}
+        esp32Config={esp32Config}
+        componentMeta={{
+          type: item.type,
+          package: item.package,
+          value: item.value,
+          tolerance: item.tolerance,
+          partNumber: item.partNumber,
+          quantity: pendingPutAway?.newQty ?? item.quantity,
+        }}
+        onCancel={() => setPendingPutAway(null)}
+        onConfirm={handleConfirmPutAway}
+      />
     </div>
   );
 }

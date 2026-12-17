@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-Cwce6d4N.js","assets/ort.bundle.min-BhvbBmJ1.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-Ddrk-ECC.js","assets/ort.bundle.min-AiTmzMkx.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12136,6 +12136,21 @@ var LoaderCircle = createLucideIcon("loader-circle", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var MapPin = createLucideIcon("map-pin", [["path", {
+	d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0",
+	key: "1r0f0z"
+}], ["circle", {
+	cx: "12",
+	cy: "10",
+	r: "3",
+	key: "ilqhr7"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Monitor = createLucideIcon("monitor", [
 	["rect", {
 		width: "20",
@@ -12170,6 +12185,37 @@ var Moon = createLucideIcon("moon", [["path", {
 	d: "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401",
 	key: "kfwtm"
 }]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PackageCheck = createLucideIcon("package-check", [
+	["path", {
+		d: "m16 16 2 2 4-4",
+		key: "gfu2re"
+	}],
+	["path", {
+		d: "M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14",
+		key: "e7tb2h"
+	}],
+	["path", {
+		d: "m7.5 4.27 9 5.15",
+		key: "1c824w"
+	}],
+	["polyline", {
+		points: "3.29 7 12 12 20.71 7",
+		key: "ousv84"
+	}],
+	["line", {
+		x1: "12",
+		x2: "12",
+		y1: "22",
+		y2: "12",
+		key: "a4e8g8"
+	}]
+]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -16442,6 +16488,12 @@ function ensureSchema(db) {
       last_sync_message TEXT NOT NULL,
       updated_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS app_preferences (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      payload_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
   `);
 	const now = Date.now();
 	db.run(`INSERT OR IGNORE INTO dictionaries (id, custom_types_json, custom_packages_json, custom_tolerances_json, updated_at)
@@ -16458,6 +16510,7 @@ function ensureSchema(db) {
       id, sync_protocol, transport_mode, nas_url, username, secret,
       remote_filename, last_sync_at, last_sync_status, last_sync_message, updated_at
     ) VALUES (1, 'webdav', 'direct', '', '', '', 'smd-inventory-sync.json', NULL, 'idle', '', ?)`, [now]);
+	db.run(`INSERT OR IGNORE INTO app_preferences (id, payload_json, updated_at) VALUES (1, '{}', 0)`);
 }
 async function getSqlModule() {
 	if (!sqlModulePromise) sqlModulePromise = (0, import_sql_wasm_browser.default)({ locateFile: (file) => `/sqljs/${file}` });
@@ -16581,6 +16634,31 @@ function getNasConfigSync(db) {
 		secret
 	};
 }
+function getAppPreferencesSync(db) {
+	const row = queryOne(db, "SELECT payload_json, updated_at FROM app_preferences WHERE id = 1");
+	try {
+		const parsed = row?.payload_json ? JSON.parse(String(row.payload_json)) : {};
+		return {
+			...parsed,
+			updatedAt: Number(row?.updated_at ?? parsed?.updatedAt ?? 0)
+		};
+	} catch {
+		return { updatedAt: 0 };
+	}
+}
+async function localSaveAppPreferences(input) {
+	const db = await getDb();
+	const current = getAppPreferencesSync(db);
+	const nextUpdatedAt = typeof input.updatedAt === "number" && Number.isFinite(input.updatedAt) && input.updatedAt > 0 ? Math.round(input.updatedAt) : Date.now();
+	const merged = {
+		...current,
+		...input,
+		updatedAt: nextUpdatedAt
+	};
+	db.run(`INSERT OR REPLACE INTO app_preferences (id, payload_json, updated_at) VALUES (1, ?, ?)`, [JSON.stringify(merged), nextUpdatedAt]);
+	await persistDb(db);
+	return merged;
+}
 async function localFetchAllData() {
 	const db = await getDb();
 	return {
@@ -16589,7 +16667,8 @@ async function localFetchAllData() {
 		dictionaries: getDictionariesSync(db),
 		esp32Config: getEsp32ConfigSync(db),
 		dispatchLogs: listDispatchLogsSync(db),
-		nasConfig: getNasConfigSync(db).config
+		nasConfig: getNasConfigSync(db).config,
+		appPreferences: getAppPreferencesSync(db)
 	};
 }
 async function localFetchComponentPhoto(componentId) {
@@ -16954,13 +17033,29 @@ async function localGetSnapshot() {
 		imageData: String(p.image_data),
 		updatedAt: Number(p.updated_at)
 	}));
+	const esp32 = getEsp32ConfigSync(db);
+	const prefs = getAppPreferencesSync(db);
 	return {
 		version: 1,
 		exportedAt: Date.now(),
 		components: listComponentsSync(db),
 		photos,
 		dictionaries: getDictionariesSync(db),
-		transactions: listTransactionsSync(db)
+		transactions: listTransactionsSync(db),
+		appSettings: {
+			esp32: {
+				endpointUrl: esp32.endpointUrl,
+				method: esp32.method,
+				customHeadersJson: esp32.customHeadersJson,
+				defaultColorHex: esp32.defaultColorHex,
+				durationSec: esp32.durationSec,
+				onPayloadTemplate: esp32.onPayloadTemplate,
+				offPayloadTemplate: esp32.offPayloadTemplate,
+				updatedAt: Number(esp32.updatedAt || 0)
+			},
+			preferences: prefs,
+			updatedAt: Math.max(Number(esp32.updatedAt || 0), Number(prefs.updatedAt || 0))
+		}
 	};
 }
 async function localApplySnapshot(remote, strategy) {
@@ -17017,6 +17112,31 @@ async function localApplySnapshot(remote, strategy) {
 				JSON.stringify((remote.dictionaries.customTolerances || []).slice(0, 40)),
 				remote.dictionaries.updatedAt || now
 			]);
+			if (remote.appSettings?.esp32) {
+				const re = remote.appSettings.esp32;
+				db.run(`UPDATE esp32_config SET
+            endpoint_url = ?, method = ?, custom_headers_json = ?,
+            default_color_hex = ?, duration_sec = ?, on_payload_template = ?,
+            off_payload_template = ?, updated_at = ?
+           WHERE id = 1`, [
+					re.endpointUrl || "",
+					re.method === "PUT" || re.method === "GET" ? re.method : "POST",
+					re.customHeadersJson || "",
+					re.defaultColorHex || "#14B8A6",
+					Math.max(0, Math.round(Number(re.durationSec) || 0)),
+					re.onPayloadTemplate || "{\n  \"bin\": \"{{binCode}}\",\n  \"mode\": \"{{mode}}\",\n  \"r\": {{r}},\n  \"g\": {{g}},\n  \"b\": {{b}},\n  \"color\": \"{{colorHex}}\",\n  \"duration\": {{duration}},\n  \"component\": \"{{type}} {{package}} {{value}}\"\n}",
+					re.offPayloadTemplate || "{\n  \"bin\": \"{{binCode}}\",\n  \"mode\": \"off\",\n  \"r\": 0,\n  \"g\": 0,\n  \"b\": 0,\n  \"duration\": 0\n}",
+					re.updatedAt || now
+				]);
+			}
+			if (remote.appSettings?.preferences) {
+				const rp = remote.appSettings.preferences;
+				const ts = rp.updatedAt || now;
+				db.run(`INSERT OR REPLACE INTO app_preferences (id, payload_json, updated_at) VALUES (1, ?, ?)`, [JSON.stringify({
+					...rp,
+					updatedAt: ts
+				}), ts]);
+			}
 		} else {
 			for (const c of remote.components || []) db.run(`INSERT INTO components (
             id, type, package, value, tolerance, bin_code, part_number, brand,
@@ -17088,6 +17208,35 @@ async function localApplySnapshot(remote, strategy) {
 					JSON.stringify(mergedTols),
 					Math.max(cur.updatedAt, remote.dictionaries.updatedAt || now)
 				]);
+			}
+			if (remote.appSettings?.esp32) {
+				const curEsp = getEsp32ConfigSync(db);
+				const re = remote.appSettings.esp32;
+				if ((re.updatedAt || 0) > (curEsp.updatedAt || 0)) db.run(`UPDATE esp32_config SET
+              endpoint_url = ?, method = ?, custom_headers_json = ?,
+              default_color_hex = ?, duration_sec = ?, on_payload_template = ?,
+              off_payload_template = ?, updated_at = ?
+             WHERE id = 1`, [
+					re.endpointUrl || "",
+					re.method === "PUT" || re.method === "GET" ? re.method : "POST",
+					re.customHeadersJson || "",
+					re.defaultColorHex || "#14B8A6",
+					Math.max(0, Math.round(Number(re.durationSec) || 0)),
+					re.onPayloadTemplate || "{\n  \"bin\": \"{{binCode}}\",\n  \"mode\": \"{{mode}}\",\n  \"r\": {{r}},\n  \"g\": {{g}},\n  \"b\": {{b}},\n  \"color\": \"{{colorHex}}\",\n  \"duration\": {{duration}},\n  \"component\": \"{{type}} {{package}} {{value}}\"\n}",
+					re.offPayloadTemplate || "{\n  \"bin\": \"{{binCode}}\",\n  \"mode\": \"off\",\n  \"r\": 0,\n  \"g\": 0,\n  \"b\": 0,\n  \"duration\": 0\n}",
+					re.updatedAt || now
+				]);
+			}
+			if (remote.appSettings?.preferences) {
+				const curPrefs = getAppPreferencesSync(db);
+				const rp = remote.appSettings.preferences;
+				if ((rp.updatedAt || 0) > (curPrefs.updatedAt || 0)) {
+					const ts = rp.updatedAt || now;
+					db.run(`INSERT OR REPLACE INTO app_preferences (id, payload_json, updated_at) VALUES (1, ?, ?)`, [JSON.stringify({
+						...rp,
+						updatedAt: ts
+					}), ts]);
+				}
 			}
 		}
 		db.run("COMMIT");
@@ -17172,13 +17321,14 @@ async function requestJson(url, init) {
 }
 async function fetchAllData() {
 	if (await resolveStorageBackend() === "local-client") return localFetchAllData();
-	const [compRes, txRes, dictRes, espRes, logsRes, nasRes] = await Promise.all([
+	const [compRes, txRes, dictRes, espRes, logsRes, nasRes, prefRes] = await Promise.all([
 		requestJson("/api/components"),
 		requestJson("/api/transactions"),
 		requestJson("/api/dictionaries"),
 		requestJson("/api/esp32/config"),
 		requestJson("/api/esp32/logs"),
-		requestJson("/api/nas/config")
+		requestJson("/api/nas/config"),
+		requestJson("/api/preferences").catch(() => ({ updatedAt: 0 }))
 	]);
 	return {
 		components: compRes.items,
@@ -17186,8 +17336,16 @@ async function fetchAllData() {
 		dictionaries: dictRes,
 		esp32Config: espRes,
 		dispatchLogs: logsRes.items,
-		nasConfig: nasRes
+		nasConfig: nasRes,
+		appPreferences: prefRes
 	};
+}
+async function apiSaveAppPreferences(prefs) {
+	if (await resolveStorageBackend() === "local-client") return localSaveAppPreferences(prefs);
+	return (await requestJson("/api/preferences", {
+		method: "PUT",
+		body: JSON.stringify(prefs)
+	})).preferences;
 }
 async function fetchComponentPhoto(componentId) {
 	if (await resolveStorageBackend() === "local-client") return localFetchComponentPhoto(componentId);
@@ -17310,18 +17468,34 @@ async function apiPingNasProxy() {
 	};
 	return requestJson("/api/nas/ping");
 }
-async function checkBackendOnline() {
-	if (await resolveStorageBackend() === "local-client") return typeof navigator !== "undefined" ? navigator.onLine : true;
+async function fetchServerHealth() {
+	if (await resolveStorageBackend() === "local-client") return {
+		online: typeof navigator !== "undefined" ? navigator.onLine : true,
+		isServerMode: false
+	};
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), 3e3);
 	try {
-		return (await fetch("/api/health", {
+		const resp = await fetch("/api/health", {
 			method: "GET",
 			cache: "no-store",
 			signal: controller.signal
-		})).ok;
+		});
+		if (!resp.ok) return {
+			online: false,
+			isServerMode: true
+		};
+		const data = await resp.json();
+		return {
+			online: data.ok === true,
+			isServerMode: true,
+			version: typeof data.version === "string" ? data.version : void 0
+		};
 	} catch {
-		return false;
+		return {
+			online: false,
+			isServerMode: true
+		};
 	} finally {
 		clearTimeout(timer);
 	}
@@ -17362,6 +17536,7 @@ async function apiImportSqliteFile(file) {
 // src/hooks/useThemeSettings.ts
 var THEME_STORAGE_KEY = "smd_lab_theme_mode";
 var ACCENT_STORAGE_KEY = "smd_lab_accent";
+var THEME_UPDATED_AT_KEY = "smd_lab_theme_updated_at";
 function getStoredTheme() {
 	try {
 		const val = localStorage.getItem(THEME_STORAGE_KEY);
@@ -17376,9 +17551,16 @@ function getStoredAccent() {
 	} catch {}
 	return "teal";
 }
+function getStoredThemeUpdatedAt() {
+	try {
+		return Number(localStorage.getItem(THEME_UPDATED_AT_KEY) || 0);
+	} catch {
+		return 0;
+	}
+}
 function useThemeSettings() {
-	const [themeMode, setThemeMode] = (0, import_react.useState)(getStoredTheme);
-	const [accentScheme, setAccentScheme] = (0, import_react.useState)(getStoredAccent);
+	const [themeMode, setThemeModeState] = (0, import_react.useState)(getStoredTheme);
+	const [accentScheme, setAccentSchemeState] = (0, import_react.useState)(getStoredAccent);
 	const [systemDark, setSystemDark] = (0, import_react.useState)(() => typeof window !== "undefined" ? window.matchMedia("(prefers-color-scheme: dark)").matches : true);
 	(0, import_react.useEffect)(() => {
 		const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -17403,16 +17585,36 @@ function useThemeSettings() {
 		accentScheme,
 		resolvedDark
 	]);
-	const toggleLightDark = () => {
-		setThemeMode(resolvedDark ? "light" : "dark");
-	};
+	const setThemeMode = (0, import_react.useCallback)((mode) => {
+		try {
+			localStorage.setItem(THEME_UPDATED_AT_KEY, String(Date.now()));
+		} catch {}
+		setThemeModeState(mode);
+	}, []);
 	return {
 		themeMode,
 		setThemeMode,
 		accentScheme,
-		setAccentScheme,
+		setAccentScheme: (0, import_react.useCallback)((accent) => {
+			try {
+				localStorage.setItem(THEME_UPDATED_AT_KEY, String(Date.now()));
+			} catch {}
+			setAccentSchemeState(accent);
+		}, []),
 		resolvedDark,
-		toggleLightDark
+		toggleLightDark: (0, import_react.useCallback)(() => {
+			setThemeMode(resolvedDark ? "light" : "dark");
+		}, [resolvedDark, setThemeMode]),
+		applyRemoteThemePreferences: (0, import_react.useCallback)((prefs) => {
+			if (!prefs || !prefs.updatedAt) return false;
+			if (getStoredThemeUpdatedAt() >= prefs.updatedAt) return false;
+			if (prefs.themeMode === "dark" || prefs.themeMode === "light" || prefs.themeMode === "system") setThemeModeState(prefs.themeMode);
+			if (prefs.accentScheme === "teal" || prefs.accentScheme === "blue" || prefs.accentScheme === "emerald" || prefs.accentScheme === "amber") setAccentSchemeState(prefs.accentScheme);
+			try {
+				localStorage.setItem(THEME_UPDATED_AT_KEY, String(prefs.updatedAt));
+			} catch {}
+			return true;
+		}, [])
 	};
 }
 // node_modules/react/cjs/react-jsx-runtime.production.js
@@ -21257,6 +21459,64 @@ async function probeEsp32Connection(config, timeoutMs = 4e3) {
 		};
 	}
 }
+function waitAbortable(ms, signal) {
+	return new Promise((resolve) => {
+		if (signal?.aborted) {
+			resolve(false);
+			return;
+		}
+		const timer = window.setTimeout(() => {
+			signal?.removeEventListener("abort", onAbort);
+			resolve(true);
+		}, ms);
+		const onAbort = () => {
+			window.clearTimeout(timer);
+			resolve(false);
+		};
+		signal?.addEventListener("abort", onAbort, { once: true });
+	});
+}
+/**
+* 闪烁目标库位指示灯（默认亮-灭-亮-灭-常亮），提示操作人员将元件放入对应库位
+*/
+async function blinkEsp32Locator(config, baseCtx, options) {
+	if (!config.endpointUrl.trim()) return {
+		status: "error",
+		httpStatus: 0,
+		latencyMs: 0,
+		message: "未配置 ESP32 接口地址"
+	};
+	const flashes = Math.max(1, Math.min(4, options?.flashes ?? 2));
+	const onMs = options?.onMs ?? 380;
+	const offMs = options?.offMs ?? 240;
+	const signal = options?.signal;
+	let lastResult = {
+		status: "error",
+		httpStatus: 0,
+		latencyMs: 0,
+		message: "未执行灯光指令"
+	};
+	for (let i = 0; i < flashes; i++) {
+		if (signal?.aborted) return lastResult;
+		lastResult = await dispatchEsp32Locator(config, {
+			...baseCtx,
+			mode: "on"
+		});
+		if (lastResult.status === "error") return lastResult;
+		if (!await waitAbortable(onMs, signal)) return lastResult;
+		await dispatchEsp32Locator(config, {
+			...baseCtx,
+			mode: "off"
+		});
+		if (!await waitAbortable(offMs, signal)) return lastResult;
+	}
+	if (signal?.aborted) return lastResult;
+	lastResult = await dispatchEsp32Locator(config, {
+		...baseCtx,
+		mode: "on"
+	});
+	return lastResult;
+}
 // src/utils/validation.ts
 var FIELD_LIMITS = {
 	typeMax: 60,
@@ -21800,6 +22060,7 @@ function Esp32SettingsView({ config, logs, onSaveConfig, onTestDispatch }) {
 }
 // src/utils/nasRealtimeSync.ts
 var AUTO_SYNC_KEY = "smd_lab_nas_auto_sync_v1";
+var AUTO_SYNC_TS_KEY = "smd_lab_nas_auto_sync_ts_v1";
 function getNasAutoSyncEnabled() {
 	try {
 		const raw = localStorage.getItem(AUTO_SYNC_KEY);
@@ -21811,6 +22072,15 @@ function getNasAutoSyncEnabled() {
 function setNasAutoSyncEnabled(enabled) {
 	try {
 		localStorage.setItem(AUTO_SYNC_KEY, String(enabled));
+		localStorage.setItem(AUTO_SYNC_TS_KEY, String(Date.now()));
+	} catch {}
+}
+function importNasAutoSyncIfNewer(enabled, remoteUpdatedAt) {
+	if (typeof enabled !== "boolean" || !remoteUpdatedAt) return;
+	try {
+		if (Number(localStorage.getItem(AUTO_SYNC_TS_KEY) || 0) >= remoteUpdatedAt) return;
+		localStorage.setItem(AUTO_SYNC_KEY, String(enabled));
+		localStorage.setItem(AUTO_SYNC_TS_KEY, String(remoteUpdatedAt));
 	} catch {}
 }
 function buildWebDavAuthHeaders(username, secret) {
@@ -22123,6 +22393,9 @@ const server = http.createServer((req, res) => {
           if (!txMap.has(t.id)) txMap.set(t.id, t);
         }
         const mergeDictList = (a = [], b = [], max) => Array.from(new Set([...a, ...b])).slice(0, max);
+        const pickNewer = (a, b) => (!a ? b : !b ? a : (b.updatedAt || 0) > (a.updatedAt || 0) ? b : a);
+        const mergedEsp = pickNewer(base.appSettings?.esp32, snapshot?.appSettings?.esp32);
+        const mergedPrefs = pickNewer(base.appSettings?.preferences, snapshot?.appSettings?.preferences);
         const merged = {
           version: 1,
           exportedAt: Date.now(),
@@ -22134,6 +22407,11 @@ const server = http.createServer((req, res) => {
             customPackages: mergeDictList(base.dictionaries?.customPackages, snapshot?.dictionaries?.customPackages, 80),
             customTolerances: mergeDictList(base.dictionaries?.customTolerances, snapshot?.dictionaries?.customTolerances, 40),
             updatedAt: Math.max(base.dictionaries?.updatedAt || 0, snapshot?.dictionaries?.updatedAt || 0),
+          },
+          appSettings: {
+            esp32: mergedEsp,
+            preferences: mergedPrefs,
+            updatedAt: Math.max(mergedEsp?.updatedAt || 0, mergedPrefs?.updatedAt || 0),
           },
         };
         db.prepare('INSERT OR REPLACE INTO snapshots (id, payload, updated_at) VALUES (1, ?, ?)').run(
@@ -22154,7 +22432,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(3800, '0.0.0.0', () => console.log('NAS SQLite sync server listening on 3800'));`;
-function NasSyncView({ nasConfig, nasLiveStatus = "unconfigured", nasLiveMessage = "", componentsCount, onConfigUpdated, onDataChanged, onToast }) {
+function NasSyncView({ nasConfig, nasLiveStatus = "unconfigured", nasLiveMessage = "", componentsCount, onConfigUpdated, onAutoSyncChanged, onDataChanged, onToast }) {
 	const [standalone, setStandalone] = (0, import_react.useState)(() => isStandaloneLocalMode());
 	const [syncProtocol, setSyncProtocol] = (0, import_react.useState)(nasConfig.syncProtocol);
 	const [transportMode, setTransportMode] = (0, import_react.useState)(isStandaloneLocalMode() ? "direct" : nasConfig.transportMode);
@@ -22397,6 +22675,7 @@ function NasSyncView({ nasConfig, nasLiveStatus = "unconfigured", nasLiveMessage
 											const next = e.target.checked;
 											setAutoSyncEnabled(next);
 											setNasAutoSyncEnabled(next);
+											onAutoSyncChanged?.(next);
 											addSystemLog("info", "nas", next ? "已开启数据变更实时同步 NAS" : "已暂停数据变更自动同步 NAS");
 										},
 										className: "rounded border-slate-300 dark:border-[#2B3B52] accent-[var(--accent-bg)]"
@@ -22931,7 +23210,7 @@ var SETTINGS_TABS = [
 		icon: ScrollText
 	}
 ];
-function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, initialUpdateResult = null, onUpdateChecked, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, onSaveEsp32Config, onTestEsp32Dispatch, nasConfig, nasLiveStatus, nasLiveMessage, onNasConfigUpdated, onDataChanged, onToast, onClose }) {
+function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, initialUpdateResult = null, onUpdateChecked, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, onSaveEsp32Config, onTestEsp32Dispatch, nasConfig, nasLiveStatus, nasLiveMessage, serverVersion, onNasConfigUpdated, onAutoSyncChanged, onDataChanged, onToast, onClose }) {
 	const [autoCheckEnabled, setAutoCheckEnabled] = (0, import_react.useState)(() => getAutoCheckUpdatesEnabled());
 	const [checkingUpdate, setCheckingUpdate] = (0, import_react.useState)(false);
 	const [manualUpdateResult, setManualUpdateResult] = (0, import_react.useState)(null);
@@ -23107,7 +23386,8 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 												"当前版本 v",
 												"1.0.0",
 												" · ",
-												isNativeAndroid ? "Android 版" : "Web 版"
+												isNativeAndroid ? "Android 版" : "Web 版",
+												serverVersion ? ` ｜ NAS 服务端 v${serverVersion}` : ""
 											]
 										})]
 									}),
@@ -23177,6 +23457,10 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 													formatBytes(updateResult.apkAsset.sizeBytes),
 													")"
 												]
+											}),
+											serverVersion && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "text-[11px] text-slate-600 dark:text-slate-300 font-mono-tabular",
+												children: compareSemver(updateResult.latestVersion, serverVersion) > 0 ? `NAS Docker 镜像（v${serverVersion}）可升级至 ${updateResult.tagName}：已配置 Watchtower 将自动拉取更新，或拉取 ghcr.io/supboy/smd-lab:latest` : `NAS Docker 镜像（v${serverVersion}）已与发布版本同步`
 											}),
 											downloadingUpdate && downloadProgress !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 												className: "space-y-1",
@@ -23269,6 +23553,7 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 						nasLiveMessage,
 						componentsCount,
 						onConfigUpdated: onNasConfigUpdated,
+						onAutoSyncChanged,
 						onDataChanged,
 						onToast
 					}),
@@ -23284,6 +23569,189 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 						onRemoveTolerance
 					}),
 					activeTab === "logs" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SystemLogsView, {})
+				]
+			})]
+		})
+	});
+}
+// src/components/PutAwayConfirmModal.tsx
+function PutAwayConfirmModal({ open, componentSummary, binCode, quantityText, esp32Config, componentMeta, onCancel, onConfirm }) {
+	const [lightPhase, setLightPhase] = (0, import_react.useState)("idle");
+	const [lightMsg, setLightMsg] = (0, import_react.useState)("");
+	const [confirming, setConfirming] = (0, import_react.useState)(false);
+	const [submitError, setSubmitError] = (0, import_react.useState)(null);
+	const abortRef = (0, import_react.useRef)(null);
+	const triggeredLightRef = (0, import_react.useRef)(false);
+	const buildCtx = (0, import_react.useCallback)(() => ({
+		binCode: binCode.trim(),
+		colorHex: esp32Config.defaultColorHex || "#14B8A6",
+		duration: esp32Config.durationSec || 15,
+		type: componentMeta?.type || "贴片元件",
+		packageName: componentMeta?.package || "0603",
+		value: componentMeta?.value || componentSummary,
+		tolerance: componentMeta?.tolerance || "通用",
+		partNumber: componentMeta?.partNumber || "",
+		quantity: componentMeta?.quantity ?? 0
+	}), [
+		binCode,
+		componentMeta,
+		componentSummary,
+		esp32Config.defaultColorHex,
+		esp32Config.durationSec
+	]);
+	const triggerBlink = (0, import_react.useCallback)(async () => {
+		abortRef.current?.abort();
+		const ctrl = new AbortController();
+		abortRef.current = ctrl;
+		if (!esp32Config.endpointUrl.trim()) {
+			setLightPhase("unconfigured");
+			setLightMsg("未配置 ESP32 灯光控制器，请对照货位号手动放入");
+			triggeredLightRef.current = false;
+			return;
+		}
+		setLightPhase("blinking");
+		setLightMsg(`正在闪烁库位 ${binCode} 指示灯...`);
+		triggeredLightRef.current = true;
+		const res = await blinkEsp32Locator(esp32Config, buildCtx(), {
+			signal: ctrl.signal,
+			flashes: 2
+		});
+		if (ctrl.signal.aborted) return;
+		if (res.status === "error") {
+			setLightPhase("error");
+			setLightMsg(`灯光提示未达：${res.message}（可手动确认放入）`);
+			addSystemLog("warn", "esp32", `入库库位 ${binCode} 闪灯失败`, res.message);
+		} else {
+			setLightPhase("lit");
+			setLightMsg(`库位 ${binCode} 指示灯已闪烁并点亮定位`);
+			addSystemLog("info", "esp32", `入库引导闪烁库位 ${binCode}`, `${componentSummary} · ${res.latencyMs}ms`);
+		}
+	}, [
+		binCode,
+		buildCtx,
+		componentSummary,
+		esp32Config
+	]);
+	(0, import_react.useEffect)(() => {
+		if (!open) {
+			abortRef.current?.abort();
+			return;
+		}
+		setSubmitError(null);
+		setConfirming(false);
+		triggerBlink();
+		return () => {
+			abortRef.current?.abort();
+		};
+	}, [open, triggerBlink]);
+	const turnOffLightSilently = (0, import_react.useCallback)(() => {
+		if (!triggeredLightRef.current || !esp32Config.endpointUrl.trim()) return;
+		triggeredLightRef.current = false;
+		dispatchEsp32Locator(esp32Config, {
+			...buildCtx(),
+			mode: "off"
+		}).catch(() => {});
+	}, [buildCtx, esp32Config]);
+	if (!open) return null;
+	const handleCancelClick = () => {
+		abortRef.current?.abort();
+		turnOffLightSilently();
+		onCancel();
+	};
+	const handleConfirmClick = async () => {
+		abortRef.current?.abort();
+		setSubmitError(null);
+		setConfirming(true);
+		try {
+			await onConfirm();
+			turnOffLightSilently();
+		} catch (err) {
+			setSubmitError(err instanceof Error ? err.message : "正式入库失败，请重试");
+		} finally {
+			setConfirming(false);
+		}
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-[70] flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/65 backdrop-blur-[2px]",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "w-full max-w-md bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-2xl shadow-2xl overflow-hidden",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-[#233044]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PackageCheck, { className: "w-5 h-5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+						className: "text-base font-semibold text-slate-900 dark:text-slate-50",
+						children: "放料入库确认"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					disabled: confirming,
+					onClick: handleCancelClick,
+					"aria-label": "取消入库",
+					className: "p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "w-5 h-5" })
+				})]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "p-5 space-y-4",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "p-4 rounded-xl bg-accent-soft border border-accent/40 space-y-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+							className: "text-sm font-medium text-slate-900 dark:text-slate-50 leading-relaxed",
+							children: [
+								"请将 ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+									className: "text-accent",
+									children: componentSummary
+								}),
+								"（",
+								quantityText,
+								"）放入以下库位中，放好后点击确定正式入库："
+							]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center justify-between gap-3 pt-1",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1117] border border-accent/40",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MapPin, { className: "w-4 h-4 text-accent shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "text-xl font-bold font-mono-tabular tracking-wider text-accent",
+									children: binCode
+								})]
+							}), esp32Config.endpointUrl.trim() && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								disabled: lightPhase === "blinking" || confirming,
+								onClick: () => void triggerBlink(),
+								className: "min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1117] border border-slate-200 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1A2535] disabled:opacity-60 cursor-pointer whitespace-nowrap",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-3.5 h-3.5 text-accent ${lightPhase === "blinking" ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "再次闪灯" })]
+							})]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: `flex items-center gap-2.5 p-3 rounded-xl border text-xs ${lightPhase === "lit" || lightPhase === "blinking" ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300" : lightPhase === "error" ? "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300" : "bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044] text-slate-600 dark:text-slate-300"}`,
+						children: [lightPhase === "blinking" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin shrink-0" }) : lightPhase === "lit" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lightbulb, { className: "w-4 h-4 shrink-0" }) : lightPhase === "error" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lightbulb, { className: "w-4 h-4 shrink-0 text-slate-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "leading-relaxed",
+							children: lightMsg
+						})]
+					}),
+					submitError && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs",
+						children: submitError
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200 dark:border-[#233044]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							disabled: confirming,
+							onClick: handleCancelClick,
+							className: "min-h-[42px] px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap",
+							children: "返回修改"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							type: "button",
+							disabled: confirming,
+							onClick: () => void handleConfirmClick(),
+							className: "min-h-[42px] inline-flex items-center gap-1.5 px-5 py-2 rounded-lg btn-accent text-sm font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap",
+							children: [confirming ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: confirming ? "正在入库..." : "已放入，确认正式入库" })]
+						})]
+					})
 				]
 			})]
 		})
@@ -23355,6 +23823,7 @@ function getLastEntryDefaults() {
 			quantity: typeof parsed.quantity === "number" && Number.isFinite(parsed.quantity) && parsed.quantity >= 0 ? Math.round(parsed.quantity) : 50,
 			minStock: typeof parsed.minStock === "number" && Number.isFinite(parsed.minStock) && parsed.minStock >= 0 ? Math.round(parsed.minStock) : 10,
 			notes: typeof parsed.notes === "string" ? parsed.notes : "",
+			lastBinCode: typeof parsed.lastBinCode === "string" ? parsed.lastBinCode : void 0,
 			updatedAt: Number(parsed.updatedAt || 0)
 		};
 	} catch {
@@ -23371,19 +23840,90 @@ function saveLastEntryDefaults(input) {
 		quantity: Math.max(0, Math.round(Number(input.quantity) || 0)),
 		minStock: input.minStock !== void 0 ? Math.max(0, Math.round(Number(input.minStock) || 0)) : existing?.minStock ?? 10,
 		notes: input.notes.trim(),
+		lastBinCode: input.lastBinCode !== void 0 ? input.lastBinCode.trim() : existing?.lastBinCode,
 		updatedAt: Date.now()
 	};
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
 	} catch {}
 }
+function importLastEntryDefaultsIfNewer(incoming) {
+	if (!incoming || typeof incoming !== "object") return false;
+	const existing = getLastEntryDefaults();
+	if (existing && (existing.updatedAt || 0) >= (incoming.updatedAt || 0)) return false;
+	try {
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(incoming));
+		return true;
+	} catch {
+		return false;
+	}
+}
 function clearLastEntryDefaults() {
 	try {
 		localStorage.removeItem(STORAGE_KEY);
 	} catch {}
 }
+// src/utils/binCodeHelper.ts
+function parseBinPattern(code) {
+	const trimmed = code.trim();
+	if (!trimmed) return null;
+	const match = trimmed.match(/^(.*?)(\d+)$/);
+	if (!match) return null;
+	const prefix = match[1];
+	const digits = match[2];
+	const num = parseInt(digits, 10);
+	if (!Number.isFinite(num)) return null;
+	return {
+		prefix,
+		num,
+		width: digits.length
+	};
+}
+function formatBinPattern(prefix, num, width) {
+	return `${prefix}${String(Math.max(1, num)).padStart(width, "0")}`;
+}
+/**
+* 自动推荐下一个可用的货位号（默认按 A0001 -> A0002 -> ... 规则递进，跳过已占用货位）
+*/
+function suggestNextBinCode(items, seedBinCode) {
+	const occupied = new Set(items.map((item) => item.binCode.trim().toUpperCase()).filter(Boolean));
+	if (seedBinCode && seedBinCode.trim()) {
+		const parsedSeed = parseBinPattern(seedBinCode);
+		if (parsedSeed) {
+			let candidateNum = parsedSeed.num + 1;
+			for (let i = 0; i < 9999; i++) {
+				const candidate = formatBinPattern(parsedSeed.prefix, candidateNum, parsedSeed.width);
+				if (!occupied.has(candidate.toUpperCase())) return candidate;
+				candidateNum += 1;
+			}
+		}
+	}
+	const parsedExisting = [];
+	for (const item of items) {
+		const p = parseBinPattern(item.binCode);
+		if (p) parsedExisting.push(p);
+	}
+	if (parsedExisting.length > 0) {
+		const simpleAlphaNums = parsedExisting.filter((p) => /^[A-Za-z]+$/.test(p.prefix));
+		let base;
+		if (simpleAlphaNums.length > 0) base = simpleAlphaNums.reduce((best, cur) => {
+			if (cur.prefix.toUpperCase() === best.prefix.toUpperCase()) return cur.num > best.num ? cur : best;
+			return best;
+		});
+		else base = parsedExisting[0];
+		let candidateNum = base.num + 1;
+		for (let i = 0; i < 9999; i++) {
+			const candidate = formatBinPattern(base.prefix, candidateNum, base.width);
+			if (!occupied.has(candidate.toUpperCase())) return candidate;
+			candidateNum += 1;
+		}
+	}
+	let fallbackNum = 1;
+	while (occupied.has(formatBinPattern("A", fallbackNum, 4)) && fallbackNum < 9999) fallbackNum += 1;
+	return formatBinPattern("A", fallbackNum, 4);
+}
 // src/components/ComponentFormModal.tsx
-function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData, allTypes, allPackages, allTolerances, onClose, onOpenOcrScan, onAddCustomType, onAddCustomPackage, onAddCustomTolerance, onSubmit }) {
+function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData, existingItems, esp32Config, allTypes, allPackages, allTolerances, onClose, onOpenOcrScan, onAddCustomType, onAddCustomPackage, onAddCustomTolerance, onSubmit }) {
 	const [type, setType] = (0, import_react.useState)(allTypes[0] || "贴片电容");
 	const [pkg, setPkg] = (0, import_react.useState)(allPackages[2] || "0603");
 	const [value, setValue] = (0, import_react.useState)("");
@@ -23408,6 +23948,7 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
 	const [hasBatchMemory, setHasBatchMemory] = (0, import_react.useState)(false);
+	const [pendingPutAway, setPendingPutAway] = (0, import_react.useState)(null);
 	const valueDomain = (0, import_react.useMemo)(() => detectValueDomain(type), [type]);
 	const parsedValuePreview = (0, import_react.useMemo)(() => parseAndStandardizeValue(value, type), [value, type]);
 	(0, import_react.useEffect)(() => {
@@ -23433,7 +23974,7 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			setPkg(initialDraft.packageName || saved?.packageName || "0603");
 			setValue(initialDraft.value || "");
 			setTolerance(initialDraft.tolerance || saved?.tolerance || "±1%");
-			setBinCode("");
+			setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
 			setPartNumber(initialDraft.partNumber || "");
 			setBrand(initialDraft.brand || saved?.brand || "");
 			setQuantity(String(initialDraft.quantity ?? saved?.quantity ?? 50));
@@ -23447,7 +23988,7 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			setPkg(saved?.packageName || (allPackages.includes("0603") ? "0603" : allPackages[0] || "0603"));
 			setValue("");
 			setTolerance(saved?.tolerance || (allTolerances.includes("±1%") ? "±1%" : allTolerances[0] || "±1%"));
-			setBinCode("");
+			setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
 			setPartNumber("");
 			setBrand(saved?.brand || "");
 			setQuantity(String(saved?.quantity ?? 50));
@@ -23458,6 +23999,7 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			setPhotoChanged(false);
 		}
 		setErrorMsg(null);
+		setPendingPutAway(null);
 		setAddingType(false);
 		setAddingPkg(false);
 		setAddingTol(false);
@@ -23466,6 +24008,7 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 		editingItem,
 		initialDraft,
 		initialPhotoData,
+		existingItems,
 		allTypes,
 		allPackages,
 		allTolerances
@@ -23565,34 +24108,47 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			photoData,
 			photoChanged
 		};
+		if (!editingItem) {
+			setPendingPutAway({
+				payload,
+				continueNext
+			});
+			return;
+		}
 		setSubmitting(true);
 		try {
 			await onSubmit(payload);
-			if (!editingItem) {
-				saveLastEntryDefaults({
-					type: payload.type,
-					packageName: payload.package,
-					tolerance: payload.tolerance,
-					brand: payload.brand,
-					quantity: payload.quantity,
-					minStock: payload.minStock,
-					notes: payload.notes
-				});
-				setHasBatchMemory(true);
-			}
-			if (continueNext && !editingItem) {
-				setValue("");
-				setBinCode("");
-				setPartNumber("");
-				setPhotoUrl("");
-				setPhotoData(null);
-				setPhotoChanged(false);
-			} else onClose();
+			onClose();
 		} catch (err) {
 			setErrorMsg(err instanceof Error ? err.message : "保存元件失败，请重试。");
 		} finally {
 			setSubmitting(false);
 		}
+	};
+	const handleConfirmPutAway = async () => {
+		if (!pendingPutAway) return;
+		const { payload, continueNext } = pendingPutAway;
+		await onSubmit(payload);
+		saveLastEntryDefaults({
+			type: payload.type,
+			packageName: payload.package,
+			tolerance: payload.tolerance,
+			brand: payload.brand,
+			quantity: payload.quantity,
+			minStock: payload.minStock,
+			notes: payload.notes,
+			lastBinCode: payload.binCode
+		});
+		setHasBatchMemory(true);
+		setPendingPutAway(null);
+		if (continueNext) {
+			setValue("");
+			setBinCode(suggestNextBinCode([...existingItems, { binCode: payload.binCode }], payload.binCode));
+			setPartNumber("");
+			setPhotoUrl("");
+			setPhotoData(null);
+			setPhotoChanged(false);
+		} else onClose();
 	};
 	const handleSubmit = async (e) => {
 		e.preventDefault();
@@ -23610,9 +24166,9 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 		setNotes("");
 	};
 	const previewSrc = photoData || (isValidHttpUrl(photoUrl) && photoUrl.trim() ? photoUrl.trim() : null);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "w-full max-w-2xl max-h-[calc(92vh-var(--safe-top)-var(--safe-bottom))] overflow-y-auto bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-center justify-between gap-2 px-6 py-4 border-b border-slate-200 dark:border-[#233044]",
@@ -23804,15 +24360,23 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 								className: "space-y-1.5",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-									className: "text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: "货位号（用于 ESP32 RGB 亮灯定位） *"
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+										className: "text-xs font-medium text-slate-700 dark:text-slate-300",
+										children: "货位号（默认按 A0001 自动递增） *"
+									}), !editingItem && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										onClick: () => setBinCode(suggestNextBinCode(existingItems, binCode || void 0)),
+										className: "text-xs text-accent hover:underline cursor-pointer whitespace-nowrap",
+										children: "下一空位"
+									})]
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "text",
 									required: true,
 									value: binCode,
 									onChange: (e) => setBinCode(e.target.value),
-									placeholder: "如：A-01-03 或 12",
+									placeholder: "如：A0001 或 A-01-03",
 									maxLength: FIELD_LIMITS.binCodeMax,
 									className: "w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm font-mono-tabular text-accent placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
 								})]
@@ -23991,7 +24555,23 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 					})
 				]
 			})]
-		})
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PutAwayConfirmModal, {
+			open: Boolean(pendingPutAway),
+			componentSummary: pendingPutAway ? `${pendingPutAway.payload.type} · ${pendingPutAway.payload.package} · ${pendingPutAway.payload.value}` : "",
+			binCode: pendingPutAway?.payload.binCode || "",
+			quantityText: pendingPutAway ? `${pendingPutAway.payload.quantity} 件` : "",
+			esp32Config,
+			componentMeta: pendingPutAway ? {
+				type: pendingPutAway.payload.type,
+				package: pendingPutAway.payload.package,
+				value: pendingPutAway.payload.value,
+				tolerance: pendingPutAway.payload.tolerance,
+				partNumber: pendingPutAway.payload.partNumber,
+				quantity: pendingPutAway.payload.quantity
+			} : void 0,
+			onCancel: () => setPendingPutAway(null),
+			onConfirm: handleConfirmPutAway
+		})]
 	});
 }
 // \0vite/preload-helper.js
@@ -24220,7 +24800,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-BhvbBmJ1.js"), []), __vitePreload(() => import("./build-Cwce6d4N.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-AiTmzMkx.js"), []), __vitePreload(() => import("./build-Ddrk-ECC.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -25044,7 +25624,7 @@ var ROI_OPTIONS = [
 		label: "全图识别"
 	}
 ];
-function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingItems, onClose, onApplyToForm, onQuickCreate, onIncrementExisting, onLocateExisting }) {
+function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingItems, esp32Config, onClose, onApplyToForm, onQuickCreate, onIncrementExisting, onLocateExisting }) {
 	const videoRef = (0, import_react.useRef)(null);
 	const streamRef = (0, import_react.useRef)(null);
 	const baseImageDataRef = (0, import_react.useRef)(null);
@@ -25088,6 +25668,7 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 	const [voltageSuffix, setVoltageSuffix] = (0, import_react.useState)("");
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
 	const [actionMsg, setActionMsg] = (0, import_react.useState)(null);
+	const [pendingPutAway, setPendingPutAway] = (0, import_react.useState)(null);
 	const stopCamera = (0, import_react.useCallback)(() => {
 		if (streamRef.current) {
 			streamRef.current.getTracks().forEach((t) => t.stop());
@@ -25162,10 +25743,11 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 		setRotationDeg(0);
 		setEnhanceMode("auto");
 		setShowEnhancedPreview(false);
-		setBinCode("");
 		setCompressedPhotoData(null);
+		setPendingPutAway(null);
 		baseImageDataRef.current = null;
 		const saved = getLastEntryDefaults();
+		setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
 		setType(saved?.type || allTypes[0] || "贴片电容");
 		setPkg(saved?.packageName || (allPackages.includes("0603") ? "0603" : allPackages[0] || "0603"));
 		setTolerance(saved?.tolerance || (allTolerances.includes("±1%") ? "±1%" : allTolerances[0] || "±1%"));
@@ -25363,7 +25945,7 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 			photoData: attachPhoto ? compressedPhotoData : null
 		};
 	};
-	const handleConfirmQuickCreate = async () => {
+	const handleConfirmQuickCreate = () => {
 		setActionMsg(null);
 		const draft = buildDraft();
 		const cleanBin = binCode.trim();
@@ -25375,45 +25957,53 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 			setActionMsg("请填写货位号（或点击下方「填入完整表单」后再填写）。");
 			return;
 		}
-		setSubmitting(true);
-		try {
-			saveLastEntryDefaults({
-				type: draft.type,
-				packageName: draft.packageName,
-				tolerance: draft.tolerance,
-				brand: draft.brand,
-				quantity: draft.quantity,
-				notes: draft.notes
-			});
-			await onQuickCreate({
-				...draft,
-				binCode: cleanBin
-			});
-			onClose();
-		} catch (err) {
-			setActionMsg(err instanceof Error ? err.message : "快速入库失败，请重试。");
-		} finally {
-			setSubmitting(false);
-		}
+		setPendingPutAway({
+			mode: "create",
+			draft,
+			binCode: cleanBin
+		});
 	};
-	const handleIncrement = async (existing) => {
+	const handleIncrement = (existing) => {
 		const addQty = Math.max(1, Math.round(Number(quantity) || 1));
-		setSubmitting(true);
 		setActionMsg(null);
+		setPendingPutAway({
+			mode: "increment",
+			existing,
+			addQty,
+			photoData: attachPhoto && !existing.hasPhoto ? compressedPhotoData : null
+		});
+	};
+	const handleConfirmPutAway = async () => {
+		if (!pendingPutAway) return;
+		setSubmitting(true);
 		try {
-			await onIncrementExisting(existing, addQty, attachPhoto && !existing.hasPhoto ? compressedPhotoData : null);
+			if (pendingPutAway.mode === "create") {
+				const { draft, binCode: cleanBin } = pendingPutAway;
+				saveLastEntryDefaults({
+					type: draft.type,
+					packageName: draft.packageName,
+					tolerance: draft.tolerance,
+					brand: draft.brand,
+					quantity: draft.quantity,
+					notes: draft.notes,
+					lastBinCode: cleanBin
+				});
+				await onQuickCreate({
+					...draft,
+					binCode: cleanBin
+				});
+			} else await onIncrementExisting(pendingPutAway.existing, pendingPutAway.addQty, pendingPutAway.photoData);
+			setPendingPutAway(null);
 			onClose();
-		} catch (err) {
-			setActionMsg(err instanceof Error ? err.message : "累加库存失败，请重试。");
 		} finally {
 			setSubmitting(false);
 		}
 	};
 	if (!open) return null;
 	const roi = getRoiRegion(roiMode);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "fixed inset-0 z-50 flex items-end sm:items-center justify-center pt-[var(--safe-top)] pb-[var(--safe-bottom)] sm:p-4 bg-black/70 backdrop-blur-[2px]",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "w-full sm:max-w-2xl max-h-[calc(95vh-var(--safe-top)-var(--safe-bottom))] sm:max-h-[92vh] flex flex-col bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -25817,15 +26407,23 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 										className: "space-y-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-											className: "text-[11px] font-medium text-slate-600 dark:text-slate-400",
-											children: "货位号（直接入库必填）"
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center justify-between gap-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+												className: "text-[11px] font-medium text-slate-600 dark:text-slate-400",
+												children: "货位号（A0001 自动递进）"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: () => setBinCode(suggestNextBinCode(existingItems, binCode || void 0)),
+												className: "text-[11px] text-accent hover:underline cursor-pointer whitespace-nowrap",
+												children: "下一空位"
+											})]
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 											type: "text",
 											value: binCode,
 											onChange: (e) => setBinCode(e.target.value),
 											maxLength: FIELD_LIMITS.binCodeMax,
-											placeholder: "如：A-01-04",
+											placeholder: "如：A0001",
 											className: "w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-accent"
 										})]
 									}),
@@ -25942,22 +26540,47 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 					})
 				})
 			]
-		})
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PutAwayConfirmModal, {
+			open: Boolean(pendingPutAway),
+			componentSummary: pendingPutAway ? pendingPutAway.mode === "create" ? `${pendingPutAway.draft.type} · ${pendingPutAway.draft.packageName} · ${pendingPutAway.draft.value}` : `${pendingPutAway.existing.type} · ${pendingPutAway.existing.package} · ${pendingPutAway.existing.value}` : "",
+			binCode: pendingPutAway ? pendingPutAway.mode === "create" ? pendingPutAway.binCode : pendingPutAway.existing.binCode : "",
+			quantityText: pendingPutAway ? pendingPutAway.mode === "create" ? `${pendingPutAway.draft.quantity} 件` : `+${pendingPutAway.addQty} 件` : "",
+			esp32Config,
+			componentMeta: pendingPutAway ? pendingPutAway.mode === "create" ? {
+				type: pendingPutAway.draft.type,
+				package: pendingPutAway.draft.packageName,
+				value: pendingPutAway.draft.value,
+				tolerance: pendingPutAway.draft.tolerance,
+				partNumber: pendingPutAway.draft.partNumber,
+				quantity: pendingPutAway.draft.quantity
+			} : {
+				type: pendingPutAway.existing.type,
+				package: pendingPutAway.existing.package,
+				value: pendingPutAway.existing.value,
+				tolerance: pendingPutAway.existing.tolerance,
+				partNumber: pendingPutAway.existing.partNumber,
+				quantity: pendingPutAway.existing.quantity + pendingPutAway.addQty
+			} : void 0,
+			onCancel: () => setPendingPutAway(null),
+			onConfirm: handleConfirmPutAway
+		})]
 	});
 }
 // src/components/StockAdjustModal.tsx
-function StockAdjustModal({ open, item, initialAction = "OUT", onClose, onConfirm }) {
+function StockAdjustModal({ open, item, initialAction = "OUT", esp32Config, onClose, onConfirm }) {
 	const [action, setAction] = (0, import_react.useState)(initialAction);
 	const [amount, setAmount] = (0, import_react.useState)("10");
 	const [reason, setReason] = (0, import_react.useState)("");
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
+	const [pendingPutAway, setPendingPutAway] = (0, import_react.useState)(null);
 	(0, import_react.useEffect)(() => {
 		if (!open || !item) return;
 		setAction(initialAction);
 		setAmount(initialAction === "ADJUST" ? String(item.quantity) : "10");
 		setReason("");
 		setErrorMsg(null);
+		setPendingPutAway(null);
 	}, [
 		open,
 		item,
@@ -26005,10 +26628,19 @@ function StockAdjustModal({ open, item, initialAction = "OUT", onClose, onConfir
 			setErrorMsg("调整后的数量与当前库存一致，无需提交。");
 			return;
 		}
+		const defaultReason = action === "IN" ? "采购入库" : action === "OUT" ? "实验焊接领料" : "盘点库存调整";
+		const finalReason = (reason.trim() || defaultReason).slice(0, FIELD_LIMITS.reasonMax);
+		if (action === "IN") {
+			setPendingPutAway({
+				newQty: afterQty,
+				delta,
+				reason: finalReason
+			});
+			return;
+		}
 		setSubmitting(true);
 		try {
-			const defaultReason = action === "IN" ? "采购入库" : action === "OUT" ? "实验焊接领料" : "盘点库存调整";
-			await onConfirm(item, action, afterQty, delta, (reason.trim() || defaultReason).slice(0, FIELD_LIMITS.reasonMax));
+			await onConfirm(item, action, afterQty, delta, finalReason);
 			onClose();
 		} catch (err) {
 			setErrorMsg(err instanceof Error ? err.message : "库存更新失败，请重试。");
@@ -26016,9 +26648,15 @@ function StockAdjustModal({ open, item, initialAction = "OUT", onClose, onConfir
 			setSubmitting(false);
 		}
 	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	const handleConfirmPutAway = async () => {
+		if (!pendingPutAway || !item) return;
+		await onConfirm(item, "IN", pendingPutAway.newQty, pendingPutAway.delta, pendingPutAway.reason);
+		setPendingPutAway(null);
+		onClose();
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "fixed inset-0 z-50 flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] px-4 bg-black/50 dark:bg-black/70 backdrop-blur-[1px]",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "w-full max-w-md bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl shadow-2xl",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-[#233044]",
@@ -26150,7 +26788,23 @@ function StockAdjustModal({ open, item, initialAction = "OUT", onClose, onConfir
 					})
 				]
 			})]
-		})
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PutAwayConfirmModal, {
+			open: Boolean(pendingPutAway),
+			componentSummary: `${item.type} · ${item.package} · ${item.value}`,
+			binCode: item.binCode,
+			quantityText: pendingPutAway ? `+${pendingPutAway.delta} 件` : "",
+			esp32Config,
+			componentMeta: {
+				type: item.type,
+				package: item.package,
+				value: item.value,
+				tolerance: item.tolerance,
+				partNumber: item.partNumber,
+				quantity: pendingPutAway?.newQty ?? item.quantity
+			},
+			onCancel: () => setPendingPutAway(null),
+			onConfirm: handleConfirmPutAway
+		})]
 	});
 }
 // src/components/ComponentDetailDrawer.tsx
@@ -27269,7 +27923,7 @@ var EMPTY_NAS = {
 	updatedAt: 0
 };
 function LabWorkspace() {
-	const { themeMode, setThemeMode, accentScheme, setAccentScheme, resolvedDark, toggleLightDark } = useThemeSettings();
+	const { themeMode, setThemeMode, accentScheme, setAccentScheme, resolvedDark, toggleLightDark, applyRemoteThemePreferences } = useThemeSettings();
 	const [activeTab, setActiveTab] = (0, import_react.useState)("inventory");
 	const [loading, setLoading] = (0, import_react.useState)(true);
 	const [settingsOpen, setSettingsOpen] = (0, import_react.useState)(false);
@@ -27305,6 +27959,7 @@ function LabWorkspace() {
 	const [nasLiveStatus, setNasLiveStatus] = (0, import_react.useState)("unconfigured");
 	const [nasLiveMessage, setNasLiveMessage] = (0, import_react.useState)("");
 	const [esp32LiveStatus, setEsp32LiveStatus] = (0, import_react.useState)("unconfigured");
+	const [serverVersion, setServerVersion] = (0, import_react.useState)(null);
 	const [bootVisible, setBootVisible] = (0, import_react.useState)(true);
 	const [bootProgress, setBootProgress] = (0, import_react.useState)(12);
 	const [dbTask, setDbTask] = (0, import_react.useState)({
@@ -27353,6 +28008,11 @@ function LabWorkspace() {
 			setDispatchLogs(data.dispatchLogs);
 			setNasConfig(data.nasConfig);
 			nasConfigRef.current = data.nasConfig;
+			if (data.appPreferences) {
+				applyRemoteThemePreferences(data.appPreferences);
+				importLastEntryDefaultsIfNewer(data.appPreferences.lastEntryDefaults);
+				importNasAutoSyncIfNewer(data.appPreferences.nasAutoSyncEnabled, data.appPreferences.updatedAt);
+			}
 			return data;
 		} catch (err) {
 			showToast("error", err instanceof Error ? err.message : "读取 SQLite 数据失败");
@@ -27360,7 +28020,7 @@ function LabWorkspace() {
 		} finally {
 			setLoading(false);
 		}
-	}, [showToast]);
+	}, [applyRemoteThemePreferences, showToast]);
 	const runRealtimeNasSync = (0, import_react.useCallback)(async (reason, quiet = true) => {
 		const cfg = nasConfigRef.current;
 		if (!cfg.nasUrl.trim()) {
@@ -27407,6 +28067,38 @@ function LabWorkspace() {
 			runRealtimeNasSync(reason, true);
 		}, 1500);
 	}, [runRealtimeNasSync]);
+	const syncAppPreferencesNow = (0, import_react.useCallback)((overrides, reason = "软件配置同步") => {
+		apiSaveAppPreferences({
+			themeMode: overrides?.themeMode ?? themeMode,
+			accentScheme: overrides?.accentScheme ?? accentScheme,
+			nasAutoSyncEnabled: overrides?.nasAutoSyncEnabled ?? getNasAutoSyncEnabled(),
+			lastEntryDefaults: getLastEntryDefaults(),
+			updatedAt: Date.now()
+		}).then(() => {
+			scheduleRealtimeNasSync(reason);
+		}).catch(() => {});
+	}, [
+		accentScheme,
+		scheduleRealtimeNasSync,
+		themeMode
+	]);
+	const handleThemeModeChange = (0, import_react.useCallback)((mode) => {
+		setThemeMode(mode);
+		syncAppPreferencesNow({ themeMode: mode }, "主题模式变更");
+	}, [setThemeMode, syncAppPreferencesNow]);
+	const handleAccentChange = (0, import_react.useCallback)((accent) => {
+		setAccentScheme(accent);
+		syncAppPreferencesNow({ accentScheme: accent }, "强调色变更");
+	}, [setAccentScheme, syncAppPreferencesNow]);
+	const handleToggleLightDarkSynced = (0, import_react.useCallback)(() => {
+		const nextMode = resolvedDark ? "light" : "dark";
+		toggleLightDark();
+		syncAppPreferencesNow({ themeMode: nextMode }, "明暗模式切换");
+	}, [
+		resolvedDark,
+		syncAppPreferencesNow,
+		toggleLightDark
+	]);
 	(0, import_react.useEffect)(() => {
 		return () => {
 			if (autoSyncTimerRef.current !== null) window.clearTimeout(autoSyncTimerRef.current);
@@ -27438,8 +28130,9 @@ function LabWorkspace() {
 				state: "running",
 				detail: "正在加载本地 SQLite 库存与配置..."
 			});
-			const data = await reloadAll();
+			const [data, health] = await Promise.all([reloadAll(), fetchServerHealth()]);
 			if (cancelled) return;
+			if (health.isServerMode && health.version) setServerVersion(health.version);
 			if (data) {
 				setDbTask({
 					state: "done",
@@ -27565,7 +28258,9 @@ function LabWorkspace() {
 		const runHealthAndSync = async () => {
 			if (document.visibilityState === "hidden") return;
 			tickCount += 1;
-			const backendOk = await checkBackendOnline();
+			const health = await fetchServerHealth();
+			const backendOk = health.online;
+			if (health.isServerMode && health.version) setServerVersion(health.version);
 			const cfg = nasConfigRef.current;
 			if (!cfg.nasUrl.trim()) {
 				setNasLiveStatus("unconfigured");
@@ -27729,6 +28424,7 @@ function LabWorkspace() {
 				[created.id]: payload.photoData
 			}));
 			await reloadAll();
+			syncAppPreferencesNow(void 0, "新增元件同步配置");
 			addSystemLog("success", "inventory", `新增入库 ${created.value}`, `${created.type} · ${created.package} · 货位 ${created.binCode} · 数量 ${created.quantity}`);
 			scheduleRealtimeNasSync("新增元件");
 			showToast("success", "新元件已存入 SQLite 库存");
@@ -27764,6 +28460,7 @@ function LabWorkspace() {
 			[created.id]: draft.photoData
 		}));
 		await reloadAll();
+		syncAppPreferencesNow(void 0, "拍照入库同步配置");
 		addSystemLog("success", "ocr", `拍照入库 ${created.value}`, `${created.type} · ${created.package} · 货位 ${created.binCode} · 数量 ${created.quantity}`);
 		scheduleRealtimeNasSync("拍照快速入库");
 		showToast("success", `拍照识别元件「${created.value}」已入库至货位 ${created.binCode}`);
@@ -28050,7 +28747,7 @@ function LabWorkspace() {
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: toggleLightDark,
+								onClick: handleToggleLightDarkSynced,
 								title: resolvedDark ? "切换到浅色模式" : "切换到深色模式",
 								"aria-label": resolvedDark ? "切换到浅色模式" : "切换到深色模式",
 								className: "min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors shrink-0 cursor-pointer",
@@ -28164,8 +28861,8 @@ function LabWorkspace() {
 				componentsCount: components.length,
 				initialUpdateResult: latestUpdateResult,
 				onUpdateChecked: setLatestUpdateResult,
-				onChangeThemeMode: setThemeMode,
-				onChangeAccent: setAccentScheme,
+				onChangeThemeMode: handleThemeModeChange,
+				onChangeAccent: handleAccentChange,
 				dictionaries,
 				onAddType: handleAddCustomType,
 				onRemoveType: handleRemoveCustomType,
@@ -28180,6 +28877,7 @@ function LabWorkspace() {
 				nasConfig,
 				nasLiveStatus,
 				nasLiveMessage,
+				serverVersion,
 				onNasConfigUpdated: (next) => {
 					setNasConfig(next);
 					nasConfigRef.current = next;
@@ -28194,6 +28892,9 @@ function LabWorkspace() {
 						setNasLiveMessage(next.lastSyncMessage || "NAS 离线");
 					}
 				},
+				onAutoSyncChanged: (enabled) => {
+					syncAppPreferencesNow({ nasAutoSyncEnabled: enabled }, "自动同步开关变更");
+				},
 				onDataChanged: async () => {
 					await reloadAll();
 				},
@@ -28205,6 +28906,8 @@ function LabWorkspace() {
 				editingItem,
 				initialDraft: ocrDraft,
 				initialPhotoData: editingItem ? photoCache[editingItem.id] || null : null,
+				existingItems: components,
+				esp32Config,
 				allTypes,
 				allPackages,
 				allTolerances,
@@ -28228,6 +28931,7 @@ function LabWorkspace() {
 				allPackages,
 				allTolerances,
 				existingItems: components,
+				esp32Config,
 				onClose: () => setOcrModalOpen(false),
 				onApplyToForm: (draft) => {
 					setEditingItem(null);
@@ -28242,6 +28946,7 @@ function LabWorkspace() {
 				open: Boolean(stockModalItem),
 				item: stockModalItem,
 				initialAction: stockInitialAction,
+				esp32Config,
 				onClose: () => setStockModalItem(null),
 				onConfirm: handleStockAdjust
 			}),

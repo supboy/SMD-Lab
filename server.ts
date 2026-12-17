@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from 'express';
+import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import net from 'net';
@@ -12,6 +13,7 @@ import {
   deleteComponent,
   exportFullSnapshot,
   exportSqliteBinaryBuffer,
+  getAppPreferences,
   getComponentPhoto,
   getDb,
   getDictionaries,
@@ -22,10 +24,12 @@ import {
   listDispatchLogs,
   listTransactions,
   recordNasSyncStatus,
+  saveAppPreferences,
   saveDictionaries,
   saveEsp32Config,
   saveNasConfig,
   updateComponent,
+  type DbAppPreferences,
   type SyncSnapshot,
   type UpsertComponentInput,
 } from './src/server/sqliteDb.ts';
@@ -33,6 +37,21 @@ import {
 dotenv.config();
 
 const PORT = 3000;
+
+function resolveServerVersion(): string {
+  const fromEnv = (process.env.APP_VERSION || '').trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const pkg = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'package.json'), 'utf8')
+    ) as { version?: string };
+    return pkg.version || '1.0.0';
+  } catch {
+    return '1.0.0';
+  }
+}
+
+const SERVER_APP_VERSION = resolveServerVersion();
 
 function isPrivateOrBlockedHost(hostname: string): boolean {
   const lower = hostname.toLowerCase().replace(/^\[|\]$/g, '');
@@ -155,7 +174,7 @@ async function createServer() {
   app.use(express.json({ limit: '15mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, storage: 'sqlite' });
+    res.json({ ok: true, storage: 'sqlite', version: SERVER_APP_VERSION });
   });
 
   // --- Components CRUD ---
@@ -561,6 +580,24 @@ async function createServer() {
       res.status(400).json({
         ok: false,
         error: err instanceof Error ? err.message : '应用同步快照失败',
+      });
+    }
+  });
+
+  // --- App Preferences Sync ---
+  app.get('/api/preferences', (_req, res) => {
+    res.json(getAppPreferences());
+  });
+
+  app.put('/api/preferences', (req, res) => {
+    try {
+      const body = (req.body || {}) as Partial<DbAppPreferences>;
+      const saved = saveAppPreferences(body);
+      res.json({ ok: true, preferences: saved });
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error: err instanceof Error ? err.message : '保存软件偏好配置失败',
       });
     }
   });

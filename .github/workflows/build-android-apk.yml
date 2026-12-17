@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APK & NAS Docker Image
 
 on:
   workflow_dispatch:
@@ -13,10 +13,17 @@ on:
 
 permissions:
   contents: write
+  packages: write
 
 jobs:
-  build-apk:
+  version:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag_name: ${{ steps.ver.outputs.tag_name }}
+      version_code: ${{ steps.ver.outputs.version_code }}
+      should_release: ${{ steps.ver.outputs.should_release }}
+      image_name: ${{ steps.ver.outputs.image_name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
@@ -29,13 +36,7 @@ jobs:
           node-version: '22'
           package-manager-cache: false
 
-      - name: Setup Java 21
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      - name: Compute next patch version and sync package.json
+      - name: Compute next patch version
         id: ver
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -109,7 +110,6 @@ jobs:
               shouldRelease = false;
             }
             if (eventName === 'push' && headTags.length > 0) {
-              // Tag push workflow handles creating the release for tagged commits
               shouldRelease = false;
               const m = headTags[0].replace(/^v/i, '').match(/^(\d+)\.(\d+)\.(\d+)/);
               if (m) {
@@ -134,17 +134,49 @@ jobs:
           const nextVersion = `${major}.${minor}.${patch}`;
           const tagName = `v${nextVersion}`;
           const versionCode = major * 1000000 + minor * 1000 + patch;
-
-          pkg.version = nextVersion;
-          fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+          const repoLc = String(process.env.GITHUB_REPOSITORY || 'supboy/smd-lab').toLowerCase();
+          const imageName = `ghcr.io/${repoLc}`;
 
           const out = process.env.GITHUB_OUTPUT;
           fs.appendFileSync(out, `version=${nextVersion}\n`);
           fs.appendFileSync(out, `tag_name=${tagName}\n`);
           fs.appendFileSync(out, `version_code=${versionCode}\n`);
           fs.appendFileSync(out, `should_release=${shouldRelease}\n`);
-          console.log(`Computed build version: ${tagName} (versionCode=${versionCode}, shouldRelease=${shouldRelease})`);
+          fs.appendFileSync(out, `image_name=${imageName}\n`);
+          console.log(`Computed build version: ${tagName} (versionCode=${versionCode}, shouldRelease=${shouldRelease}, image=${imageName})`);
           EOF
+
+  build-apk:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Sync version into package.json
+        env:
+          NEXT_VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.version = process.env.NEXT_VERSION;
+            fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n', 'utf8');
+          "
 
       - name: Install dependencies
         run: npm install --legacy-peer-deps --no-audit --no-fund
@@ -178,28 +210,28 @@ jobs:
           chmod +x gradlew
           if [ "${{ steps.sign.outputs.has_keystore }}" = "true" ]; then
             ./gradlew assembleRelease --no-daemon \
-              -PappVersionName="${{ steps.ver.outputs.version }}" \
-              -PappVersionCode="${{ steps.ver.outputs.version_code }}"
+              -PappVersionName="${{ needs.version.outputs.version }}" \
+              -PappVersionCode="${{ needs.version.outputs.version_code }}"
             echo "apk_path=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
           else
             ./gradlew assembleDebug --no-daemon \
-              -PappVersionName="${{ steps.ver.outputs.version }}" \
-              -PappVersionCode="${{ steps.ver.outputs.version_code }}"
+              -PappVersionName="${{ needs.version.outputs.version }}" \
+              -PappVersionCode="${{ needs.version.outputs.version_code }}"
             echo "apk_path=android/app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
           fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
-          name: smd-lab-android-${{ steps.ver.outputs.tag_name }}
+          name: smd-lab-android-${{ needs.version.outputs.tag_name }}
           path: ${{ env.apk_path }}
 
       - name: Publish APK to GitHub Release
-        if: steps.ver.outputs.should_release == 'true'
+        if: needs.version.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG_NAME="${{ steps.ver.outputs.tag_name }}"
+          TAG_NAME="${{ needs.version.outputs.tag_name }}"
           APK_OUT="SMD-Lab-${TAG_NAME}.apk"
           cp "${{ env.apk_path }}" "${APK_OUT}"
           if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
@@ -210,3 +242,42 @@ jobs:
               --title "SMD Lab ${TAG_NAME}" \
               --generate-notes
           fi
+
+  build-nas-docker:
+    needs: version
+    if: needs.version.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push multi-arch NAS Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ needs.version.outputs.image_name }}:${{ needs.version.outputs.tag_name }}
+            ${{ needs.version.outputs.image_name }}:latest
+          build-args: |
+            APP_VERSION=${{ needs.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ needs.version.outputs.version }}
+            org.opencontainers.image.title=SMD Lab Inventory
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { X, Plus, Upload, Trash2, Image as ImageIcon, Sparkles, Camera } from 'lucide-react';
-import type { ComponentItem } from '../types/inventory';
+import type { ComponentItem, Esp32Config } from '../types/inventory';
 import type { OcrDraftForForm } from './CameraOcrModal';
+import { PutAwayConfirmModal } from './PutAwayConfirmModal';
 import { compressComponentImage } from '../utils/imageCompress';
 import { FIELD_LIMITS, isValidHttpUrl } from '../utils/validation';
 import {
@@ -14,6 +15,7 @@ import {
   getLastEntryDefaults,
   saveLastEntryDefaults,
 } from '../utils/lastEntryDefaults';
+import { suggestNextBinCode } from '../utils/binCodeHelper';
 
 export interface ComponentFormPayload {
   type: string;
@@ -36,6 +38,8 @@ interface ComponentFormModalProps {
   editingItem: ComponentItem | null;
   initialDraft?: OcrDraftForForm | null;
   initialPhotoData: string | null;
+  existingItems: ComponentItem[];
+  esp32Config: Esp32Config;
   allTypes: string[];
   allPackages: string[];
   allTolerances: string[];
@@ -52,6 +56,8 @@ export function ComponentFormModal({
   editingItem,
   initialDraft,
   initialPhotoData,
+  existingItems,
+  esp32Config,
   allTypes,
   allPackages,
   allTolerances,
@@ -90,6 +96,10 @@ export function ComponentFormModal({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [hasBatchMemory, setHasBatchMemory] = useState(false);
+  const [pendingPutAway, setPendingPutAway] = useState<{
+    payload: ComponentFormPayload;
+    continueNext: boolean;
+  } | null>(null);
 
   const valueDomain = useMemo(() => detectValueDomain(type), [type]);
   const parsedValuePreview = useMemo(
@@ -121,7 +131,7 @@ export function ComponentFormModal({
       setPkg(initialDraft.packageName || saved?.packageName || '0603');
       setValue(initialDraft.value || '');
       setTolerance(initialDraft.tolerance || saved?.tolerance || '±1%');
-      setBinCode('');
+      setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
       setPartNumber(initialDraft.partNumber || '');
       setBrand(initialDraft.brand || saved?.brand || '');
       setQuantity(String(initialDraft.quantity ?? saved?.quantity ?? 50));
@@ -141,7 +151,7 @@ export function ComponentFormModal({
         saved?.tolerance ||
           (allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%')
       );
-      setBinCode('');
+      setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
       setPartNumber('');
       setBrand(saved?.brand || '');
       setQuantity(String(saved?.quantity ?? 50));
@@ -152,10 +162,11 @@ export function ComponentFormModal({
       setPhotoChanged(false);
     }
     setErrorMsg(null);
+    setPendingPutAway(null);
     setAddingType(false);
     setAddingPkg(false);
     setAddingTol(false);
-  }, [open, editingItem, initialDraft, initialPhotoData, allTypes, allPackages, allTolerances]);
+  }, [open, editingItem, initialDraft, initialPhotoData, existingItems, allTypes, allPackages, allTolerances]);
 
   if (!open) return null;
 
@@ -264,36 +275,50 @@ export function ComponentFormModal({
       photoChanged,
     };
 
+    if (!editingItem) {
+      setPendingPutAway({ payload, continueNext });
+      return;
+    }
+
     setSubmitting(true);
     try {
       await onSubmit(payload);
-      if (!editingItem) {
-        saveLastEntryDefaults({
-          type: payload.type,
-          packageName: payload.package,
-          tolerance: payload.tolerance,
-          brand: payload.brand,
-          quantity: payload.quantity,
-          minStock: payload.minStock,
-          notes: payload.notes,
-        });
-        setHasBatchMemory(true);
-      }
-
-      if (continueNext && !editingItem) {
-        setValue('');
-        setBinCode('');
-        setPartNumber('');
-        setPhotoUrl('');
-        setPhotoData(null);
-        setPhotoChanged(false);
-      } else {
-        onClose();
-      }
+      onClose();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : '保存元件失败，请重试。');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleConfirmPutAway = async () => {
+    if (!pendingPutAway) return;
+    const { payload, continueNext } = pendingPutAway;
+    await onSubmit(payload);
+    saveLastEntryDefaults({
+      type: payload.type,
+      packageName: payload.package,
+      tolerance: payload.tolerance,
+      brand: payload.brand,
+      quantity: payload.quantity,
+      minStock: payload.minStock,
+      notes: payload.notes,
+      lastBinCode: payload.binCode,
+    });
+    setHasBatchMemory(true);
+    setPendingPutAway(null);
+
+    if (continueNext) {
+      setValue('');
+      setBinCode(
+        suggestNextBinCode([...existingItems, { binCode: payload.binCode }], payload.binCode)
+      );
+      setPartNumber('');
+      setPhotoUrl('');
+      setPhotoData(null);
+      setPhotoChanged(false);
+    } else {
+      onClose();
     }
   };
 
@@ -563,15 +588,28 @@ export function ComponentFormModal({
 
             {/* 货位号 */}
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                货位号（用于 ESP32 RGB 亮灯定位） *
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
+                  货位号（默认按 A0001 自动递增） *
+                </label>
+                {!editingItem && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setBinCode(suggestNextBinCode(existingItems, binCode || undefined))
+                    }
+                    className="text-xs text-accent hover:underline cursor-pointer whitespace-nowrap"
+                  >
+                    下一空位
+                  </button>
+                )}
+              </div>
               <input
                 type="text"
                 required
                 value={binCode}
                 onChange={(e) => setBinCode(e.target.value)}
-                placeholder="如：A-01-03 或 12"
+                placeholder="如：A0001 或 A-01-03"
                 maxLength={FIELD_LIMITS.binCodeMax}
                 className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm font-mono-tabular text-accent placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
               />
@@ -760,6 +798,32 @@ export function ComponentFormModal({
           </div>
         </form>
       </div>
+
+      <PutAwayConfirmModal
+        open={Boolean(pendingPutAway)}
+        componentSummary={
+          pendingPutAway
+            ? `${pendingPutAway.payload.type} · ${pendingPutAway.payload.package} · ${pendingPutAway.payload.value}`
+            : ''
+        }
+        binCode={pendingPutAway?.payload.binCode || ''}
+        quantityText={pendingPutAway ? `${pendingPutAway.payload.quantity} 件` : ''}
+        esp32Config={esp32Config}
+        componentMeta={
+          pendingPutAway
+            ? {
+                type: pendingPutAway.payload.type,
+                package: pendingPutAway.payload.package,
+                value: pendingPutAway.payload.value,
+                tolerance: pendingPutAway.payload.tolerance,
+                partNumber: pendingPutAway.payload.partNumber,
+                quantity: pendingPutAway.payload.quantity,
+              }
+            : undefined
+        }
+        onCancel={() => setPendingPutAway(null)}
+        onConfirm={handleConfirmPutAway}
+      />
     </div>
   );
 }

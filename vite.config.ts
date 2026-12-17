@@ -26,7 +26,7 @@ const packageJson = JSON.parse(
 export default defineConfig(() => {
   return {
     define: {
-      __APP_VERSION__: JSON.stringify(packageJson.version || '1.0.0'),
+      __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || packageJson.version || '1.0.0'),
     },
     plugins: [
       fixClipperUtf8Plugin(),

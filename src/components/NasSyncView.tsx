@@ -37,6 +37,7 @@ interface NasSyncViewProps {
   nasLiveMessage?: string;
   componentsCount: number;
   onConfigUpdated: (next: NasConfig) => void;
+  onAutoSyncChanged?: (enabled: boolean) => void;
   onDataChanged: () => Promise<void>;
   onToast: (type: 'success' | 'error', text: string) => void;
 }
@@ -122,6 +123,9 @@ const server = http.createServer((req, res) => {
           if (!txMap.has(t.id)) txMap.set(t.id, t);
         }
         const mergeDictList = (a = [], b = [], max) => Array.from(new Set([...a, ...b])).slice(0, max);
+        const pickNewer = (a, b) => (!a ? b : !b ? a : (b.updatedAt || 0) > (a.updatedAt || 0) ? b : a);
+        const mergedEsp = pickNewer(base.appSettings?.esp32, snapshot?.appSettings?.esp32);
+        const mergedPrefs = pickNewer(base.appSettings?.preferences, snapshot?.appSettings?.preferences);
         const merged = {
           version: 1,
           exportedAt: Date.now(),
@@ -133,6 +137,11 @@ const server = http.createServer((req, res) => {
             customPackages: mergeDictList(base.dictionaries?.customPackages, snapshot?.dictionaries?.customPackages, 80),
             customTolerances: mergeDictList(base.dictionaries?.customTolerances, snapshot?.dictionaries?.customTolerances, 40),
             updatedAt: Math.max(base.dictionaries?.updatedAt || 0, snapshot?.dictionaries?.updatedAt || 0),
+          },
+          appSettings: {
+            esp32: mergedEsp,
+            preferences: mergedPrefs,
+            updatedAt: Math.max(mergedEsp?.updatedAt || 0, mergedPrefs?.updatedAt || 0),
           },
         };
         db.prepare('INSERT OR REPLACE INTO snapshots (id, payload, updated_at) VALUES (1, ?, ?)').run(
@@ -160,6 +169,7 @@ export function NasSyncView({
   nasLiveMessage = '',
   componentsCount,
   onConfigUpdated,
+  onAutoSyncChanged,
   onDataChanged,
   onToast,
 }: NasSyncViewProps) {
@@ -459,6 +469,7 @@ export function NasSyncView({
                     const next = e.target.checked;
                     setAutoSyncEnabled(next);
                     setNasAutoSyncEnabled(next);
+                    onAutoSyncChanged?.(next);
                     addSystemLog(
                       'info',
                       'nas',

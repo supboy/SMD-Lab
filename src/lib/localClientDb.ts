@@ -2,6 +2,7 @@ import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import {
   DEFAULT_OFF_TEMPLATE,
   DEFAULT_ON_TEMPLATE,
+  type AppPreferencesSnapshot,
   type ComponentItem,
   type DispatchLog,
   type Esp32Config,
@@ -179,6 +180,12 @@ function ensureSchema(db: Database): void {
       last_sync_message TEXT NOT NULL,
       updated_at INTEGER NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS app_preferences (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      payload_json TEXT NOT NULL,
+      updated_at INTEGER NOT NULL
+    );
   `);
 
   const now = Date.now();
@@ -202,6 +209,10 @@ function ensureSchema(db: Database): void {
       remote_filename, last_sync_at, last_sync_status, last_sync_message, updated_at
     ) VALUES (1, 'webdav', 'direct', '', '', '', 'smd-inventory-sync.json', NULL, 'idle', '', ?)`,
     [now]
+  );
+
+  db.run(
+    `INSERT OR IGNORE INTO app_preferences (id, payload_json, updated_at) VALUES (1, '{}', 0)`
   );
 }
 
@@ -351,6 +362,48 @@ function getNasConfigSync(db: Database): { config: NasConfig; secret: string } {
   };
 }
 
+function getAppPreferencesSync(db: Database): AppPreferencesSnapshot {
+  const row = queryOne(db, 'SELECT payload_json, updated_at FROM app_preferences WHERE id = 1');
+  try {
+    const parsed: Partial<AppPreferencesSnapshot> = row?.payload_json
+      ? (JSON.parse(String(row.payload_json)) as Partial<AppPreferencesSnapshot>)
+      : {};
+    return {
+      ...parsed,
+      updatedAt: Number(row?.updated_at ?? parsed?.updatedAt ?? 0),
+    };
+  } catch {
+    return { updatedAt: 0 };
+  }
+}
+
+export async function localGetAppPreferences(): Promise<AppPreferencesSnapshot> {
+  const db = await getDb();
+  return getAppPreferencesSync(db);
+}
+
+export async function localSaveAppPreferences(
+  input: Partial<AppPreferencesSnapshot>
+): Promise<AppPreferencesSnapshot> {
+  const db = await getDb();
+  const current = getAppPreferencesSync(db);
+  const nextUpdatedAt =
+    typeof input.updatedAt === 'number' && Number.isFinite(input.updatedAt) && input.updatedAt > 0
+      ? Math.round(input.updatedAt)
+      : Date.now();
+  const merged: AppPreferencesSnapshot = {
+    ...current,
+    ...input,
+    updatedAt: nextUpdatedAt,
+  };
+  db.run(
+    `INSERT OR REPLACE INTO app_preferences (id, payload_json, updated_at) VALUES (1, ?, ?)`,
+    [JSON.stringify(merged), nextUpdatedAt]
+  );
+  await persistDb(db);
+  return merged;
+}
+
 export async function localFetchAllData() {
   const db = await getDb();
   return {
@@ -360,6 +413,7 @@ export async function localFetchAllData() {
     esp32Config: getEsp32ConfigSync(db),
     dispatchLogs: listDispatchLogsSync(db),
     nasConfig: getNasConfigSync(db).config,
+    appPreferences: getAppPreferencesSync(db),
   };
 }
 
@@ -790,6 +844,8 @@ export async function localGetSnapshot(): Promise<SyncSnapshot> {
       updatedAt: Number(p.updated_at),
     })
   );
+  const esp32 = getEsp32ConfigSync(db);
+  const prefs = getAppPreferencesSync(db);
   return {
     version: 1,
     exportedAt: Date.now(),
@@ -797,6 +853,20 @@ export async function localGetSnapshot(): Promise<SyncSnapshot> {
     photos,
     dictionaries: getDictionariesSync(db),
     transactions: listTransactionsSync(db),
+    appSettings: {
+      esp32: {
+        endpointUrl: esp32.endpointUrl,
+        method: esp32.method,
+        customHeadersJson: esp32.customHeadersJson,
+        defaultColorHex: esp32.defaultColorHex,
+        durationSec: esp32.durationSec,
+        onPayloadTemplate: esp32.onPayloadTemplate,
+        offPayloadTemplate: esp32.offPayloadTemplate,
+        updatedAt: Number(esp32.updatedAt || 0),
+      },
+      preferences: prefs,
+      updatedAt: Math.max(Number(esp32.updatedAt || 0), Number(prefs.updatedAt || 0)),
+    },
   };
 }
 
@@ -876,6 +946,36 @@ export async function localApplySnapshot(
             JSON.stringify((remote.dictionaries.customTolerances || []).slice(0, 40)),
             remote.dictionaries.updatedAt || now,
           ]
+        );
+      }
+
+      if (remote.appSettings?.esp32) {
+        const re = remote.appSettings.esp32;
+        db.run(
+          `UPDATE esp32_config SET
+            endpoint_url = ?, method = ?, custom_headers_json = ?,
+            default_color_hex = ?, duration_sec = ?, on_payload_template = ?,
+            off_payload_template = ?, updated_at = ?
+           WHERE id = 1`,
+          [
+            re.endpointUrl || '',
+            re.method === 'PUT' || re.method === 'GET' ? re.method : 'POST',
+            re.customHeadersJson || '',
+            re.defaultColorHex || '#14B8A6',
+            Math.max(0, Math.round(Number(re.durationSec) || 0)),
+            re.onPayloadTemplate || DEFAULT_ON_TEMPLATE,
+            re.offPayloadTemplate || DEFAULT_OFF_TEMPLATE,
+            re.updatedAt || now,
+          ]
+        );
+      }
+
+      if (remote.appSettings?.preferences) {
+        const rp = remote.appSettings.preferences;
+        const ts = rp.updatedAt || now;
+        db.run(
+          `INSERT OR REPLACE INTO app_preferences (id, payload_json, updated_at) VALUES (1, ?, ?)`,
+          [JSON.stringify({ ...rp, updatedAt: ts }), ts]
         );
       }
     } else {
@@ -976,6 +1076,42 @@ export async function localApplySnapshot(
             Math.max(cur.updatedAt, remote.dictionaries.updatedAt || now),
           ]
         );
+      }
+
+      if (remote.appSettings?.esp32) {
+        const curEsp = getEsp32ConfigSync(db);
+        const re = remote.appSettings.esp32;
+        if ((re.updatedAt || 0) > (curEsp.updatedAt || 0)) {
+          db.run(
+            `UPDATE esp32_config SET
+              endpoint_url = ?, method = ?, custom_headers_json = ?,
+              default_color_hex = ?, duration_sec = ?, on_payload_template = ?,
+              off_payload_template = ?, updated_at = ?
+             WHERE id = 1`,
+            [
+              re.endpointUrl || '',
+              re.method === 'PUT' || re.method === 'GET' ? re.method : 'POST',
+              re.customHeadersJson || '',
+              re.defaultColorHex || '#14B8A6',
+              Math.max(0, Math.round(Number(re.durationSec) || 0)),
+              re.onPayloadTemplate || DEFAULT_ON_TEMPLATE,
+              re.offPayloadTemplate || DEFAULT_OFF_TEMPLATE,
+              re.updatedAt || now,
+            ]
+          );
+        }
+      }
+
+      if (remote.appSettings?.preferences) {
+        const curPrefs = getAppPreferencesSync(db);
+        const rp = remote.appSettings.preferences;
+        if ((rp.updatedAt || 0) > (curPrefs.updatedAt || 0)) {
+          const ts = rp.updatedAt || now;
+          db.run(
+            `INSERT OR REPLACE INTO app_preferences (id, payload_json, updated_at) VALUES (1, ?, ?)`,
+            [JSON.stringify({ ...rp, updatedAt: ts }), ts]
+          );
+        }
       }
     }
 

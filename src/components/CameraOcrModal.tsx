@@ -22,13 +22,14 @@ import {
   X,
   ZoomIn,
 } from 'lucide-react';
-import type { ComponentItem } from '../types/inventory';
+import type { ComponentItem, Esp32Config } from '../types/inventory';
 import type {
   OcrEnhanceMode,
   OcrProgressEvent,
   OcrRoiMode,
   OcrScanOutput,
 } from '../types/ocr';
+import { PutAwayConfirmModal } from './PutAwayConfirmModal';
 import { getLocalOcrProvider, resetLocalOcrProviderOnError } from '../services/localOcr';
 import {
   applyImageEnhancement,
@@ -51,6 +52,7 @@ import {
 import { compressComponentImage } from '../utils/imageCompress';
 import { FIELD_LIMITS } from '../utils/validation';
 import { getLastEntryDefaults, saveLastEntryDefaults } from '../utils/lastEntryDefaults';
+import { suggestNextBinCode } from '../utils/binCodeHelper';
 
 export interface OcrDraftForForm {
   type: string;
@@ -70,6 +72,7 @@ interface CameraOcrModalProps {
   allPackages: string[];
   allTolerances: string[];
   existingItems: ComponentItem[];
+  esp32Config: Esp32Config;
   onClose: () => void;
   onApplyToForm: (draft: OcrDraftForForm) => void;
   onQuickCreate: (draft: OcrDraftForForm & { binCode: string }) => Promise<void>;
@@ -100,6 +103,7 @@ export function CameraOcrModal({
   allPackages,
   allTolerances,
   existingItems,
+  esp32Config,
   onClose,
   onApplyToForm,
   onQuickCreate,
@@ -158,6 +162,11 @@ export function CameraOcrModal({
 
   const [submitting, setSubmitting] = useState(false);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [pendingPutAway, setPendingPutAway] = useState<
+    | { mode: 'create'; draft: OcrDraftForForm; binCode: string }
+    | { mode: 'increment'; existing: ComponentItem; addQty: number; photoData: string | null }
+    | null
+  >(null);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -256,11 +265,12 @@ export function CameraOcrModal({
     setRotationDeg(0);
     setEnhanceMode('auto');
     setShowEnhancedPreview(false);
-    setBinCode('');
     setCompressedPhotoData(null);
+    setPendingPutAway(null);
     baseImageDataRef.current = null;
 
     const saved = getLastEntryDefaults();
+    setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
     setType(saved?.type || allTypes[0] || '贴片电容');
     setPkg(saved?.packageName || (allPackages.includes('0603') ? '0603' : allPackages[0] || '0603'));
     setTolerance(saved?.tolerance || (allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%'));
@@ -515,7 +525,7 @@ export function CameraOcrModal({
     };
   };
 
-  const handleConfirmQuickCreate = async () => {
+  const handleConfirmQuickCreate = () => {
     setActionMsg(null);
     const draft = buildDraft();
     const cleanBin = binCode.trim();
@@ -527,38 +537,45 @@ export function CameraOcrModal({
       setActionMsg('请填写货位号（或点击下方「填入完整表单」后再填写）。');
       return;
     }
-    setSubmitting(true);
-    try {
-      saveLastEntryDefaults({
-        type: draft.type,
-        packageName: draft.packageName,
-        tolerance: draft.tolerance,
-        brand: draft.brand,
-        quantity: draft.quantity,
-        notes: draft.notes,
-      });
-      await onQuickCreate({ ...draft, binCode: cleanBin });
-      onClose();
-    } catch (err) {
-      setActionMsg(err instanceof Error ? err.message : '快速入库失败，请重试。');
-    } finally {
-      setSubmitting(false);
-    }
+    setPendingPutAway({ mode: 'create', draft, binCode: cleanBin });
   };
 
-  const handleIncrement = async (existing: ComponentItem) => {
+  const handleIncrement = (existing: ComponentItem) => {
     const addQty = Math.max(1, Math.round(Number(quantity) || 1));
-    setSubmitting(true);
     setActionMsg(null);
+    setPendingPutAway({
+      mode: 'increment',
+      existing,
+      addQty,
+      photoData: attachPhoto && !existing.hasPhoto ? compressedPhotoData : null,
+    });
+  };
+
+  const handleConfirmPutAway = async () => {
+    if (!pendingPutAway) return;
+    setSubmitting(true);
     try {
-      await onIncrementExisting(
-        existing,
-        addQty,
-        attachPhoto && !existing.hasPhoto ? compressedPhotoData : null
-      );
+      if (pendingPutAway.mode === 'create') {
+        const { draft, binCode: cleanBin } = pendingPutAway;
+        saveLastEntryDefaults({
+          type: draft.type,
+          packageName: draft.packageName,
+          tolerance: draft.tolerance,
+          brand: draft.brand,
+          quantity: draft.quantity,
+          notes: draft.notes,
+          lastBinCode: cleanBin,
+        });
+        await onQuickCreate({ ...draft, binCode: cleanBin });
+      } else {
+        await onIncrementExisting(
+          pendingPutAway.existing,
+          pendingPutAway.addQty,
+          pendingPutAway.photoData
+        );
+      }
+      setPendingPutAway(null);
       onClose();
-    } catch (err) {
-      setActionMsg(err instanceof Error ? err.message : '累加库存失败，请重试。');
     } finally {
       setSubmitting(false);
     }
@@ -1031,15 +1048,26 @@ export function CameraOcrModal({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                    货位号（直接入库必填）
-                  </label>
+                  <div className="flex items-center justify-between gap-1">
+                    <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                      货位号（A0001 自动递进）
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBinCode(suggestNextBinCode(existingItems, binCode || undefined))
+                      }
+                      className="text-[11px] text-accent hover:underline cursor-pointer whitespace-nowrap"
+                    >
+                      下一空位
+                    </button>
+                  </div>
                   <input
                     type="text"
                     value={binCode}
                     onChange={(e) => setBinCode(e.target.value)}
                     maxLength={FIELD_LIMITS.binCodeMax}
-                    placeholder="如：A-01-04"
+                    placeholder="如：A0001"
                     className="w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-accent"
                   />
                 </div>
@@ -1164,6 +1192,55 @@ export function CameraOcrModal({
           )}
         </div>
       </div>
+
+      <PutAwayConfirmModal
+        open={Boolean(pendingPutAway)}
+        componentSummary={
+          pendingPutAway
+            ? pendingPutAway.mode === 'create'
+              ? `${pendingPutAway.draft.type} · ${pendingPutAway.draft.packageName} · ${pendingPutAway.draft.value}`
+              : `${pendingPutAway.existing.type} · ${pendingPutAway.existing.package} · ${pendingPutAway.existing.value}`
+            : ''
+        }
+        binCode={
+          pendingPutAway
+            ? pendingPutAway.mode === 'create'
+              ? pendingPutAway.binCode
+              : pendingPutAway.existing.binCode
+            : ''
+        }
+        quantityText={
+          pendingPutAway
+            ? pendingPutAway.mode === 'create'
+              ? `${pendingPutAway.draft.quantity} 件`
+              : `+${pendingPutAway.addQty} 件`
+            : ''
+        }
+        esp32Config={esp32Config}
+        componentMeta={
+          pendingPutAway
+            ? pendingPutAway.mode === 'create'
+              ? {
+                  type: pendingPutAway.draft.type,
+                  package: pendingPutAway.draft.packageName,
+                  value: pendingPutAway.draft.value,
+                  tolerance: pendingPutAway.draft.tolerance,
+                  partNumber: pendingPutAway.draft.partNumber,
+                  quantity: pendingPutAway.draft.quantity,
+                }
+              : {
+                  type: pendingPutAway.existing.type,
+                  package: pendingPutAway.existing.package,
+                  value: pendingPutAway.existing.value,
+                  tolerance: pendingPutAway.existing.tolerance,
+                  partNumber: pendingPutAway.existing.partNumber,
+                  quantity: pendingPutAway.existing.quantity + pendingPutAway.addQty,
+                }
+            : undefined
+        }
+        onCancel={() => setPendingPutAway(null)}
+        onConfirm={handleConfirmPutAway}
+      />
     </div>
   );
 }

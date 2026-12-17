@@ -10,6 +10,7 @@ import {
 } from '../lib/apiClient';
 
 const AUTO_SYNC_KEY = 'smd_lab_nas_auto_sync_v1';
+const AUTO_SYNC_TS_KEY = 'smd_lab_nas_auto_sync_ts_v1';
 
 export function getNasAutoSyncEnabled(): boolean {
   try {
@@ -23,6 +24,22 @@ export function getNasAutoSyncEnabled(): boolean {
 export function setNasAutoSyncEnabled(enabled: boolean): void {
   try {
     localStorage.setItem(AUTO_SYNC_KEY, String(enabled));
+    localStorage.setItem(AUTO_SYNC_TS_KEY, String(Date.now()));
+  } catch {
+    // ignore
+  }
+}
+
+export function importNasAutoSyncIfNewer(
+  enabled: boolean | undefined,
+  remoteUpdatedAt: number | undefined
+): void {
+  if (typeof enabled !== 'boolean' || !remoteUpdatedAt) return;
+  try {
+    const localTs = Number(localStorage.getItem(AUTO_SYNC_TS_KEY) || 0);
+    if (localTs >= remoteUpdatedAt) return;
+    localStorage.setItem(AUTO_SYNC_KEY, String(enabled));
+    localStorage.setItem(AUTO_SYNC_TS_KEY, String(remoteUpdatedAt));
   } catch {
     // ignore
   }

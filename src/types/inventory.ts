@@ -99,6 +99,41 @@ export interface NasConfig {
   updatedAt: number;
 }
 
+export interface SyncedEsp32Settings {
+  endpointUrl: string;
+  method: HttpMethod;
+  customHeadersJson: string;
+  defaultColorHex: string;
+  durationSec: number;
+  onPayloadTemplate: string;
+  offPayloadTemplate: string;
+  updatedAt: number;
+}
+
+export interface AppPreferencesSnapshot {
+  themeMode?: 'dark' | 'light' | 'system';
+  accentScheme?: 'teal' | 'blue' | 'emerald' | 'amber';
+  nasAutoSyncEnabled?: boolean;
+  lastEntryDefaults?: {
+    type: string;
+    packageName: string;
+    tolerance: string;
+    brand: string;
+    quantity: number;
+    minStock: number;
+    notes: string;
+    lastBinCode?: string;
+    updatedAt: number;
+  } | null;
+  updatedAt: number;
+}
+
+export interface SyncedAppSettings {
+  esp32?: SyncedEsp32Settings;
+  preferences?: AppPreferencesSnapshot;
+  updatedAt: number;
+}
+
 export interface SyncSnapshot {
   version: number;
   exportedAt: number;
@@ -106,6 +141,7 @@ export interface SyncSnapshot {
   photos: { componentId: string; imageData: string; updatedAt: number }[];
   dictionaries: UserDictionaries;
   transactions: StockTransaction[];
+  appSettings?: SyncedAppSettings;
 }
 
 export const BUILTIN_TYPES: string[] = [

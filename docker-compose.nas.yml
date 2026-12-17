@@ -1,6 +1,8 @@
 services:
   smd-lab-web:
-    build: .
+    image: ghcr.io/supboy/smd-lab:latest
+    # 如需在本地从源码自行构建，可取消下面 build 注释并注释掉 image 行：
+    # build: .
     container_name: smd-lab-web
     restart: unless-stopped
     ports:
@@ -10,3 +12,14 @@ services:
     environment:
       - NODE_ENV=production
       - SQLITE_DB_PATH=/app/data/smd_inventory.db
+    labels:
+      - "com.centurylinklabs.watchtower.enable=true"
+
+  # 仅监控并自动更新带有 watchtower.enable=true 标签的容器，不会影响 NAS 上其他容器
+  watchtower:
+    image: containrrr/watchtower:latest
+    container_name: smd-lab-watchtower
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: --label-enable --cleanup --interval 21600
