@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-FTC9qD5O.js","assets/ort.bundle.min-DV0duSRr.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-Cwce6d4N.js","assets/ort.bundle.min-BhvbBmJ1.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12033,6 +12033,28 @@ var Image$1 = createLucideIcon("image", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Info = createLucideIcon("info", [
+	["circle", {
+		cx: "12",
+		cy: "12",
+		r: "10",
+		key: "1mglay"
+	}],
+	["path", {
+		d: "M12 16v-4",
+		key: "1dtifu"
+	}],
+	["path", {
+		d: "M12 8h.01",
+		key: "e9boi3"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Lightbulb = createLucideIcon("lightbulb", [
 	["path", {
 		d: "M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5",
@@ -12367,6 +12389,30 @@ var Save = createLucideIcon("save", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ScrollText = createLucideIcon("scroll-text", [
+	["path", {
+		d: "M15 12h-5",
+		key: "r7krc0"
+	}],
+	["path", {
+		d: "M15 8h-5",
+		key: "1khuty"
+	}],
+	["path", {
+		d: "M19 17V5a2 2 0 0 0-2-2H4",
+		key: "zz82l3"
+	}],
+	["path", {
+		d: "M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3",
+		key: "1ph1d7"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Search = createLucideIcon("search", [["path", {
 	d: "m21 21-4.34-4.34",
 	key: "14j7rj"
@@ -12403,6 +12449,19 @@ var Settings = createLucideIcon("settings", [["path", {
 	cy: "12",
 	r: "3",
 	key: "1v7zrd"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var SkipForward = createLucideIcon("skip-forward", [["path", {
+	d: "M21 4v16",
+	key: "7j8fe9"
+}], ["path", {
+	d: "M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z",
+	key: "zs4d6"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -17244,6 +17303,29 @@ async function apiRecordNasStatus(status, message) {
 		})
 	})).config;
 }
+async function apiPingNasProxy() {
+	if (await resolveStorageBackend() === "local-client") return {
+		online: false,
+		message: "单机直连模式"
+	};
+	return requestJson("/api/nas/ping");
+}
+async function checkBackendOnline() {
+	if (await resolveStorageBackend() === "local-client") return typeof navigator !== "undefined" ? navigator.onLine : true;
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), 3e3);
+	try {
+		return (await fetch("/api/health", {
+			method: "GET",
+			cache: "no-store",
+			signal: controller.signal
+		})).ok;
+	} catch {
+		return false;
+	} finally {
+		clearTimeout(timer);
+	}
+}
 async function apiExportSqliteFile() {
 	let blob;
 	if (await resolveStorageBackend() === "local-client") {
@@ -21087,6 +21169,94 @@ async function dispatchEsp32Locator(config, ctx) {
 		};
 	}
 }
+async function probeEsp32Connection(config, timeoutMs = 4e3) {
+	const rawUrl = config.endpointUrl.trim();
+	if (!rawUrl) return {
+		online: false,
+		latencyMs: 0,
+		message: "未配置 ESP32 地址"
+	};
+	let parsedUrl;
+	try {
+		parsedUrl = new URL(rawUrl);
+	} catch {
+		return {
+			online: false,
+			latencyMs: 0,
+			message: "ESP32 URL 格式无效"
+		};
+	}
+	if (config.dispatchMode === "proxy" && !isStandaloneLocalMode()) {
+		const startedAt = performance.now();
+		try {
+			const data = await (await fetch("/api/esp32/ping", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ url: rawUrl })
+			})).json();
+			return {
+				online: Boolean(data.online),
+				latencyMs: data.latencyMs ?? Math.round(performance.now() - startedAt),
+				message: data.message || data.error || (data.online ? "在线" : "离线")
+			};
+		} catch {
+			return {
+				online: false,
+				latencyMs: Math.round(performance.now() - startedAt),
+				message: "代理检测 ESP32 失败"
+			};
+		}
+	}
+	const startedAt = performance.now();
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), timeoutMs);
+	const probeUrl = `${parsedUrl.origin}/`;
+	try {
+		const resp = await fetch(probeUrl, {
+			method: "GET",
+			cache: "no-store",
+			signal: controller.signal
+		});
+		clearTimeout(timer);
+		return {
+			online: true,
+			latencyMs: Math.round(performance.now() - startedAt),
+			message: `设备在线 (HTTP ${resp.status})`
+		};
+	} catch (err) {
+		clearTimeout(timer);
+		if (err instanceof TypeError) {
+			const noCorsCtrl = new AbortController();
+			const noCorsTimer = setTimeout(() => noCorsCtrl.abort(), Math.min(2500, timeoutMs));
+			try {
+				await fetch(probeUrl, {
+					method: "GET",
+					mode: "no-cors",
+					cache: "no-store",
+					signal: noCorsCtrl.signal
+				});
+				clearTimeout(noCorsTimer);
+				return {
+					online: true,
+					latencyMs: Math.round(performance.now() - startedAt),
+					message: "局域网设备可达（兼容探测）"
+				};
+			} catch {
+				clearTimeout(noCorsTimer);
+				return {
+					online: false,
+					latencyMs: Math.round(performance.now() - startedAt),
+					message: "局域网 ESP32 无响应或处于离线状态"
+				};
+			}
+		}
+		return {
+			online: false,
+			latencyMs: Math.round(performance.now() - startedAt),
+			message: err instanceof Error && err.name === "AbortError" ? "ESP32 连接超时，已跳过" : err instanceof Error ? err.message : "ESP32 离线"
+		};
+	}
+}
 // src/utils/validation.ts
 var FIELD_LIMITS = {
 	typeMax: 60,
@@ -21628,6 +21798,250 @@ function Esp32SettingsView({ config, logs, onSaveConfig, onTestDispatch }) {
 		})]
 	});
 }
+// src/utils/nasRealtimeSync.ts
+var AUTO_SYNC_KEY = "smd_lab_nas_auto_sync_v1";
+function getNasAutoSyncEnabled() {
+	try {
+		const raw = localStorage.getItem(AUTO_SYNC_KEY);
+		return raw === null ? true : raw === "true";
+	} catch {
+		return true;
+	}
+}
+function setNasAutoSyncEnabled(enabled) {
+	try {
+		localStorage.setItem(AUTO_SYNC_KEY, String(enabled));
+	} catch {}
+}
+function buildWebDavAuthHeaders(username, secret) {
+	if (!username.trim() && !secret) return {};
+	const rawCreds = new TextEncoder().encode(`${username.trim()}:${secret}`);
+	let bin = "";
+	for (let i = 0; i < rawCreds.length; i++) bin += String.fromCharCode(rawCreds[i]);
+	return { Authorization: `Basic ${btoa(bin)}` };
+}
+async function probeNasConnection(config, options) {
+	const baseUrl = config.nasUrl.trim().replace(/\/+$/, "");
+	if (!baseUrl) return {
+		online: false,
+		latencyMs: 0,
+		message: "未配置 NAS 地址"
+	};
+	const standalone = options?.standalone ?? isStandaloneLocalMode();
+	const effectiveMode = standalone ? "direct" : config.transportMode;
+	const timeoutMs = options?.timeoutMs ?? 4e3;
+	if (effectiveMode === "proxy") {
+		const startedAt = performance.now();
+		try {
+			const res = await apiPingNasProxy();
+			return {
+				online: res.online,
+				latencyMs: res.latencyMs ?? Math.round(performance.now() - startedAt),
+				message: res.message
+			};
+		} catch (err) {
+			return {
+				online: false,
+				latencyMs: Math.round(performance.now() - startedAt),
+				message: err instanceof Error ? err.message : "NAS 状态检测失败"
+			};
+		}
+	}
+	const startedAt = performance.now();
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), timeoutMs);
+	let effectiveSecret = options?.secretOverride?.trim() || "";
+	if (!effectiveSecret && standalone) effectiveSecret = await apiGetLocalNasSecret();
+	try {
+		if (config.syncProtocol === "webdav") {
+			const fileUrl = `${baseUrl}/${encodeURIComponent(config.remoteFilename.trim() || "smd-inventory-sync.json")}`;
+			const headers = buildWebDavAuthHeaders(config.username, effectiveSecret);
+			const resp = await fetch(fileUrl, {
+				method: "HEAD",
+				headers,
+				cache: "no-store",
+				signal: controller.signal
+			});
+			clearTimeout(timer);
+			const online = resp.ok || resp.status === 404 || resp.status === 207 || resp.status === 405;
+			return {
+				online,
+				latencyMs: Math.round(performance.now() - startedAt),
+				message: online ? `WebDAV 在线 (HTTP ${resp.status})` : `WebDAV HTTP ${resp.status}`
+			};
+		}
+		const healthUrl = baseUrl.endsWith("/sync") ? `${baseUrl.slice(0, -5)}/health` : `${baseUrl}/health`;
+		const headers = {};
+		if (effectiveSecret) headers["Authorization"] = `Bearer ${effectiveSecret}`;
+		const resp = await fetch(healthUrl, {
+			method: "GET",
+			headers,
+			cache: "no-store",
+			signal: controller.signal
+		});
+		clearTimeout(timer);
+		return {
+			online: resp.ok,
+			latencyMs: Math.round(performance.now() - startedAt),
+			message: resp.ok ? `NAS 同步服务在线` : `NAS HTTP ${resp.status}`
+		};
+	} catch (err) {
+		clearTimeout(timer);
+		return {
+			online: false,
+			latencyMs: Math.round(performance.now() - startedAt),
+			message: err instanceof Error && err.name === "AbortError" ? "NAS 连接超时" : err instanceof Error ? err.message : "NAS 服务离线"
+		};
+	}
+}
+async function executeNasSync(config, direction, options) {
+	const baseUrl = config.nasUrl.trim().replace(/\/+$/, "");
+	if (!baseUrl) throw new Error("请先填写 NAS 服务器地址");
+	const standalone = options?.standalone ?? isStandaloneLocalMode();
+	const effectiveMode = standalone ? "direct" : config.transportMode;
+	const timeoutMs = options?.timeoutMs ?? 8e3;
+	if (effectiveMode === "proxy") {
+		const res = await apiSyncNasProxy(direction);
+		return {
+			message: res.message,
+			updatedConfig: res.config,
+			dataChanged: direction !== "push"
+		};
+	}
+	const localSnapshot = await apiGetSnapshot();
+	let effectiveSecret = options?.secretOverride?.trim() || "";
+	if (!effectiveSecret && standalone) effectiveSecret = await apiGetLocalNasSecret();
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), timeoutMs);
+	let dataChanged = false;
+	try {
+		if (config.syncProtocol === "webdav") {
+			const fileUrl = `${baseUrl}/${encodeURIComponent(config.remoteFilename.trim() || "smd-inventory-sync.json")}`;
+			const headers = buildWebDavAuthHeaders(config.username, effectiveSecret);
+			if (direction === "pull" || direction === "merge") {
+				const getResp = await fetch(fileUrl, {
+					method: "GET",
+					headers,
+					cache: "no-store",
+					signal: controller.signal
+				});
+				if (getResp.ok) {
+					const remote = await getResp.json();
+					if (remote && Array.isArray(remote.components)) {
+						await apiApplySnapshot(remote, direction === "pull" ? "replace" : "merge");
+						dataChanged = true;
+					}
+				} else if (getResp.status !== 404 || direction === "pull") throw new Error(`WebDAV 读取失败 (HTTP ${getResp.status})`);
+			}
+			if (direction === "push" || direction === "merge") {
+				const latest = await apiGetSnapshot();
+				const putResp = await fetch(fileUrl, {
+					method: "PUT",
+					headers: {
+						...headers,
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify(latest),
+					signal: controller.signal
+				});
+				if (!putResp.ok) throw new Error(`WebDAV 写入失败 (HTTP ${putResp.status})`);
+			}
+		} else {
+			const apiUrl = baseUrl.endsWith("/sync") ? baseUrl : `${baseUrl}/sync`;
+			const headers = { "Content-Type": "application/json" };
+			if (effectiveSecret) headers["Authorization"] = `Bearer ${effectiveSecret}`;
+			const resp = await fetch(apiUrl, {
+				method: "POST",
+				headers,
+				body: JSON.stringify({
+					direction,
+					snapshot: localSnapshot
+				}),
+				signal: controller.signal
+			});
+			if (!resp.ok) throw new Error(`NAS 同步服务返回 HTTP ${resp.status}`);
+			const data = await resp.json();
+			if ((direction === "pull" || direction === "merge") && data.snapshot) {
+				await apiApplySnapshot(data.snapshot, direction === "pull" ? "replace" : "merge");
+				dataChanged = true;
+			}
+		}
+		clearTimeout(timer);
+		const msg = `${standalone ? "单机直连" : "局域网直连"} ${direction === "push" ? "上传" : direction === "pull" ? "拉取" : "双向合并"}完成`;
+		return {
+			message: msg,
+			updatedConfig: await apiRecordNasStatus("success", msg),
+			dataChanged
+		};
+	} catch (err) {
+		clearTimeout(timer);
+		const rawMsg = err instanceof Error && err.name === "AbortError" ? `NAS 同步超时（${Math.round(timeoutMs / 1e3)}秒）` : err instanceof Error ? err.message : "NAS 同步失败";
+		await apiRecordNasStatus("error", rawMsg).catch(() => {});
+		throw new Error(rawMsg);
+	}
+}
+// src/utils/systemLogger.ts
+var STORAGE_KEY$1 = "smd_lab_system_logs_v1";
+var MAX_LOGS = 200;
+var listeners = /* @__PURE__ */ new Set();
+function readLogsFromStorage() {
+	try {
+		const raw = localStorage.getItem(STORAGE_KEY$1);
+		if (!raw) return [];
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return [];
+		return parsed.slice(0, MAX_LOGS);
+	} catch {
+		return [];
+	}
+}
+var cachedLogs = readLogsFromStorage();
+function persistLogs(next) {
+	cachedLogs = next.slice(0, MAX_LOGS);
+	try {
+		localStorage.setItem(STORAGE_KEY$1, JSON.stringify(cachedLogs));
+	} catch {}
+	listeners.forEach((fn) => fn(cachedLogs));
+}
+function getSystemLogs() {
+	return cachedLogs;
+}
+function addSystemLog(level, category, title, detail) {
+	const entry = {
+		id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+		timestamp: Date.now(),
+		level,
+		category,
+		title: title.slice(0, 160),
+		detail: detail ? detail.slice(0, 600) : void 0
+	};
+	persistLogs([entry, ...cachedLogs]);
+	return entry;
+}
+function clearSystemLogs() {
+	persistLogs([]);
+}
+function subscribeSystemLogs(listener) {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
+function exportSystemLogsText() {
+	const content = cachedLogs.map((log) => {
+		const base = `[${new Date(log.timestamp).toLocaleString("zh-CN", { hour12: false })}] [${log.level.toUpperCase()}] [${log.category}] ${log.title}`;
+		return log.detail ? `${base} — ${log.detail}` : base;
+	}).join("\n") || "暂无系统日志";
+	const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+	const url = URL.createObjectURL(blob);
+	const a = document.createElement("a");
+	a.href = url;
+	a.download = `smd-lab-logs-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.txt`;
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+	setTimeout(() => URL.revokeObjectURL(url), 1e3);
+}
 // src/components/NasSyncView.tsx
 var NAS_DOCKER_COMPOSE = `services:
   smd-nas-sync:
@@ -21740,7 +22154,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(3800, '0.0.0.0', () => console.log('NAS SQLite sync server listening on 3800'));`;
-function NasSyncView({ nasConfig, componentsCount, onConfigUpdated, onDataChanged, onToast }) {
+function NasSyncView({ nasConfig, nasLiveStatus = "unconfigured", nasLiveMessage = "", componentsCount, onConfigUpdated, onDataChanged, onToast }) {
 	const [standalone, setStandalone] = (0, import_react.useState)(() => isStandaloneLocalMode());
 	const [syncProtocol, setSyncProtocol] = (0, import_react.useState)(nasConfig.syncProtocol);
 	const [transportMode, setTransportMode] = (0, import_react.useState)(isStandaloneLocalMode() ? "direct" : nasConfig.transportMode);
@@ -21748,6 +22162,7 @@ function NasSyncView({ nasConfig, componentsCount, onConfigUpdated, onDataChange
 	const [username, setUsername] = (0, import_react.useState)(nasConfig.username);
 	const [secretInput, setSecretInput] = (0, import_react.useState)("");
 	const [remoteFilename, setRemoteFilename] = (0, import_react.useState)(nasConfig.remoteFilename);
+	const [autoSyncEnabled, setAutoSyncEnabled] = (0, import_react.useState)(() => getNasAutoSyncEnabled());
 	const [saving, setSaving] = (0, import_react.useState)(false);
 	const [syncingDir, setSyncingDir] = (0, import_react.useState)(null);
 	const [importingDb, setImportingDb] = (0, import_react.useState)(false);
@@ -21779,6 +22194,7 @@ function NasSyncView({ nasConfig, componentsCount, onConfigUpdated, onDataChange
 			});
 			setSecretInput("");
 			onConfigUpdated(saved);
+			addSystemLog("info", "nas", "已更新 NAS 同步配置", saved.nasUrl || "未填写地址");
 			onToast("success", "NAS 同步配置已保存至本地 SQLite");
 		} catch (err) {
 			onToast("error", err instanceof Error ? err.message : "保存失败");
@@ -21786,88 +22202,30 @@ function NasSyncView({ nasConfig, componentsCount, onConfigUpdated, onDataChange
 			setSaving(false);
 		}
 	};
-	const handleDirectLanSync = async (direction) => {
-		const baseUrl = nasUrl.trim().replace(/\/+$/, "");
-		if (!baseUrl) {
-			onToast("error", "请先填写 NAS 服务器地址");
-			return;
-		}
-		const localSnapshot = await apiGetSnapshot();
-		let effectiveSecret = secretInput.trim();
-		if (!effectiveSecret && standalone) effectiveSecret = await apiGetLocalNasSecret();
-		if (syncProtocol === "webdav") {
-			const fileUrl = `${baseUrl}/${encodeURIComponent(remoteFilename.trim() || "smd-inventory-sync.json")}`;
-			const headers = {};
-			if (username.trim() || effectiveSecret) {
-				const rawCreds = new TextEncoder().encode(`${username.trim()}:${effectiveSecret}`);
-				let bin = "";
-				for (let i = 0; i < rawCreds.length; i++) bin += String.fromCharCode(rawCreds[i]);
-				headers["Authorization"] = `Basic ${btoa(bin)}`;
-			}
-			if (direction === "pull" || direction === "merge") {
-				const getResp = await fetch(fileUrl, {
-					method: "GET",
-					headers
-				});
-				if (getResp.ok) await apiApplySnapshot(await getResp.json(), direction === "pull" ? "replace" : "merge");
-				else if (getResp.status !== 404 || direction === "pull") throw new Error(`WebDAV 读取失败 (HTTP ${getResp.status})`);
-			}
-			if (direction === "push" || direction === "merge") {
-				const latest = await apiGetSnapshot();
-				const putResp = await fetch(fileUrl, {
-					method: "PUT",
-					headers: {
-						...headers,
-						"Content-Type": "application/json"
-					},
-					body: JSON.stringify(latest)
-				});
-				if (!putResp.ok) throw new Error(`WebDAV 写入失败 (HTTP ${putResp.status})`);
-			}
-			return;
-		}
-		const apiUrl = baseUrl.endsWith("/sync") ? baseUrl : `${baseUrl}/sync`;
-		const headers = { "Content-Type": "application/json" };
-		if (effectiveSecret) headers["Authorization"] = `Bearer ${effectiveSecret}`;
-		const resp = await fetch(apiUrl, {
-			method: "POST",
-			headers,
-			body: JSON.stringify({
-				direction,
-				snapshot: localSnapshot
-			})
-		});
-		if (!resp.ok) throw new Error(`NAS 同步服务返回 HTTP ${resp.status}`);
-		const data = await resp.json();
-		if ((direction === "pull" || direction === "merge") && data.snapshot) await apiApplySnapshot(data.snapshot, direction === "pull" ? "replace" : "merge");
-	};
 	const handleSync = async (direction) => {
 		setSyncingDir(direction);
 		try {
-			const effectiveMode = standalone ? "direct" : transportMode;
-			onConfigUpdated(await apiSaveNasConfig({
+			const savedCfg = await apiSaveNasConfig({
 				syncProtocol,
-				transportMode: effectiveMode,
+				transportMode: standalone ? "direct" : transportMode,
 				nasUrl: nasUrl.trim(),
 				username: username.trim(),
 				secret: secretInput.trim() || void 0,
 				remoteFilename: remoteFilename.trim() || "smd-inventory-sync.json"
-			}));
-			if (effectiveMode === "direct") {
-				await handleDirectLanSync(direction);
-				const msg = `${standalone ? "单机直连" : "局域网直连"} ${direction === "push" ? "上传" : direction === "pull" ? "拉取" : "双向合并"}完成`;
-				onConfigUpdated(await apiRecordNasStatus("success", msg));
-				await onDataChanged();
-				onToast("success", msg);
-			} else {
-				const res = await apiSyncNasProxy(direction);
-				onConfigUpdated(res.config);
-				await onDataChanged();
-				onToast("success", res.message);
-			}
+			});
+			onConfigUpdated(savedCfg);
+			const res = await executeNasSync(savedCfg, direction, {
+				secretOverride: secretInput.trim() || void 0,
+				standalone,
+				timeoutMs: 12e3
+			});
+			onConfigUpdated(res.updatedConfig);
+			if (res.dataChanged) await onDataChanged();
+			addSystemLog("success", "nas", `手动执行 NAS ${direction} 同步成功`, res.message);
+			onToast("success", res.message);
 		} catch (err) {
 			const msg = err instanceof Error ? err.message : "NAS 同步失败";
-			onConfigUpdated(await apiRecordNasStatus("error", msg));
+			addSystemLog("error", "nas", `手动 NAS ${direction} 同步失败`, msg);
 			onToast("error", msg);
 		} finally {
 			setSyncingDir(null);
@@ -22027,45 +22385,72 @@ function NasSyncView({ nasConfig, componentsCount, onConfigUpdated, onDataChange
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "pt-2 border-t border-slate-200 dark:border-[#233044] space-y-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: Boolean(syncingDir),
-									onClick: () => void handleSync("merge"),
-									className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg btn-accent text-xs font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap transition-colors",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-4 h-4 ${syncingDir === "merge" ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: syncingDir === "merge" ? "合并中..." : "双向合并同步" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: Boolean(syncingDir),
-									onClick: () => void handleSync("push"),
-									className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-100 text-xs font-medium hover:bg-slate-200 dark:hover:bg-[#233247] disabled:opacity-60 cursor-pointer whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, { className: "w-4 h-4 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: syncingDir === "push" ? "上传中..." : "上传覆盖 NAS" })]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									disabled: Boolean(syncingDir),
-									onClick: () => void handleSync("pull"),
-									className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-100 text-xs font-medium hover:bg-slate-200 dark:hover:bg-[#233247] disabled:opacity-60 cursor-pointer whitespace-nowrap",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudDownload, { className: "w-4 h-4 text-amber-600 dark:text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: syncingDir === "pull" ? "拉取中..." : "从 NAS 拉取覆盖" })]
-								})
-							]
-						}), nasConfig.lastSyncStatus !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: `p-3 rounded-lg border text-xs flex items-center gap-2 ${nasConfig.lastSyncStatus === "success" ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300" : "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300"}`,
-							children: [nasConfig.lastSyncStatus === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex-1 min-w-0",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nasConfig.lastSyncMessage }), nasConfig.lastSyncAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-									className: "ml-2 text-slate-500 dark:text-slate-400 font-mono-tabular",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+									className: "inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer select-none",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "checkbox",
+										checked: autoSyncEnabled,
+										onChange: (e) => {
+											const next = e.target.checked;
+											setAutoSyncEnabled(next);
+											setNasAutoSyncEnabled(next);
+											addSystemLog("info", "nas", next ? "已开启数据变更实时同步 NAS" : "已暂停数据变更自动同步 NAS");
+										},
+										className: "rounded border-slate-300 dark:border-[#2B3B52] accent-[var(--accent-bg)]"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "库存变动时实时自动同步到 NAS（并定时后台合并）" })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+									className: "text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400",
 									children: [
-										"(",
-										new Date(nasConfig.lastSyncAt).toLocaleString("zh-CN"),
-										")"
+										"实时状态：",
+										nasLiveStatus === "online" ? "在线" : nasLiveStatus === "syncing" ? "同步中" : nasLiveStatus === "checking" ? "探测中" : nasLiveStatus === "offline" || nasLiveStatus === "error" ? "离线" : "未配置",
+										nasLiveMessage ? ` (${nasLiveMessage})` : ""
 									]
 								})]
-							})]
-						})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "grid grid-cols-1 sm:grid-cols-3 gap-2.5",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: Boolean(syncingDir),
+										onClick: () => void handleSync("merge"),
+										className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg btn-accent text-xs font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap transition-colors",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RefreshCw, { className: `w-4 h-4 ${syncingDir === "merge" ? "animate-spin" : ""}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: syncingDir === "merge" ? "合并中..." : "双向合并同步" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: Boolean(syncingDir),
+										onClick: () => void handleSync("push"),
+										className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-100 text-xs font-medium hover:bg-slate-200 dark:hover:bg-[#233247] disabled:opacity-60 cursor-pointer whitespace-nowrap",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudUpload, { className: "w-4 h-4 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: syncingDir === "push" ? "上传中..." : "上传覆盖 NAS" })]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										disabled: Boolean(syncingDir),
+										onClick: () => void handleSync("pull"),
+										className: "min-h-[44px] flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-100 text-xs font-medium hover:bg-slate-200 dark:hover:bg-[#233247] disabled:opacity-60 cursor-pointer whitespace-nowrap",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CloudDownload, { className: "w-4 h-4 text-amber-600 dark:text-amber-400" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: syncingDir === "pull" ? "拉取中..." : "从 NAS 拉取覆盖" })]
+									})
+								]
+							}),
+							nasConfig.lastSyncStatus !== "idle" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: `p-3 rounded-lg border text-xs flex items-center gap-2 ${nasConfig.lastSyncStatus === "success" ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300" : "bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300"}`,
+								children: [nasConfig.lastSyncStatus === "success" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 shrink-0" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleAlert, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex-1 min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nasConfig.lastSyncMessage }), nasConfig.lastSyncAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "ml-2 text-slate-500 dark:text-slate-400 font-mono-tabular",
+										children: [
+											"(",
+											new Date(nasConfig.lastSyncAt).toLocaleString("zh-CN"),
+											")"
+										]
+									})]
+								})]
+							})
+						]
 					})
 				]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -22287,6 +22672,211 @@ function DictionariesView({ customTypes, customPackages, customTolerances, onAdd
 		]
 	});
 }
+// src/components/SystemLogsView.tsx
+var CATEGORY_TABS = [
+	{
+		id: "all",
+		label: "全部"
+	},
+	{
+		id: "startup",
+		label: "启动"
+	},
+	{
+		id: "nas",
+		label: "NAS 同步"
+	},
+	{
+		id: "esp32",
+		label: "ESP32"
+	},
+	{
+		id: "inventory",
+		label: "库存"
+	},
+	{
+		id: "ocr",
+		label: "OCR 识图"
+	},
+	{
+		id: "update",
+		label: "更新"
+	}
+];
+var CATEGORY_LABELS = {
+	startup: "启动",
+	nas: "NAS",
+	esp32: "ESP32",
+	inventory: "库存",
+	ocr: "OCR",
+	update: "更新",
+	system: "系统"
+};
+var LEVEL_META = {
+	info: {
+		label: "信息",
+		colorClass: "text-slate-600 dark:text-slate-300",
+		icon: Info
+	},
+	success: {
+		label: "成功",
+		colorClass: "text-emerald-600 dark:text-emerald-400",
+		icon: CircleCheck
+	},
+	warn: {
+		label: "警告",
+		colorClass: "text-amber-600 dark:text-amber-400",
+		icon: TriangleAlert
+	},
+	error: {
+		label: "错误",
+		colorClass: "text-rose-600 dark:text-rose-400",
+		icon: CircleAlert
+	}
+};
+function SystemLogsView() {
+	const [logs, setLogs] = (0, import_react.useState)(() => getSystemLogs());
+	const [category, setCategory] = (0, import_react.useState)("all");
+	const [onlyIssues, setOnlyIssues] = (0, import_react.useState)(false);
+	const [keyword, setKeyword] = (0, import_react.useState)("");
+	(0, import_react.useEffect)(() => {
+		setLogs(getSystemLogs());
+		return subscribeSystemLogs((next) => setLogs([...next]));
+	}, []);
+	const filtered = (0, import_react.useMemo)(() => {
+		const kw = keyword.trim().toLowerCase();
+		return logs.filter((entry) => {
+			if (category !== "all" && entry.category !== category) return false;
+			if (onlyIssues && entry.level !== "warn" && entry.level !== "error") return false;
+			if (kw) {
+				if (!`${entry.title} ${entry.detail || ""}`.toLowerCase().includes(kw)) return false;
+			}
+			return true;
+		});
+	}, [
+		logs,
+		category,
+		onlyIssues,
+		keyword
+	]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-xl p-5 sm:p-6 space-y-4",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col sm:flex-row sm:items-center justify-between gap-3",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+					className: "text-base font-semibold text-slate-900 dark:text-slate-50",
+					children: "系统运行日志"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "text-xs text-slate-500 dark:text-slate-400 mt-0.5",
+					children: "记录启动检测、NAS 实时同步、ESP32 硬件响应与入库操作（保留最近 200 条）"
+				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => exportSystemLogsText(),
+						className: "min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1A2535] cursor-pointer whitespace-nowrap",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Download, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "导出日志" })]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: () => clearSystemLogs(),
+						className: "min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-xs font-medium text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 cursor-pointer whitespace-nowrap",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Trash2, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "清空" })]
+					})]
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "flex flex-col md:flex-row md:items-center justify-between gap-3 pt-1",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0",
+					children: CATEGORY_TABS.map((tab) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setCategory(tab.id),
+						className: `min-h-[34px] px-2.5 py-1 rounded-lg text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer border ${category === tab.id ? "bg-accent-soft border-accent text-accent" : "bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1A2535]"}`,
+						children: tab.label
+					}, tab.id))
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2.5 shrink-0",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative flex-1 sm:w-48",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Search, { className: "w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "text",
+							value: keyword,
+							onChange: (e) => setKeyword(e.target.value),
+							placeholder: "搜索日志内容...",
+							className: "w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:border-[var(--accent-bg)]"
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+						className: "inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer whitespace-nowrap select-none",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "checkbox",
+							checked: onlyIssues,
+							onChange: (e) => setOnlyIssues(e.target.checked),
+							className: "rounded border-slate-300 dark:border-[#2B3B52] accent-[var(--accent-bg)]"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "仅异常" })]
+					})]
+				})]
+			}),
+			filtered.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "py-10 text-center text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-200 dark:border-[#233044] rounded-lg",
+				children: "暂无符合条件的系统日志"
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "divide-y divide-slate-200 dark:divide-[#233044] border border-slate-200 dark:border-[#233044] rounded-lg overflow-hidden max-h-[420px] overflow-y-auto bg-slate-50/50 dark:bg-[#0B1117]/60",
+				children: filtered.map((entry) => {
+					const meta = LEVEL_META[entry.level];
+					const Icon = meta.icon;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "px-3.5 py-2.5 flex items-start gap-2.5 text-xs hover:bg-slate-100/60 dark:hover:bg-[#141D29]/80",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, { className: `w-4 h-4 mt-0.5 shrink-0 ${meta.colorClass}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex-1 min-w-0 space-y-0.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-wrap items-center justify-between gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center gap-2 min-w-0",
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: `font-medium ${meta.colorClass}`,
+											children: meta.label
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-400 dark:text-slate-500",
+											children: "/"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-600 dark:text-slate-300 font-medium",
+											children: CATEGORY_LABELS[entry.category]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-slate-400 dark:text-slate-500",
+											children: "·"
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "font-medium text-slate-900 dark:text-slate-100 break-words",
+											children: entry.title
+										})
+									]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400 shrink-0",
+									children: new Date(entry.timestamp).toLocaleString("zh-CN", {
+										month: "2-digit",
+										day: "2-digit",
+										hour: "2-digit",
+										minute: "2-digit",
+										second: "2-digit",
+										hour12: false
+									})
+								})]
+							}), entry.detail && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-[11px] text-slate-500 dark:text-slate-400 font-mono-tabular break-all leading-relaxed",
+								children: entry.detail
+							})]
+						})]
+					}, entry.id);
+				})
+			})
+		]
+	});
+}
 // src/components/SystemSettingsModal.tsx
 var ACCENT_OPTIONS = [
 	{
@@ -22334,9 +22924,14 @@ var SETTINGS_TABS = [
 		id: "dictionaries",
 		label: "类型与封装字典",
 		icon: SlidersHorizontal
+	},
+	{
+		id: "logs",
+		label: "系统日志",
+		icon: ScrollText
 	}
 ];
-function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, initialUpdateResult = null, onUpdateChecked, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, onSaveEsp32Config, onTestEsp32Dispatch, nasConfig, onNasConfigUpdated, onDataChanged, onToast, onClose }) {
+function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, initialUpdateResult = null, onUpdateChecked, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, onSaveEsp32Config, onTestEsp32Dispatch, nasConfig, nasLiveStatus, nasLiveMessage, onNasConfigUpdated, onDataChanged, onToast, onClose }) {
 	const [autoCheckEnabled, setAutoCheckEnabled] = (0, import_react.useState)(() => getAutoCheckUpdatesEnabled());
 	const [checkingUpdate, setCheckingUpdate] = (0, import_react.useState)(false);
 	const [manualUpdateResult, setManualUpdateResult] = (0, import_react.useState)(null);
@@ -22670,6 +23265,8 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 					}),
 					activeTab === "nas" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NasSyncView, {
 						nasConfig,
+						nasLiveStatus,
+						nasLiveMessage,
 						componentsCount,
 						onConfigUpdated: onNasConfigUpdated,
 						onDataChanged,
@@ -22685,7 +23282,8 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 						onRemovePackage,
 						onAddTolerance,
 						onRemoveTolerance
-					})
+					}),
+					activeTab === "logs" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SystemLogsView, {})
 				]
 			})]
 		})
@@ -22741,6 +23339,49 @@ async function compressComponentImage(file) {
 		URL.revokeObjectURL(bitmapUrl);
 	}
 }
+// src/utils/lastEntryDefaults.ts
+var STORAGE_KEY = "smd_lab_last_entry_defaults_v1";
+function getLastEntryDefaults() {
+	try {
+		const raw = localStorage.getItem(STORAGE_KEY);
+		if (!raw) return null;
+		const parsed = JSON.parse(raw);
+		if (!parsed || typeof parsed !== "object") return null;
+		return {
+			type: typeof parsed.type === "string" ? parsed.type : "",
+			packageName: typeof parsed.packageName === "string" ? parsed.packageName : "",
+			tolerance: typeof parsed.tolerance === "string" ? parsed.tolerance : "",
+			brand: typeof parsed.brand === "string" ? parsed.brand : "",
+			quantity: typeof parsed.quantity === "number" && Number.isFinite(parsed.quantity) && parsed.quantity >= 0 ? Math.round(parsed.quantity) : 50,
+			minStock: typeof parsed.minStock === "number" && Number.isFinite(parsed.minStock) && parsed.minStock >= 0 ? Math.round(parsed.minStock) : 10,
+			notes: typeof parsed.notes === "string" ? parsed.notes : "",
+			updatedAt: Number(parsed.updatedAt || 0)
+		};
+	} catch {
+		return null;
+	}
+}
+function saveLastEntryDefaults(input) {
+	const existing = getLastEntryDefaults();
+	const payload = {
+		type: input.type.trim(),
+		packageName: input.packageName.trim(),
+		tolerance: input.tolerance.trim(),
+		brand: input.brand.trim(),
+		quantity: Math.max(0, Math.round(Number(input.quantity) || 0)),
+		minStock: input.minStock !== void 0 ? Math.max(0, Math.round(Number(input.minStock) || 0)) : existing?.minStock ?? 10,
+		notes: input.notes.trim(),
+		updatedAt: Date.now()
+	};
+	try {
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+	} catch {}
+}
+function clearLastEntryDefaults() {
+	try {
+		localStorage.removeItem(STORAGE_KEY);
+	} catch {}
+}
 // src/components/ComponentFormModal.tsx
 function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData, allTypes, allPackages, allTolerances, onClose, onOpenOcrScan, onAddCustomType, onAddCustomPackage, onAddCustomTolerance, onSubmit }) {
 	const [type, setType] = (0, import_react.useState)(allTypes[0] || "贴片电容");
@@ -22766,10 +23407,13 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 	const [autoStandardize, setAutoStandardize] = (0, import_react.useState)(true);
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
+	const [hasBatchMemory, setHasBatchMemory] = (0, import_react.useState)(false);
 	const valueDomain = (0, import_react.useMemo)(() => detectValueDomain(type), [type]);
 	const parsedValuePreview = (0, import_react.useMemo)(() => parseAndStandardizeValue(value, type), [value, type]);
 	(0, import_react.useEffect)(() => {
 		if (!open) return;
+		const saved = getLastEntryDefaults();
+		setHasBatchMemory(Boolean(saved));
 		if (editingItem) {
 			setType(editingItem.type);
 			setPkg(editingItem.package);
@@ -22785,31 +23429,31 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			setPhotoData(initialPhotoData);
 			setPhotoChanged(false);
 		} else if (initialDraft) {
-			setType(initialDraft.type || allTypes[0] || "贴片电容");
-			setPkg(initialDraft.packageName || "0603");
+			setType(initialDraft.type || saved?.type || allTypes[0] || "贴片电容");
+			setPkg(initialDraft.packageName || saved?.packageName || "0603");
 			setValue(initialDraft.value || "");
-			setTolerance(initialDraft.tolerance || "±1%");
+			setTolerance(initialDraft.tolerance || saved?.tolerance || "±1%");
 			setBinCode("");
 			setPartNumber(initialDraft.partNumber || "");
-			setBrand(initialDraft.brand || "");
-			setQuantity(String(initialDraft.quantity ?? 50));
-			setMinStock("10");
+			setBrand(initialDraft.brand || saved?.brand || "");
+			setQuantity(String(initialDraft.quantity ?? saved?.quantity ?? 50));
+			setMinStock(String(saved?.minStock ?? 10));
 			setPhotoUrl("");
-			setNotes(initialDraft.notes || "");
+			setNotes(initialDraft.notes || saved?.notes || "");
 			setPhotoData(initialDraft.photoData);
 			setPhotoChanged(Boolean(initialDraft.photoData));
 		} else {
-			setType(allTypes[0] || "贴片电容");
-			setPkg(allPackages.includes("0603") ? "0603" : allPackages[0] || "0603");
+			setType(saved?.type || allTypes[0] || "贴片电容");
+			setPkg(saved?.packageName || (allPackages.includes("0603") ? "0603" : allPackages[0] || "0603"));
 			setValue("");
-			setTolerance(allTolerances.includes("±1%") ? "±1%" : allTolerances[0] || "±1%");
+			setTolerance(saved?.tolerance || (allTolerances.includes("±1%") ? "±1%" : allTolerances[0] || "±1%"));
 			setBinCode("");
 			setPartNumber("");
-			setBrand("");
-			setQuantity("50");
-			setMinStock("10");
+			setBrand(saved?.brand || "");
+			setQuantity(String(saved?.quantity ?? 50));
+			setMinStock(String(saved?.minStock ?? 10));
 			setPhotoUrl("");
-			setNotes("");
+			setNotes(saved?.notes || "");
 			setPhotoData(null);
 			setPhotoChanged(false);
 		}
@@ -22879,8 +23523,7 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 		setNewTolText("");
 		setAddingTol(false);
 	};
-	const handleSubmit = async (e) => {
-		e.preventDefault();
+	const submitComponent = async (continueNext) => {
 		setErrorMsg(null);
 		const cleanType = type.trim();
 		const cleanPkg = pkg.trim();
@@ -22907,29 +23550,64 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			return;
 		}
 		const finalValue = autoStandardize ? standardizeComponentValue(cleanValue, cleanType) : cleanValue;
+		const payload = {
+			type: cleanType.slice(0, FIELD_LIMITS.typeMax),
+			package: cleanPkg.slice(0, FIELD_LIMITS.packageMax),
+			value: finalValue.slice(0, FIELD_LIMITS.valueMax),
+			tolerance: cleanTolerance.slice(0, FIELD_LIMITS.toleranceMax),
+			binCode: cleanBin.slice(0, FIELD_LIMITS.binCodeMax),
+			partNumber: partNumber.trim().slice(0, FIELD_LIMITS.partNumberMax),
+			brand: brand.trim().slice(0, FIELD_LIMITS.brandMax),
+			quantity: parsedQty,
+			minStock: parsedMin,
+			photoUrl: cleanPhotoUrl,
+			notes: notes.trim().slice(0, FIELD_LIMITS.notesMax),
+			photoData,
+			photoChanged
+		};
 		setSubmitting(true);
 		try {
-			await onSubmit({
-				type: cleanType.slice(0, FIELD_LIMITS.typeMax),
-				package: cleanPkg.slice(0, FIELD_LIMITS.packageMax),
-				value: finalValue.slice(0, FIELD_LIMITS.valueMax),
-				tolerance: cleanTolerance.slice(0, FIELD_LIMITS.toleranceMax),
-				binCode: cleanBin.slice(0, FIELD_LIMITS.binCodeMax),
-				partNumber: partNumber.trim().slice(0, FIELD_LIMITS.partNumberMax),
-				brand: brand.trim().slice(0, FIELD_LIMITS.brandMax),
-				quantity: parsedQty,
-				minStock: parsedMin,
-				photoUrl: cleanPhotoUrl,
-				notes: notes.trim().slice(0, FIELD_LIMITS.notesMax),
-				photoData,
-				photoChanged
-			});
-			onClose();
+			await onSubmit(payload);
+			if (!editingItem) {
+				saveLastEntryDefaults({
+					type: payload.type,
+					packageName: payload.package,
+					tolerance: payload.tolerance,
+					brand: payload.brand,
+					quantity: payload.quantity,
+					minStock: payload.minStock,
+					notes: payload.notes
+				});
+				setHasBatchMemory(true);
+			}
+			if (continueNext && !editingItem) {
+				setValue("");
+				setBinCode("");
+				setPartNumber("");
+				setPhotoUrl("");
+				setPhotoData(null);
+				setPhotoChanged(false);
+			} else onClose();
 		} catch (err) {
 			setErrorMsg(err instanceof Error ? err.message : "保存元件失败，请重试。");
 		} finally {
 			setSubmitting(false);
 		}
+	};
+	const handleSubmit = async (e) => {
+		e.preventDefault();
+		await submitComponent(false);
+	};
+	const handleClearBatchDefaults = () => {
+		clearLastEntryDefaults();
+		setHasBatchMemory(false);
+		setType(allTypes[0] || "贴片电容");
+		setPkg(allPackages.includes("0603") ? "0603" : allPackages[0] || "0603");
+		setTolerance(allTolerances.includes("±1%") ? "±1%" : allTolerances[0] || "±1%");
+		setBrand("");
+		setQuantity("50");
+		setMinStock("10");
+		setNotes("");
 	};
 	const previewSrc = photoData || (isValidHttpUrl(photoUrl) && photoUrl.trim() ? photoUrl.trim() : null);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -23274,17 +23952,41 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 						})]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-[#233044]",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onClose,
-							className: "px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap shrink-0",
-							children: "取消"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "submit",
-							disabled: submitting || compressing,
-							className: "px-5 py-2 rounded-lg btn-accent text-sm font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0 transition-colors",
-							children: submitting ? "正在保存..." : editingItem ? "保存修改" : "保存到库存"
+						className: "flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-[#233044]",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "text-[11px] text-slate-500 dark:text-slate-400",
+							children: !editingItem && hasBatchMemory && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "inline-flex items-center gap-2",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "已沿用上次批次默认参数" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: handleClearBatchDefaults,
+									className: "text-accent hover:underline cursor-pointer",
+									children: "重置默认"
+								})]
+							})
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-2.5 ml-auto",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: onClose,
+									className: "px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap shrink-0",
+									children: "取消"
+								}),
+								!editingItem && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									disabled: submitting || compressing,
+									onClick: () => void submitComponent(true),
+									className: "px-4 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-[#223044] disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0 transition-colors",
+									children: "保存并继续新增"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "submit",
+									disabled: submitting || compressing,
+									className: "px-5 py-2 rounded-lg btn-accent text-sm font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0 transition-colors",
+									children: submitting ? "正在保存..." : editingItem ? "保存修改" : "保存到库存"
+								})
+							]
 						})]
 					})
 				]
@@ -23518,7 +24220,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-DV0duSRr.js"), []), __vitePreload(() => import("./build-FTC9qD5O.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-BhvbBmJ1.js"), []), __vitePreload(() => import("./build-Cwce6d4N.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -24263,19 +24965,22 @@ function parseOcrToComponentSuggestion(lines, options) {
 	if (pkg) reasonParts.push(`封装 ${pkg}`);
 	if (tolerance) reasonParts.push(`精度 ${tolerance}`);
 	if (standardizedValue && standardizedValue !== rawValueToken) reasonParts.push(`已标准化 ${rawValueToken} → ${standardizedValue}`);
+	const fallbackPkg = options.preferredPackage?.trim() || (options.allPackages.includes("0603") ? "0603" : options.allPackages[0] || "0603");
+	const fallbackTol = options.preferredTolerance?.trim() || (domain === "capacitance" ? options.allTolerances.find((t) => t === "X7R") || "±10%" : domain === "resistance" ? options.allTolerances.find((t) => t === "±1%") || "±1%" : options.allTolerances[0] || "通用");
+	const resolvedNotes = options.preferredNotes?.trim() ? options.preferredNotes.trim() : normalizedLines.length > 0 ? `OCR 识别原文：${normalizedLines.join(" | ")}` : "";
 	return {
 		normalizedLines,
 		candidateTokens: candidateTokens.slice(0, 10),
 		type: inferredType,
-		packageName: pkg || (options.allPackages.includes("0603") ? "0603" : options.allPackages[0] || "0603"),
+		packageName: pkg || fallbackPkg,
 		rawValueToken,
 		value: standardizedValue,
-		tolerance: tolerance || (domain === "capacitance" ? options.allTolerances.find((t) => t === "X7R") || "±10%" : domain === "resistance" ? options.allTolerances.find((t) => t === "±1%") || "±1%" : options.allTolerances[0] || "通用"),
-		brand,
+		tolerance: tolerance || fallbackTol,
+		brand: brand || options.preferredBrand?.trim() || "",
 		partNumber,
-		quantityHint,
+		quantityHint: quantityHint ?? options.preferredQuantity ?? null,
 		voltageOrPowerSuffix,
-		notes: normalizedLines.length > 0 ? `OCR 识别原文：${normalizedLines.join(" | ")}` : "",
+		notes: resolvedNotes,
 		inferenceSummary: reasonParts.length > 0 ? reasonParts.join(" · ") : normalizedLines.length > 0 ? "已提取文本候选，请核对元件参数" : "未检测到清晰字符，请调整滤镜、放大或补光重试"
 	};
 }
@@ -24460,6 +25165,18 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 		setBinCode("");
 		setCompressedPhotoData(null);
 		baseImageDataRef.current = null;
+		const saved = getLastEntryDefaults();
+		setType(saved?.type || allTypes[0] || "贴片电容");
+		setPkg(saved?.packageName || (allPackages.includes("0603") ? "0603" : allPackages[0] || "0603"));
+		setTolerance(saved?.tolerance || (allTolerances.includes("±1%") ? "±1%" : allTolerances[0] || "±1%"));
+		setBrand(saved?.brand || "");
+		setQuantity(String(saved?.quantity ?? 50));
+		setNotes(saved?.notes || "");
+		setValue("");
+		setPartNumber("");
+		setRawCandidateValue("");
+		setCandidateTokens([]);
+		setInferenceSummary("");
 		startCamera(selectedDeviceId || void 0);
 		getLocalOcrProvider().warmup((evt) => setProgressEvt(evt)).catch(() => {});
 		return () => {
@@ -24496,10 +25213,17 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 		setSelectedDeviceId(videoDevices[nextIdx].deviceId);
 	};
 	const applyParsedSuggestion = (0, import_react.useCallback)((output) => {
+		const saved = getLastEntryDefaults();
 		const parsed = parseOcrToComponentSuggestion(output.lines, {
 			allTypes,
 			allPackages,
-			allTolerances
+			allTolerances,
+			preferredType: saved?.type || void 0,
+			preferredPackage: saved?.packageName || void 0,
+			preferredTolerance: saved?.tolerance || void 0,
+			preferredBrand: saved?.brand || void 0,
+			preferredQuantity: saved ? saved.quantity : void 0,
+			preferredNotes: saved?.notes || void 0
 		});
 		setType(parsed.type);
 		setPkg(parsed.packageName);
@@ -24508,7 +25232,7 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 		setTolerance(parsed.tolerance);
 		setBrand(parsed.brand);
 		setPartNumber(parsed.partNumber);
-		setQuantity(String(parsed.quantityHint ?? 50));
+		setQuantity(String(parsed.quantityHint ?? saved?.quantity ?? 50));
 		setNotes(parsed.notes);
 		setInferenceSummary(parsed.inferenceSummary);
 		setCandidateTokens(parsed.candidateTokens);
@@ -24653,6 +25377,14 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 		}
 		setSubmitting(true);
 		try {
+			saveLastEntryDefaults({
+				type: draft.type,
+				packageName: draft.packageName,
+				tolerance: draft.tolerance,
+				brand: draft.brand,
+				quantity: draft.quantity,
+				notes: draft.notes
+			});
 			await onQuickCreate({
 				...draft,
 				binCode: cleanBin
@@ -25110,6 +25842,34 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 											onChange: (e) => setQuantity(e.target.value),
 											className: "w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-slate-900 dark:text-slate-100"
 										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "text-[11px] font-medium text-slate-600 dark:text-slate-400",
+											children: "品牌 / 厂商"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											value: brand,
+											onChange: (e) => setBrand(e.target.value),
+											maxLength: FIELD_LIMITS.brandMax,
+											placeholder: "默认沿用上次品牌",
+											className: "w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-900 dark:text-slate-100"
+										})]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "space-y-1 col-span-2",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+											className: "text-[11px] font-medium text-slate-600 dark:text-slate-400",
+											children: "备注信息"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+											type: "text",
+											value: notes,
+											onChange: (e) => setNotes(e.target.value),
+											maxLength: FIELD_LIMITS.notesMax,
+											placeholder: "默认沿用上次备注",
+											className: "w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-900 dark:text-slate-100"
+										})]
 									})
 								]
 							})
@@ -25156,7 +25916,16 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: () => {
-									onApplyToForm(buildDraft());
+									const draft = buildDraft();
+									saveLastEntryDefaults({
+										type: draft.type,
+										packageName: draft.packageName,
+										tolerance: draft.tolerance,
+										brand: draft.brand,
+										quantity: draft.quantity,
+										notes: draft.notes
+									});
+									onApplyToForm(draft);
 									onClose();
 								},
 								className: "flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap",
@@ -26352,6 +27121,116 @@ function OfflineIndicator() {
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "当前处于离线状态" })]
 	});
 }
+// src/components/StartupOverlay.tsx
+function TaskStatusIcon({ state }) {
+	if (state === "running") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LoaderCircle, { className: "w-4 h-4 text-accent animate-spin shrink-0" });
+	if (state === "done") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CircleCheck, { className: "w-4 h-4 text-emerald-500 shrink-0" });
+	if (state === "timeout" || state === "error" || state === "skipped") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(WifiOff, { className: "w-4 h-4 text-amber-500 shrink-0" });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "w-4 h-4 rounded-full border border-slate-300 dark:border-[#2B3B52] shrink-0" });
+}
+function StartupOverlay({ visible, progress, dbTask, nasTask, esp32Task, onSkipOffline }) {
+	if (!visible) return null;
+	const clampedProgress = Math.max(5, Math.min(100, Math.round(progress)));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "fixed inset-0 z-[100] flex items-center justify-center pt-[max(1rem,var(--safe-top))] pb-[max(1rem,var(--safe-bottom))] pl-[max(1rem,var(--safe-left))] pr-[max(1rem,var(--safe-right))] bg-slate-50 dark:bg-[#0B1117]",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "w-full max-w-md bg-white dark:bg-[#141D29] border border-slate-200 dark:border-[#233044] rounded-2xl p-6 sm:p-7 shadow-xl space-y-6",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-1.5",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+							className: "font-display text-xl font-bold tracking-tight text-slate-900 dark:text-slate-50",
+							children: "SMD Lab"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+							className: "text-xs font-mono-tabular text-accent font-semibold",
+							children: [clampedProgress, "%"]
+						})]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-xs text-slate-500 dark:text-slate-400",
+						children: "正在初始化本地仓库、NAS 同步与硬件连接"
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "h-2 w-full rounded-full bg-slate-100 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044] overflow-hidden",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "h-full transition-all duration-300 ease-out",
+						style: {
+							width: `${clampedProgress}%`,
+							backgroundColor: "var(--accent-bg)"
+						}
+					})
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "space-y-3",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start gap-2.5 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Database, { className: "w-4 h-4 text-accent mt-0.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs font-medium text-slate-900 dark:text-slate-100",
+										children: "本地 SQLite 存储"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5",
+										children: dbTask.detail
+									})]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TaskStatusIcon, { state: dbTask.state })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start gap-2.5 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-4 h-4 text-accent mt-0.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs font-medium text-slate-900 dark:text-slate-100",
+										children: "NAS 实时数据同步"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5",
+										children: nasTask.detail
+									})]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TaskStatusIcon, { state: nasTask.state })]
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-start justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-[#0B1117] border border-slate-200 dark:border-[#233044]",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-start gap-2.5 min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lightbulb, { className: "w-4 h-4 text-accent mt-0.5 shrink-0" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "min-w-0",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-xs font-medium text-slate-900 dark:text-slate-100",
+										children: "ESP32 灯光控制器"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5",
+										children: esp32Task.detail
+									})]
+								})]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TaskStatusIcon, { state: esp32Task.state })]
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center justify-between gap-3 pt-1",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "text-[11px] text-slate-500 dark:text-slate-400",
+						children: "超时将自动跳过并离线进入"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						onClick: onSkipOffline,
+						className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#223044] cursor-pointer whitespace-nowrap shrink-0",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SkipForward, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "立即跳过" })]
+					})]
+				})
+			]
+		})
+	});
+}
 // src/App.tsx
 var PAGE_TITLES = {
 	inventory: {
@@ -26423,6 +27302,35 @@ function LabWorkspace() {
 	const [csvImportOpen, setCsvImportOpen] = (0, import_react.useState)(false);
 	const [dispatchingId, setDispatchingId] = (0, import_react.useState)(null);
 	const [activeLitBin, setActiveLitBin] = (0, import_react.useState)(null);
+	const [nasLiveStatus, setNasLiveStatus] = (0, import_react.useState)("unconfigured");
+	const [nasLiveMessage, setNasLiveMessage] = (0, import_react.useState)("");
+	const [esp32LiveStatus, setEsp32LiveStatus] = (0, import_react.useState)("unconfigured");
+	const [bootVisible, setBootVisible] = (0, import_react.useState)(true);
+	const [bootProgress, setBootProgress] = (0, import_react.useState)(12);
+	const [dbTask, setDbTask] = (0, import_react.useState)({
+		state: "running",
+		detail: "正在读取本地 SQLite 数据..."
+	});
+	const [nasTask, setNasTask] = (0, import_react.useState)({
+		state: "pending",
+		detail: "等待检测 NAS 服务..."
+	});
+	const [esp32Task, setEsp32Task] = (0, import_react.useState)({
+		state: "pending",
+		detail: "等待探测 ESP32 灯光控制器..."
+	});
+	const bootSkippedRef = (0, import_react.useRef)(false);
+	const nasConfigRef = (0, import_react.useRef)(EMPTY_NAS);
+	const nasLiveStatusRef = (0, import_react.useRef)("unconfigured");
+	const syncInFlightRef = (0, import_react.useRef)(false);
+	const pendingAutoSyncRef = (0, import_react.useRef)(false);
+	const autoSyncTimerRef = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		nasConfigRef.current = nasConfig;
+	}, [nasConfig]);
+	(0, import_react.useEffect)(() => {
+		nasLiveStatusRef.current = nasLiveStatus;
+	}, [nasLiveStatus]);
 	const [toast, setToast] = (0, import_react.useState)(null);
 	const showToast = (0, import_react.useCallback)((type, text) => {
 		setToast({
@@ -26444,15 +27352,268 @@ function LabWorkspace() {
 			setEsp32Config(data.esp32Config);
 			setDispatchLogs(data.dispatchLogs);
 			setNasConfig(data.nasConfig);
+			nasConfigRef.current = data.nasConfig;
+			return data;
 		} catch (err) {
 			showToast("error", err instanceof Error ? err.message : "读取 SQLite 数据失败");
+			return null;
 		} finally {
 			setLoading(false);
 		}
 	}, [showToast]);
+	const runRealtimeNasSync = (0, import_react.useCallback)(async (reason, quiet = true) => {
+		const cfg = nasConfigRef.current;
+		if (!cfg.nasUrl.trim()) {
+			setNasLiveStatus("unconfigured");
+			setNasLiveMessage("未配置 NAS 地址");
+			return;
+		}
+		if (syncInFlightRef.current) {
+			pendingAutoSyncRef.current = true;
+			return;
+		}
+		syncInFlightRef.current = true;
+		setNasLiveStatus("syncing");
+		setNasLiveMessage(`正在同步（${reason}）...`);
+		try {
+			const res = await executeNasSync(cfg, "merge", { timeoutMs: 8e3 });
+			setNasConfig(res.updatedConfig);
+			nasConfigRef.current = res.updatedConfig;
+			setNasLiveStatus("online");
+			setNasLiveMessage(res.message);
+			if (res.dataChanged) await reloadAll();
+			addSystemLog("success", "nas", `NAS 实时同步完成（${reason}）`, res.message);
+		} catch (err) {
+			const msg = err instanceof Error ? err.message : "NAS 同步失败";
+			setNasLiveStatus("offline");
+			setNasLiveMessage(msg);
+			addSystemLog("warn", "nas", `NAS 同步失败，暂以本地离线运行（${reason}）`, msg);
+			if (!quiet) showToast("error", `NAS 同步失败：${msg}`);
+		} finally {
+			syncInFlightRef.current = false;
+			if (pendingAutoSyncRef.current) {
+				pendingAutoSyncRef.current = false;
+				setTimeout(() => {
+					runRealtimeNasSync("排队补同步", true);
+				}, 300);
+			}
+		}
+	}, [reloadAll, showToast]);
+	const scheduleRealtimeNasSync = (0, import_react.useCallback)((reason) => {
+		if (!nasConfigRef.current.nasUrl.trim() || !getNasAutoSyncEnabled()) return;
+		if (autoSyncTimerRef.current !== null) window.clearTimeout(autoSyncTimerRef.current);
+		autoSyncTimerRef.current = window.setTimeout(() => {
+			autoSyncTimerRef.current = null;
+			runRealtimeNasSync(reason, true);
+		}, 1500);
+	}, [runRealtimeNasSync]);
 	(0, import_react.useEffect)(() => {
-		reloadAll();
+		return () => {
+			if (autoSyncTimerRef.current !== null) window.clearTimeout(autoSyncTimerRef.current);
+		};
+	}, []);
+	const handleSkipStartup = (0, import_react.useCallback)(() => {
+		bootSkippedRef.current = true;
+		setBootVisible(false);
+		addSystemLog("info", "startup", "用户手动跳过启动探测，已进入离线工作模式");
+	}, []);
+	(0, import_react.useEffect)(() => {
+		let cancelled = false;
+		const withHardTimeout = (promise, ms, label) => new Promise((resolve, reject) => {
+			const timer = window.setTimeout(() => {
+				reject(/* @__PURE__ */ new Error(`${label}超时（>${Math.round(ms / 1e3)}秒），已自动离线跳过`));
+			}, ms);
+			promise.then((val) => {
+				window.clearTimeout(timer);
+				resolve(val);
+			}, (err) => {
+				window.clearTimeout(timer);
+				reject(err);
+			});
+		});
+		const runStartup = async () => {
+			addSystemLog("info", "startup", "应用启动：开始初始化本地数据库与设备连接");
+			setBootProgress(20);
+			setDbTask({
+				state: "running",
+				detail: "正在加载本地 SQLite 库存与配置..."
+			});
+			const data = await reloadAll();
+			if (cancelled) return;
+			if (data) {
+				setDbTask({
+					state: "done",
+					detail: `已就绪（${data.components.length} 条元件记录）`
+				});
+				addSystemLog("success", "startup", "本地 SQLite 初始化完成", `共 ${data.components.length} 条元件`);
+			} else {
+				setDbTask({
+					state: "error",
+					detail: "本地存储读取异常，已尝试降级运行"
+				});
+				addSystemLog("error", "startup", "本地 SQLite 初始化异常");
+			}
+			if (bootSkippedRef.current) return;
+			setBootProgress(48);
+			const loadedNas = data?.nasConfig ?? EMPTY_NAS;
+			const loadedEsp32 = data?.esp32Config ?? EMPTY_ESP32;
+			const nasTaskPromise = (async () => {
+				if (!loadedNas.nasUrl.trim()) {
+					setNasLiveStatus("unconfigured");
+					setNasLiveMessage("未配置 NAS 地址");
+					setNasTask({
+						state: "skipped",
+						detail: "未配置 NAS 地址，本地离线运行"
+					});
+					addSystemLog("info", "startup", "未配置 NAS，跳过启动同步");
+					return;
+				}
+				setNasLiveStatus("syncing");
+				setNasTask({
+					state: "running",
+					detail: "正在同步 NAS 数据（4.5秒超时自动跳过）..."
+				});
+				try {
+					const res = await withHardTimeout(executeNasSync(loadedNas, "merge", { timeoutMs: 4200 }), 4500, "NAS 启动同步");
+					if (cancelled) return;
+					setNasConfig(res.updatedConfig);
+					nasConfigRef.current = res.updatedConfig;
+					setNasLiveStatus("online");
+					setNasLiveMessage(res.message);
+					if (res.dataChanged) await reloadAll();
+					setNasTask({
+						state: "done",
+						detail: res.message
+					});
+					addSystemLog("success", "startup", "启动 NAS 同步成功", res.message);
+				} catch (err) {
+					if (cancelled) return;
+					const msg = err instanceof Error ? err.message : "NAS 连接失败";
+					const isTimeout = msg.includes("超时");
+					setNasLiveStatus("offline");
+					setNasLiveMessage(msg);
+					setNasTask({
+						state: isTimeout ? "timeout" : "error",
+						detail: msg
+					});
+					addSystemLog("warn", "startup", "NAS 暂不可达，已降级离线模式", msg);
+				}
+			})();
+			const esp32TaskPromise = (async () => {
+				if (!loadedEsp32.endpointUrl.trim()) {
+					setEsp32LiveStatus("unconfigured");
+					setEsp32Task({
+						state: "skipped",
+						detail: "未配置 ESP32 地址，已跳过"
+					});
+					addSystemLog("info", "startup", "未配置 ESP32，跳过连接探测");
+					return;
+				}
+				setEsp32Task({
+					state: "running",
+					detail: "正在探测 ESP32 控制器连通性..."
+				});
+				try {
+					const probe = await withHardTimeout(probeEsp32Connection(loadedEsp32, 4e3), 4300, "ESP32 探测");
+					if (cancelled) return;
+					if (probe.online) {
+						setEsp32LiveStatus("online");
+						setEsp32Task({
+							state: "done",
+							detail: `${probe.message} (${probe.latencyMs}ms)`
+						});
+						addSystemLog("success", "startup", "ESP32 控制器在线", `${probe.message} · ${probe.latencyMs}ms`);
+					} else {
+						setEsp32LiveStatus("offline");
+						const isTimeout = probe.message.includes("超时");
+						setEsp32Task({
+							state: isTimeout ? "timeout" : "error",
+							detail: probe.message
+						});
+						addSystemLog("warn", "startup", "ESP32 离线或未响应，暂时跳过", probe.message);
+					}
+				} catch (err) {
+					if (cancelled) return;
+					const msg = err instanceof Error ? err.message : "ESP32 连接超时";
+					setEsp32LiveStatus("offline");
+					setEsp32Task({
+						state: "timeout",
+						detail: msg
+					});
+					addSystemLog("warn", "startup", "ESP32 连接超时，已自动跳过", msg);
+				}
+			})();
+			await Promise.allSettled([nasTaskPromise.then(() => {
+				if (!cancelled) setBootProgress((p) => Math.max(p, 74));
+			}), esp32TaskPromise.then(() => {
+				if (!cancelled) setBootProgress((p) => Math.max(p, 88));
+			})]);
+			if (cancelled || bootSkippedRef.current) return;
+			setBootProgress(100);
+			window.setTimeout(() => {
+				if (!cancelled) setBootVisible(false);
+			}, 360);
+		};
+		runStartup();
+		return () => {
+			cancelled = true;
+		};
 	}, [reloadAll]);
+	(0, import_react.useEffect)(() => {
+		if (bootVisible) return;
+		let tickCount = 0;
+		const runHealthAndSync = async () => {
+			if (document.visibilityState === "hidden") return;
+			tickCount += 1;
+			const backendOk = await checkBackendOnline();
+			const cfg = nasConfigRef.current;
+			if (!cfg.nasUrl.trim()) {
+				setNasLiveStatus("unconfigured");
+				setNasLiveMessage(backendOk ? "本地服务正常 · 未配置 NAS" : "离线模式");
+				return;
+			}
+			if (!backendOk && cfg.transportMode === "proxy") {
+				if (nasLiveStatusRef.current !== "offline") addSystemLog("warn", "nas", "后台服务离线，NAS 代理通道暂不可用");
+				setNasLiveStatus("offline");
+				setNasLiveMessage("后台服务离线");
+				return;
+			}
+			if (syncInFlightRef.current) return;
+			const probe = await probeNasConnection(cfg, { timeoutMs: 3500 });
+			const prevStatus = nasLiveStatusRef.current;
+			if (probe.online) {
+				if (prevStatus === "offline") addSystemLog("success", "nas", "NAS 服务已恢复在线", probe.message);
+				setNasLiveStatus("online");
+				setNasLiveMessage(`${probe.message} (${probe.latencyMs}ms)`);
+				if (getNasAutoSyncEnabled() && (prevStatus === "offline" || tickCount % 2 === 0)) runRealtimeNasSync("后台定时合并", true);
+			} else {
+				if (prevStatus === "online") addSystemLog("warn", "nas", "检测到 NAS 服务离线", probe.message);
+				setNasLiveStatus("offline");
+				setNasLiveMessage(probe.message);
+			}
+		};
+		const intervalId = window.setInterval(() => {
+			runHealthAndSync();
+		}, 2e4);
+		const onNetworkOnline = () => {
+			addSystemLog("info", "system", "网络恢复，重新检测 NAS 状态并同步");
+			runHealthAndSync();
+		};
+		const onNetworkOffline = () => {
+			addSystemLog("warn", "system", "设备网络断开，已切换本地离线运行");
+			if (nasConfigRef.current.nasUrl.trim()) {
+				setNasLiveStatus("offline");
+				setNasLiveMessage("网络已断开");
+			}
+		};
+		window.addEventListener("online", onNetworkOnline);
+		window.addEventListener("offline", onNetworkOffline);
+		return () => {
+			window.clearInterval(intervalId);
+			window.removeEventListener("online", onNetworkOnline);
+			window.removeEventListener("offline", onNetworkOffline);
+		};
+	}, [bootVisible, runRealtimeNasSync]);
 	(0, import_react.useEffect)(() => {
 		if (!shouldRunAutoCheckNow()) return;
 		markAutoCheckRan();
@@ -26460,7 +27621,10 @@ function LabWorkspace() {
 		checkGitHubReleaseUpdate().then((res) => {
 			if (cancelled) return;
 			setLatestUpdateResult(res);
-			if (res.hasUpdate) showToast("success", `发现新版本 ${res.tagName}，请在「系统设置」中下载更新`);
+			if (res.hasUpdate) {
+				addSystemLog("info", "update", `检测到新版本 ${res.tagName}`, res.releaseName);
+				showToast("success", `发现新版本 ${res.tagName}，请在系统设置中下载更新`);
+			}
 		}).catch(() => {});
 		return () => {
 			cancelled = true;
@@ -26496,6 +27660,8 @@ function LabWorkspace() {
 	const persistDictionaries = async (next) => {
 		const saved = await apiSaveDictionaries(next);
 		setDictionaries(saved);
+		addSystemLog("info", "system", "已更新元件字典选项");
+		scheduleRealtimeNasSync("字典更新");
 	};
 	const handleAddCustomType = async (val) => {
 		if (allTypes.includes(val)) return;
@@ -26552,6 +27718,8 @@ function LabWorkspace() {
 				else delete copy[updated.id];
 				return copy;
 			});
+			addSystemLog("success", "inventory", `编辑元件 ${updated.value}`, `货位 ${updated.binCode} · 库存 ${updated.quantity}`);
+			scheduleRealtimeNasSync("编辑元件");
 			showToast("success", "元件信息已更新至 SQLite");
 		} else {
 			const created = await apiCreateComponent({ ...payload });
@@ -26561,6 +27729,8 @@ function LabWorkspace() {
 				[created.id]: payload.photoData
 			}));
 			await reloadAll();
+			addSystemLog("success", "inventory", `新增入库 ${created.value}`, `${created.type} · ${created.package} · 货位 ${created.binCode} · 数量 ${created.quantity}`);
+			scheduleRealtimeNasSync("新增元件");
 			showToast("success", "新元件已存入 SQLite 库存");
 		}
 	};
@@ -26568,6 +27738,8 @@ function LabWorkspace() {
 		const res = await apiAdjustStock(item.id, action, newQty, reason);
 		setComponents((prev) => prev.map((c) => c.id === res.component.id ? res.component : c));
 		setTransactions((prev) => [res.transaction, ...prev]);
+		addSystemLog("info", "inventory", `库存调整 ${item.value} (${item.quantity} → ${newQty})`, reason);
+		scheduleRealtimeNasSync("库存变动");
 		showToast("success", `${item.value} 已更新库存：${item.quantity} → ${newQty}`);
 	};
 	const handleOcrQuickCreate = async (draft) => {
@@ -26580,7 +27752,7 @@ function LabWorkspace() {
 			partNumber: draft.partNumber,
 			brand: draft.brand,
 			quantity: draft.quantity,
-			minStock: 10,
+			minStock: getLastEntryDefaults()?.minStock ?? 10,
 			photoUrl: "",
 			notes: draft.notes,
 			photoData: draft.photoData,
@@ -26592,6 +27764,8 @@ function LabWorkspace() {
 			[created.id]: draft.photoData
 		}));
 		await reloadAll();
+		addSystemLog("success", "ocr", `拍照入库 ${created.value}`, `${created.type} · ${created.package} · 货位 ${created.binCode} · 数量 ${created.quantity}`);
+		scheduleRealtimeNasSync("拍照快速入库");
 		showToast("success", `拍照识别元件「${created.value}」已入库至货位 ${created.binCode}`);
 	};
 	const handleOcrIncrementExisting = async (item, addQty, photoData) => {
@@ -26628,6 +27802,8 @@ function LabWorkspace() {
 			delete copy[item.id];
 			return copy;
 		});
+		addSystemLog("warn", "inventory", `删除元件 ${item.value}`, `货位 ${item.binCode}`);
+		scheduleRealtimeNasSync("删除元件");
 		showToast("success", `已删除元件「${item.value}」`);
 	};
 	const handleImportCsvRows = async (rows) => {
@@ -26659,6 +27835,8 @@ function LabWorkspace() {
 			customTolerances: Array.from(newTolerances)
 		});
 		await reloadAll();
+		addSystemLog("success", "inventory", `CSV 批量导入 ${count} 条元件`);
+		scheduleRealtimeNasSync("CSV 导入");
 		showToast("success", `成功导入 ${count} 条电子元件到 SQLite`);
 	};
 	const handleSeedSamples = async () => {
@@ -26730,11 +27908,15 @@ function LabWorkspace() {
 			}
 		], "导入示例元件");
 		await reloadAll();
+		addSystemLog("info", "inventory", "导入 5 条常用贴片示例元件");
+		scheduleRealtimeNasSync("导入示例元件");
 		showToast("success", "已导入 5 条常用贴片示例元件");
 	};
 	const handleSaveEsp32Config = async (next) => {
 		const saved = await apiSaveEsp32Config(next);
 		setEsp32Config(saved);
+		addSystemLog("info", "esp32", "已保存 ESP32 灯光设置", saved.endpointUrl || "未填写地址");
+		scheduleRealtimeNasSync("更新 ESP32 设置");
 	};
 	const handleLocateComponent = async (item, mode, colorOverride) => {
 		if (!esp32Config.endpointUrl.trim()) {
@@ -26759,9 +27941,14 @@ function LabWorkspace() {
 				message: res.message.slice(0, 400)
 			});
 			setDispatchLogs((prev) => [savedLog, ...prev].slice(0, 50));
-			if (res.status === "error") showToast("error", `货位 ${item.binCode} 呼叫失败：${res.message}`);
-			else {
+			if (res.status === "error") {
+				setEsp32LiveStatus("offline");
+				addSystemLog("error", "esp32", `货位 ${item.binCode} 亮灯呼叫失败`, res.message);
+				showToast("error", `货位 ${item.binCode} 呼叫失败：${res.message}`);
+			} else {
+				setEsp32LiveStatus("online");
 				setActiveLitBin(mode === "on" ? item.binCode : null);
+				addSystemLog("success", "esp32", mode === "on" ? `点亮货位 ${item.binCode}` : `熄灭货位 ${item.binCode}`, `${item.value} · ${res.latencyMs}ms`);
 				showToast("success", mode === "on" ? `已点亮货位 ${item.binCode} RGB 指示灯` : `已熄灭货位 ${item.binCode} 指示灯`);
 			}
 		} finally {
@@ -26793,9 +27980,14 @@ function LabWorkspace() {
 			message: res.message.slice(0, 400)
 		});
 		setDispatchLogs((prev) => [savedLog, ...prev].slice(0, 50));
-		if (res.status === "error") showToast("error", `测试失败：${res.message}`);
-		else {
+		if (res.status === "error") {
+			setEsp32LiveStatus("offline");
+			addSystemLog("error", "esp32", `ESP32 测试失败 (${binCode})`, res.message);
+			showToast("error", `测试失败：${res.message}`);
+		} else {
+			setEsp32LiveStatus("online");
 			setActiveLitBin(mode === "on" ? binCode : null);
+			addSystemLog("success", "esp32", `ESP32 测试${mode === "on" ? "亮灯" : "熄灯"}成功 (${binCode})`, `${res.latencyMs}ms`);
 			showToast("success", mode === "on" ? `测试指令已发送至货位 ${binCode} (${res.latencyMs}ms)` : `测试熄灯指令已发送 (${res.latencyMs}ms)`);
 		}
 	};
@@ -26840,31 +28032,29 @@ function LabWorkspace() {
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center gap-2 shrink-0",
 						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => openSettingsModal("nas"),
+								title: `NAS 状态：${nasLiveMessage || (nasLiveStatus === "online" ? "在线" : nasLiveStatus === "syncing" ? "同步中" : nasLiveStatus === "offline" ? "离线" : "未配置")}${esp32Config.endpointUrl.trim() ? ` ｜ ESP32：${esp32LiveStatus === "online" ? "在线" : esp32LiveStatus === "offline" ? "离线" : "未知"}` : ""}`,
+								"aria-label": "NAS 连接状态",
+								className: "min-h-[40px] inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HardDrive, { className: "w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: `w-2 h-2 rounded-full shrink-0 ${nasLiveStatus === "online" ? "bg-emerald-500" : nasLiveStatus === "syncing" ? "bg-amber-400 animate-pulse" : nasLiveStatus === "offline" ? "bg-rose-500" : "bg-slate-400"}` }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "hidden sm:inline text-[11px] text-slate-600 dark:text-slate-300",
+										children: nasLiveStatus === "online" ? "NAS" : nasLiveStatus === "syncing" ? "同步" : nasLiveStatus === "offline" ? "离线" : "未连"
+									})
+								]
+							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PWAInstallButton, {}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								onClick: toggleLightDark,
 								title: resolvedDark ? "切换到浅色模式" : "切换到深色模式",
 								"aria-label": resolvedDark ? "切换到浅色模式" : "切换到深色模式",
-								className: "min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors cursor-pointer",
+								className: "min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors shrink-0 cursor-pointer",
 								children: resolvedDark ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Sun, { className: "w-4 h-4 text-amber-400" }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Moon, { className: "w-4 h-4 text-slate-700" })
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: () => openSettingsModal("general"),
-								title: "系统设置",
-								className: "min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-accent" }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "hidden sm:inline",
-										children: "系统设置"
-									}),
-									latestUpdateResult?.hasUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[11px] font-semibold text-accent",
-										children: "新版本"
-									})
-								]
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
@@ -26885,6 +28075,17 @@ function LabWorkspace() {
 								"aria-label": "新增元件",
 								className: "min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg btn-accent transition-colors shrink-0 cursor-pointer",
 								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Plus, { className: "w-4 h-4" })
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => openSettingsModal("general"),
+								title: latestUpdateResult?.hasUpdate ? `系统设置（发现新版本 ${latestUpdateResult.tagName}）` : "系统设置",
+								"aria-label": "系统设置",
+								className: "relative min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors shrink-0 cursor-pointer",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, { className: "w-4 h-4 text-accent" }), latestUpdateResult?.hasUpdate && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "absolute top-1.5 right-1.5 w-2 h-2 rounded-full",
+									style: { backgroundColor: "var(--accent-bg)" }
+								})]
 							})
 						]
 					})]
@@ -26977,8 +28178,25 @@ function LabWorkspace() {
 				onSaveEsp32Config: handleSaveEsp32Config,
 				onTestEsp32Dispatch: handleTestDispatch,
 				nasConfig,
-				onNasConfigUpdated: setNasConfig,
-				onDataChanged: reloadAll,
+				nasLiveStatus,
+				nasLiveMessage,
+				onNasConfigUpdated: (next) => {
+					setNasConfig(next);
+					nasConfigRef.current = next;
+					if (!next.nasUrl.trim()) {
+						setNasLiveStatus("unconfigured");
+						setNasLiveMessage("未配置 NAS 地址");
+					} else if (next.lastSyncStatus === "success") {
+						setNasLiveStatus("online");
+						setNasLiveMessage(next.lastSyncMessage || "NAS 在线");
+					} else if (next.lastSyncStatus === "error") {
+						setNasLiveStatus("offline");
+						setNasLiveMessage(next.lastSyncMessage || "NAS 离线");
+					}
+				},
+				onDataChanged: async () => {
+					await reloadAll();
+				},
 				onToast: showToast,
 				onClose: () => setSettingsOpen(false)
 			}),
@@ -27049,6 +28267,14 @@ function LabWorkspace() {
 				onImportRows: handleImportCsvRows
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OfflineIndicator, {}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StartupOverlay, {
+				visible: bootVisible,
+				progress: bootProgress,
+				dbTask,
+				nasTask,
+				esp32Task,
+				onSkipOffline: handleSkipStartup
+			}),
 			toast && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: `fixed bottom-[calc(4.75rem+var(--safe-bottom))] lg:bottom-5 right-4 z-50 max-w-sm flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs ${toast.type === "success" ? "bg-white dark:bg-[#141D29] border-accent text-slate-900 dark:text-slate-100" : "bg-rose-50 dark:bg-[#1F141A] border-rose-300 dark:border-rose-500/40 text-rose-800 dark:text-rose-200"}`,
 				children: [

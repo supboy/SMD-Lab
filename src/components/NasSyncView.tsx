@@ -13,25 +13,28 @@ import {
 } from 'lucide-react';
 import type {
   NasConfig,
+  NasLiveStatus,
   NasTransportMode,
   SyncProtocol,
-  SyncSnapshot,
 } from '../types/inventory';
 import {
-  apiApplySnapshot,
   apiExportSqliteFile,
-  apiGetLocalNasSecret,
-  apiGetSnapshot,
   apiImportSqliteFile,
-  apiRecordNasStatus,
   apiSaveNasConfig,
-  apiSyncNasProxy,
   isStandaloneLocalMode,
   resolveStandaloneLocalMode,
 } from '../lib/apiClient';
+import {
+  executeNasSync,
+  getNasAutoSyncEnabled,
+  setNasAutoSyncEnabled,
+} from '../utils/nasRealtimeSync';
+import { addSystemLog } from '../utils/systemLogger';
 
 interface NasSyncViewProps {
   nasConfig: NasConfig;
+  nasLiveStatus?: NasLiveStatus;
+  nasLiveMessage?: string;
   componentsCount: number;
   onConfigUpdated: (next: NasConfig) => void;
   onDataChanged: () => Promise<void>;
@@ -153,6 +156,8 @@ server.listen(3800, '0.0.0.0', () => console.log('NAS SQLite sync server listeni
 
 export function NasSyncView({
   nasConfig,
+  nasLiveStatus = 'unconfigured',
+  nasLiveMessage = '',
   componentsCount,
   onConfigUpdated,
   onDataChanged,
@@ -167,6 +172,9 @@ export function NasSyncView({
   const [username, setUsername] = useState(nasConfig.username);
   const [secretInput, setSecretInput] = useState('');
   const [remoteFilename, setRemoteFilename] = useState(nasConfig.remoteFilename);
+  const [autoSyncEnabled, setAutoSyncEnabled] = useState<boolean>(() =>
+    getNasAutoSyncEnabled()
+  );
 
   const [saving, setSaving] = useState(false);
   const [syncingDir, setSyncingDir] = useState<'merge' | 'push' | 'pull' | null>(null);
@@ -204,6 +212,7 @@ export function NasSyncView({
       });
       setSecretInput('');
       onConfigUpdated(saved);
+      addSystemLog('info', 'nas', '已更新 NAS 同步配置', saved.nasUrl || '未填写地址');
       onToast('success', 'NAS 同步配置已保存至本地 SQLite');
     } catch (err) {
       onToast('error', err instanceof Error ? err.message : '保存失败');
@@ -212,78 +221,10 @@ export function NasSyncView({
     }
   };
 
-  const handleDirectLanSync = async (direction: 'merge' | 'push' | 'pull') => {
-    const baseUrl = nasUrl.trim().replace(/\/+$/, '');
-    if (!baseUrl) {
-      onToast('error', '请先填写 NAS 服务器地址');
-      return;
-    }
-    const localSnapshot = await apiGetSnapshot();
-    let effectiveSecret = secretInput.trim();
-    if (!effectiveSecret && standalone) {
-      effectiveSecret = await apiGetLocalNasSecret();
-    }
-
-    if (syncProtocol === 'webdav') {
-      const fileUrl = `${baseUrl}/${encodeURIComponent(remoteFilename.trim() || 'smd-inventory-sync.json')}`;
-      const headers: Record<string, string> = {};
-      if (username.trim() || effectiveSecret) {
-        const rawCreds = new TextEncoder().encode(`${username.trim()}:${effectiveSecret}`);
-        let bin = '';
-        for (let i = 0; i < rawCreds.length; i++) {
-          bin += String.fromCharCode(rawCreds[i]);
-        }
-        headers['Authorization'] = `Basic ${btoa(bin)}`;
-      }
-
-      if (direction === 'pull' || direction === 'merge') {
-        const getResp = await fetch(fileUrl, { method: 'GET', headers });
-        if (getResp.ok) {
-          const remote = (await getResp.json()) as SyncSnapshot;
-          await apiApplySnapshot(remote, direction === 'pull' ? 'replace' : 'merge');
-        } else if (getResp.status !== 404 || direction === 'pull') {
-          throw new Error(`WebDAV 读取失败 (HTTP ${getResp.status})`);
-        }
-      }
-
-      if (direction === 'push' || direction === 'merge') {
-        const latest = await apiGetSnapshot();
-        const putResp = await fetch(fileUrl, {
-          method: 'PUT',
-          headers: { ...headers, 'Content-Type': 'application/json' },
-          body: JSON.stringify(latest),
-        });
-        if (!putResp.ok) {
-          throw new Error(`WebDAV 写入失败 (HTTP ${putResp.status})`);
-        }
-      }
-      return;
-    }
-
-    const apiUrl = baseUrl.endsWith('/sync') ? baseUrl : `${baseUrl}/sync`;
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (effectiveSecret) {
-      headers['Authorization'] = `Bearer ${effectiveSecret}`;
-    }
-    const resp = await fetch(apiUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ direction, snapshot: localSnapshot }),
-    });
-    if (!resp.ok) {
-      throw new Error(`NAS 同步服务返回 HTTP ${resp.status}`);
-    }
-    const data = (await resp.json()) as { snapshot?: SyncSnapshot };
-    if ((direction === 'pull' || direction === 'merge') && data.snapshot) {
-      await apiApplySnapshot(data.snapshot, direction === 'pull' ? 'replace' : 'merge');
-    }
-  };
-
   const handleSync = async (direction: 'merge' | 'push' | 'pull') => {
     setSyncingDir(direction);
     try {
       const effectiveMode = standalone ? 'direct' : transportMode;
-      // Save latest non-secret fields before syncing
       const savedCfg = await apiSaveNasConfig({
         syncProtocol,
         transportMode: effectiveMode,
@@ -294,23 +235,20 @@ export function NasSyncView({
       });
       onConfigUpdated(savedCfg);
 
-      if (effectiveMode === 'direct') {
-        await handleDirectLanSync(direction);
-        const msg = `${standalone ? '单机直连' : '局域网直连'} ${direction === 'push' ? '上传' : direction === 'pull' ? '拉取' : '双向合并'}完成`;
-        const updated = await apiRecordNasStatus('success', msg);
-        onConfigUpdated(updated);
+      const res = await executeNasSync(savedCfg, direction, {
+        secretOverride: secretInput.trim() || undefined,
+        standalone,
+        timeoutMs: 12000,
+      });
+      onConfigUpdated(res.updatedConfig);
+      if (res.dataChanged) {
         await onDataChanged();
-        onToast('success', msg);
-      } else {
-        const res = await apiSyncNasProxy(direction);
-        onConfigUpdated(res.config);
-        await onDataChanged();
-        onToast('success', res.message);
       }
+      addSystemLog('success', 'nas', `手动执行 NAS ${direction} 同步成功`, res.message);
+      onToast('success', res.message);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'NAS 同步失败';
-      const updated = await apiRecordNasStatus('error', msg);
-      onConfigUpdated(updated);
+      addSystemLog('error', 'nas', `手动 NAS ${direction} 同步失败`, msg);
       onToast('error', msg);
     } finally {
       setSyncingDir(null);
@@ -512,6 +450,40 @@ export function NasSyncView({
 
           {/* 同步操作按钮 */}
           <div className="pt-2 border-t border-slate-200 dark:border-[#233044] space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-200 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={autoSyncEnabled}
+                  onChange={(e) => {
+                    const next = e.target.checked;
+                    setAutoSyncEnabled(next);
+                    setNasAutoSyncEnabled(next);
+                    addSystemLog(
+                      'info',
+                      'nas',
+                      next ? '已开启数据变更实时同步 NAS' : '已暂停数据变更自动同步 NAS'
+                    );
+                  }}
+                  className="rounded border-slate-300 dark:border-[#2B3B52] accent-[var(--accent-bg)]"
+                />
+                <span>库存变动时实时自动同步到 NAS（并定时后台合并）</span>
+              </label>
+              <span className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
+                实时状态：
+                {nasLiveStatus === 'online'
+                  ? '在线'
+                  : nasLiveStatus === 'syncing'
+                    ? '同步中'
+                    : nasLiveStatus === 'checking'
+                      ? '探测中'
+                      : nasLiveStatus === 'offline' || nasLiveStatus === 'error'
+                        ? '离线'
+                        : '未配置'}
+                {nasLiveMessage ? ` (${nasLiveMessage})` : ''}
+              </span>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button
                 type="button"

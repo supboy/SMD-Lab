@@ -1,6 +1,16 @@
 export type NavTab = 'inventory' | 'bom' | 'transactions';
 
-export type SettingsTab = 'general' | 'esp32' | 'nas' | 'dictionaries';
+export type SettingsTab = 'general' | 'esp32' | 'nas' | 'dictionaries' | 'logs';
+
+export type NasLiveStatus =
+  | 'unconfigured'
+  | 'checking'
+  | 'online'
+  | 'syncing'
+  | 'offline'
+  | 'error';
+
+export type Esp32LiveStatus = 'unconfigured' | 'checking' | 'online' | 'offline';
 
 export type StockAction = 'IN' | 'OUT' | 'ADJUST';
 

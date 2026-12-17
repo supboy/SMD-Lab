@@ -15,12 +15,14 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
+  ScrollText,
 } from 'lucide-react';
 import type { AccentScheme, ThemeMode } from '../hooks/useThemeSettings';
 import type {
   DispatchLog,
   Esp32Config,
   NasConfig,
+  NasLiveStatus,
   SettingsTab,
   UserDictionaries,
 } from '../types/inventory';
@@ -38,6 +40,7 @@ import {
 import { Esp32SettingsView } from './Esp32SettingsView';
 import { NasSyncView } from './NasSyncView';
 import { DictionariesView } from './DictionariesView';
+import { SystemLogsView } from './SystemLogsView';
 
 interface SystemSettingsModalProps {
   open: boolean;
@@ -71,6 +74,8 @@ interface SystemSettingsModalProps {
   ) => Promise<void>;
   // NAS
   nasConfig: NasConfig;
+  nasLiveStatus?: NasLiveStatus;
+  nasLiveMessage?: string;
   onNasConfigUpdated: (next: NasConfig) => void;
   onDataChanged: () => Promise<void>;
   onToast: (type: 'success' | 'error', text: string) => void;
@@ -98,6 +103,7 @@ const SETTINGS_TABS: {
   { id: 'esp32', label: 'ESP32 灯光', icon: Lightbulb },
   { id: 'nas', label: 'NAS 与数据库', icon: HardDrive },
   { id: 'dictionaries', label: '类型与封装字典', icon: SlidersHorizontal },
+  { id: 'logs', label: '系统日志', icon: ScrollText },
 ];
 
 export function SystemSettingsModal({
@@ -124,6 +130,8 @@ export function SystemSettingsModal({
   onSaveEsp32Config,
   onTestEsp32Dispatch,
   nasConfig,
+  nasLiveStatus,
+  nasLiveMessage,
   onNasConfigUpdated,
   onDataChanged,
   onToast,
@@ -531,6 +539,8 @@ export function SystemSettingsModal({
           {activeTab === 'nas' && (
             <NasSyncView
               nasConfig={nasConfig}
+              nasLiveStatus={nasLiveStatus}
+              nasLiveMessage={nasLiveMessage}
               componentsCount={componentsCount}
               onConfigUpdated={onNasConfigUpdated}
               onDataChanged={onDataChanged}
@@ -551,6 +561,8 @@ export function SystemSettingsModal({
               onRemoveTolerance={onRemoveTolerance}
             />
           )}
+
+          {activeTab === 'logs' && <SystemLogsView />}
         </div>
       </div>
     </div>

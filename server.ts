@@ -452,6 +452,58 @@ async function createServer() {
     }
   });
 
+  app.post('/api/esp32/ping', async (req, res) => {
+    const { url } = req.body as { url?: unknown };
+    if (typeof url !== 'string' || !url.trim()) {
+      res.status(400).json({ ok: false, online: false, error: '未配置 ESP32 地址' });
+      return;
+    }
+
+    let parsedUrl: URL;
+    try {
+      parsedUrl = validateExternalUrl(url);
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        online: false,
+        error: err instanceof Error ? err.message : 'ESP32 地址校验失败',
+      });
+      return;
+    }
+
+    const startedAt = Date.now();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    try {
+      const probeUrl = `${parsedUrl.origin}/`;
+      const upstream = await fetch(probeUrl, {
+        method: 'GET',
+        redirect: 'manual',
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      res.json({
+        ok: true,
+        online: true,
+        latencyMs: Date.now() - startedAt,
+        message: `HTTP ${upstream.status}`,
+      });
+    } catch (err) {
+      clearTimeout(timeoutId);
+      res.json({
+        ok: false,
+        online: false,
+        latencyMs: Date.now() - startedAt,
+        message:
+          err instanceof Error && err.name === 'AbortError'
+            ? 'ESP32 连接超时'
+            : err instanceof Error
+              ? err.message
+              : 'ESP32 无法连接',
+      });
+    }
+  });
+
   // --- SQLite Binary Export / Import & Snapshot Sync ---
   app.get('/api/sqlite/export', (_req, res) => {
     try {
@@ -549,6 +601,88 @@ async function createServer() {
       typeof message === 'string' ? message : ''
     );
     res.json({ ok: true, config: saved });
+  });
+
+  app.get('/api/nas/ping', async (_req, res) => {
+    const { config, secret } = getNasConfig();
+    if (!config.nasUrl) {
+      res.json({ ok: false, online: false, unconfigured: true, message: '未配置 NAS 地址' });
+      return;
+    }
+    let parsedBase: URL;
+    try {
+      parsedBase = validateExternalUrl(config.nasUrl);
+    } catch (err) {
+      res.json({
+        ok: false,
+        online: false,
+        message: err instanceof Error ? err.message : 'NAS 地址无效',
+      });
+      return;
+    }
+
+    const startedAt = Date.now();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    try {
+      const cleanBase = parsedBase.toString().replace(/\/+$/, '');
+      if (config.syncProtocol === 'webdav') {
+        const headers: Record<string, string> = {};
+        if (config.username || secret) {
+          headers['Authorization'] = `Basic ${Buffer.from(`${config.username}:${secret}`).toString('base64')}`;
+        }
+        const fileName = encodeURIComponent(config.remoteFilename || 'smd-inventory-sync.json');
+        const resp = await fetch(`${cleanBase}/${fileName}`, {
+          method: 'HEAD',
+          headers,
+          redirect: 'manual',
+          signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        const online = resp.ok || resp.status === 404 || resp.status === 207 || resp.status === 405;
+        res.json({
+          ok: online,
+          online,
+          latencyMs: Date.now() - startedAt,
+          message: online ? `WebDAV 在线 (HTTP ${resp.status})` : `WebDAV 返回 HTTP ${resp.status}`,
+        });
+        return;
+      }
+
+      const healthUrl = cleanBase.endsWith('/sync')
+        ? cleanBase.slice(0, -5) + '/health'
+        : `${cleanBase}/health`;
+      const headers: Record<string, string> = {};
+      if (secret) {
+        headers['Authorization'] = `Bearer ${secret}`;
+      }
+      const resp = await fetch(healthUrl, {
+        method: 'GET',
+        headers,
+        redirect: 'manual',
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+      res.json({
+        ok: resp.ok,
+        online: resp.ok,
+        latencyMs: Date.now() - startedAt,
+        message: resp.ok ? `NAS API 在线 (${Date.now() - startedAt}ms)` : `NAS API HTTP ${resp.status}`,
+      });
+    } catch (err) {
+      clearTimeout(timeoutId);
+      res.json({
+        ok: false,
+        online: false,
+        latencyMs: Date.now() - startedAt,
+        message:
+          err instanceof Error && err.name === 'AbortError'
+            ? 'NAS 检测超时'
+            : err instanceof Error
+              ? err.message
+              : 'NAS 离线',
+      });
+    }
   });
 
   app.post('/api/nas/sync', async (req, res) => {

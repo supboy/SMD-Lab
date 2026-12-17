@@ -268,3 +268,106 @@ export async function dispatchEsp32Locator(
     };
   }
 }
+
+export async function probeEsp32Connection(
+  config: Esp32Config,
+  timeoutMs = 4000
+): Promise<{ online: boolean; latencyMs: number; message: string }> {
+  const rawUrl = config.endpointUrl.trim();
+  if (!rawUrl) {
+    return { online: false, latencyMs: 0, message: '未配置 ESP32 地址' };
+  }
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    return { online: false, latencyMs: 0, message: 'ESP32 URL 格式无效' };
+  }
+
+  if (config.dispatchMode === 'proxy' && !isStandaloneLocalMode()) {
+    const startedAt = performance.now();
+    try {
+      const resp = await fetch('/api/esp32/ping', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: rawUrl }),
+      });
+      const data = (await resp.json()) as {
+        online?: boolean;
+        latencyMs?: number;
+        message?: string;
+        error?: string;
+      };
+      return {
+        online: Boolean(data.online),
+        latencyMs: data.latencyMs ?? Math.round(performance.now() - startedAt),
+        message: data.message || data.error || (data.online ? '在线' : '离线'),
+      };
+    } catch {
+      return {
+        online: false,
+        latencyMs: Math.round(performance.now() - startedAt),
+        message: '代理检测 ESP32 失败',
+      };
+    }
+  }
+
+  const startedAt = performance.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const probeUrl = `${parsedUrl.origin}/`;
+
+  try {
+    const resp = await fetch(probeUrl, {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    return {
+      online: true,
+      latencyMs: Math.round(performance.now() - startedAt),
+      message: `设备在线 (HTTP ${resp.status})`,
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    if (err instanceof TypeError) {
+      // Browser CORS blocked reading response, try no-cors reachability probe
+      const noCorsCtrl = new AbortController();
+      const noCorsTimer = setTimeout(() => noCorsCtrl.abort(), Math.min(2500, timeoutMs));
+      try {
+        await fetch(probeUrl, {
+          method: 'GET',
+          mode: 'no-cors',
+          cache: 'no-store',
+          signal: noCorsCtrl.signal,
+        });
+        clearTimeout(noCorsTimer);
+        return {
+          online: true,
+          latencyMs: Math.round(performance.now() - startedAt),
+          message: '局域网设备可达（兼容探测）',
+        };
+      } catch {
+        clearTimeout(noCorsTimer);
+        return {
+          online: false,
+          latencyMs: Math.round(performance.now() - startedAt),
+          message: '局域网 ESP32 无响应或处于离线状态',
+        };
+      }
+    }
+    return {
+      online: false,
+      latencyMs: Math.round(performance.now() - startedAt),
+      message:
+        err instanceof Error && err.name === 'AbortError'
+          ? 'ESP32 连接超时，已跳过'
+          : err instanceof Error
+            ? err.message
+            : 'ESP32 离线',
+    };
+  }
+}
+

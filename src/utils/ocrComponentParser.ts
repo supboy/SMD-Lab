@@ -280,6 +280,11 @@ export function parseOcrToComponentSuggestion(
     allPackages: string[];
     allTolerances: string[];
     preferredType?: string;
+    preferredPackage?: string;
+    preferredTolerance?: string;
+    preferredBrand?: string;
+    preferredQuantity?: number;
+    preferredNotes?: string;
   }
 ): OcrParsedSuggestion {
   const normalizedLines = lines
@@ -446,25 +451,36 @@ export function parseOcrToComponentSuggestion(
     reasonParts.push(`已标准化 ${rawValueToken} → ${standardizedValue}`);
   }
 
+  const fallbackPkg =
+    options.preferredPackage?.trim() ||
+    (options.allPackages.includes('0603') ? '0603' : options.allPackages[0] || '0603');
+  const fallbackTol =
+    options.preferredTolerance?.trim() ||
+    (domain === 'capacitance'
+      ? options.allTolerances.find((t) => t === 'X7R') || '±10%'
+      : domain === 'resistance'
+        ? options.allTolerances.find((t) => t === '±1%') || '±1%'
+        : options.allTolerances[0] || '通用');
+
+  const resolvedNotes = options.preferredNotes?.trim()
+    ? options.preferredNotes.trim()
+    : normalizedLines.length > 0
+      ? `OCR 识别原文：${normalizedLines.join(' | ')}`
+      : '';
+
   return {
     normalizedLines,
     candidateTokens: candidateTokens.slice(0, 10),
     type: inferredType,
-    packageName: pkg || (options.allPackages.includes('0603') ? '0603' : options.allPackages[0] || '0603'),
+    packageName: pkg || fallbackPkg,
     rawValueToken,
     value: standardizedValue,
-    tolerance:
-      tolerance ||
-      (domain === 'capacitance'
-        ? options.allTolerances.find((t) => t === 'X7R') || '±10%'
-        : domain === 'resistance'
-          ? options.allTolerances.find((t) => t === '±1%') || '±1%'
-          : options.allTolerances[0] || '通用'),
-    brand,
+    tolerance: tolerance || fallbackTol,
+    brand: brand || options.preferredBrand?.trim() || '',
     partNumber,
-    quantityHint,
+    quantityHint: quantityHint ?? options.preferredQuantity ?? null,
     voltageOrPowerSuffix,
-    notes: normalizedLines.length > 0 ? `OCR 识别原文：${normalizedLines.join(' | ')}` : '',
+    notes: resolvedNotes,
     inferenceSummary:
       reasonParts.length > 0
         ? reasonParts.join(' · ')

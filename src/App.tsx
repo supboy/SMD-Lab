@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Plus,
   CheckCircle2,
@@ -8,6 +8,7 @@ import {
   Sun,
   Moon,
   Camera,
+  HardDrive,
 } from 'lucide-react';
 import {
   BUILTIN_PACKAGES,
@@ -18,7 +19,9 @@ import {
   type ComponentItem,
   type DispatchLog,
   type Esp32Config,
+  type Esp32LiveStatus,
   type NasConfig,
+  type NasLiveStatus,
   type NavTab,
   type SettingsTab,
   type StockAction,
@@ -34,6 +37,7 @@ import {
   apiSaveDictionaries,
   apiSaveEsp32Config,
   apiUpdateComponent,
+  checkBackendOnline,
   fetchAllData,
   fetchComponentPhoto,
 } from './lib/apiClient';
@@ -55,11 +59,23 @@ import { CsvImportModal } from './components/CsvImportModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import {
+  StartupOverlay,
+  type StartupTaskStatus,
+} from './components/StartupOverlay';
 import { exportComponentsToCsv, type ParsedCsvRow } from './utils/csv';
 import {
   buildComponentContext,
   dispatchEsp32Locator,
+  probeEsp32Connection,
 } from './utils/esp32Dispatch';
+import {
+  executeNasSync,
+  getNasAutoSyncEnabled,
+  probeNasConnection,
+} from './utils/nasRealtimeSync';
+import { addSystemLog } from './utils/systemLogger';
+import { getLastEntryDefaults } from './utils/lastEntryDefaults';
 import {
   checkGitHubReleaseUpdate,
   markAutoCheckRan,
@@ -153,6 +169,40 @@ function LabWorkspace() {
 
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [activeLitBin, setActiveLitBin] = useState<string | null>(null);
+  const [nasLiveStatus, setNasLiveStatus] = useState<NasLiveStatus>('unconfigured');
+  const [nasLiveMessage, setNasLiveMessage] = useState<string>('');
+  const [esp32LiveStatus, setEsp32LiveStatus] = useState<Esp32LiveStatus>('unconfigured');
+
+  const [bootVisible, setBootVisible] = useState(true);
+  const [bootProgress, setBootProgress] = useState(12);
+  const [dbTask, setDbTask] = useState<StartupTaskStatus>({
+    state: 'running',
+    detail: '正在读取本地 SQLite 数据...',
+  });
+  const [nasTask, setNasTask] = useState<StartupTaskStatus>({
+    state: 'pending',
+    detail: '等待检测 NAS 服务...',
+  });
+  const [esp32Task, setEsp32Task] = useState<StartupTaskStatus>({
+    state: 'pending',
+    detail: '等待探测 ESP32 灯光控制器...',
+  });
+
+  const bootSkippedRef = useRef(false);
+  const nasConfigRef = useRef<NasConfig>(EMPTY_NAS);
+  const nasLiveStatusRef = useRef<NasLiveStatus>('unconfigured');
+  const syncInFlightRef = useRef(false);
+  const pendingAutoSyncRef = useRef(false);
+  const autoSyncTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    nasConfigRef.current = nasConfig;
+  }, [nasConfig]);
+
+  useEffect(() => {
+    nasLiveStatusRef.current = nasLiveStatus;
+  }, [nasLiveStatus]);
+
   const [toast, setToast] = useState<{
     type: 'success' | 'error';
     text: string;
@@ -177,16 +227,322 @@ function LabWorkspace() {
       setEsp32Config(data.esp32Config);
       setDispatchLogs(data.dispatchLogs);
       setNasConfig(data.nasConfig);
+      nasConfigRef.current = data.nasConfig;
+      return data;
     } catch (err) {
       showToast('error', err instanceof Error ? err.message : '读取 SQLite 数据失败');
+      return null;
     } finally {
       setLoading(false);
     }
   }, [showToast]);
 
+  const runRealtimeNasSync = useCallback(
+    async (reason: string, quiet = true) => {
+      const cfg = nasConfigRef.current;
+      if (!cfg.nasUrl.trim()) {
+        setNasLiveStatus('unconfigured');
+        setNasLiveMessage('未配置 NAS 地址');
+        return;
+      }
+
+      if (syncInFlightRef.current) {
+        pendingAutoSyncRef.current = true;
+        return;
+      }
+
+      syncInFlightRef.current = true;
+      setNasLiveStatus('syncing');
+      setNasLiveMessage(`正在同步（${reason}）...`);
+
+      try {
+        const res = await executeNasSync(cfg, 'merge', { timeoutMs: 8000 });
+        setNasConfig(res.updatedConfig);
+        nasConfigRef.current = res.updatedConfig;
+        setNasLiveStatus('online');
+        setNasLiveMessage(res.message);
+        if (res.dataChanged) {
+          await reloadAll();
+        }
+        addSystemLog('success', 'nas', `NAS 实时同步完成（${reason}）`, res.message);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'NAS 同步失败';
+        setNasLiveStatus('offline');
+        setNasLiveMessage(msg);
+        addSystemLog('warn', 'nas', `NAS 同步失败，暂以本地离线运行（${reason}）`, msg);
+        if (!quiet) {
+          showToast('error', `NAS 同步失败：${msg}`);
+        }
+      } finally {
+        syncInFlightRef.current = false;
+        if (pendingAutoSyncRef.current) {
+          pendingAutoSyncRef.current = false;
+          setTimeout(() => {
+            void runRealtimeNasSync('排队补同步', true);
+          }, 300);
+        }
+      }
+    },
+    [reloadAll, showToast]
+  );
+
+  const scheduleRealtimeNasSync = useCallback(
+    (reason: string) => {
+      if (!nasConfigRef.current.nasUrl.trim() || !getNasAutoSyncEnabled()) {
+        return;
+      }
+      if (autoSyncTimerRef.current !== null) {
+        window.clearTimeout(autoSyncTimerRef.current);
+      }
+      autoSyncTimerRef.current = window.setTimeout(() => {
+        autoSyncTimerRef.current = null;
+        void runRealtimeNasSync(reason, true);
+      }, 1500);
+    },
+    [runRealtimeNasSync]
+  );
+
   useEffect(() => {
-    void reloadAll();
+    return () => {
+      if (autoSyncTimerRef.current !== null) {
+        window.clearTimeout(autoSyncTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleSkipStartup = useCallback(() => {
+    bootSkippedRef.current = true;
+    setBootVisible(false);
+    addSystemLog('info', 'startup', '用户手动跳过启动探测，已进入离线工作模式');
+  }, []);
+
+  // 启动加载序列：读取本地 SQLite + 并发进行 NAS 同步与 ESP32 连通性探测（超时自动跳过）
+  useEffect(() => {
+    let cancelled = false;
+
+    const withHardTimeout = <T,>(promise: Promise<T>, ms: number, label: string): Promise<T> =>
+      new Promise<T>((resolve, reject) => {
+        const timer = window.setTimeout(() => {
+          reject(new Error(`${label}超时（>${Math.round(ms / 1000)}秒），已自动离线跳过`));
+        }, ms);
+        promise.then(
+          (val) => {
+            window.clearTimeout(timer);
+            resolve(val);
+          },
+          (err) => {
+            window.clearTimeout(timer);
+            reject(err);
+          }
+        );
+      });
+
+    const runStartup = async () => {
+      addSystemLog('info', 'startup', '应用启动：开始初始化本地数据库与设备连接');
+      setBootProgress(20);
+      setDbTask({ state: 'running', detail: '正在加载本地 SQLite 库存与配置...' });
+
+      const data = await reloadAll();
+      if (cancelled) return;
+
+      if (data) {
+        setDbTask({
+          state: 'done',
+          detail: `已就绪（${data.components.length} 条元件记录）`,
+        });
+        addSystemLog('success', 'startup', '本地 SQLite 初始化完成', `共 ${data.components.length} 条元件`);
+      } else {
+        setDbTask({ state: 'error', detail: '本地存储读取异常，已尝试降级运行' });
+        addSystemLog('error', 'startup', '本地 SQLite 初始化异常');
+      }
+
+      if (bootSkippedRef.current) return;
+      setBootProgress(48);
+
+      const loadedNas = data?.nasConfig ?? EMPTY_NAS;
+      const loadedEsp32 = data?.esp32Config ?? EMPTY_ESP32;
+
+      const nasTaskPromise = (async () => {
+        if (!loadedNas.nasUrl.trim()) {
+          setNasLiveStatus('unconfigured');
+          setNasLiveMessage('未配置 NAS 地址');
+          setNasTask({ state: 'skipped', detail: '未配置 NAS 地址，本地离线运行' });
+          addSystemLog('info', 'startup', '未配置 NAS，跳过启动同步');
+          return;
+        }
+        setNasLiveStatus('syncing');
+        setNasTask({ state: 'running', detail: '正在同步 NAS 数据（4.5秒超时自动跳过）...' });
+        try {
+          const res = await withHardTimeout(
+            executeNasSync(loadedNas, 'merge', { timeoutMs: 4200 }),
+            4500,
+            'NAS 启动同步'
+          );
+          if (cancelled) return;
+          setNasConfig(res.updatedConfig);
+          nasConfigRef.current = res.updatedConfig;
+          setNasLiveStatus('online');
+          setNasLiveMessage(res.message);
+          if (res.dataChanged) {
+            await reloadAll();
+          }
+          setNasTask({ state: 'done', detail: res.message });
+          addSystemLog('success', 'startup', '启动 NAS 同步成功', res.message);
+        } catch (err) {
+          if (cancelled) return;
+          const msg = err instanceof Error ? err.message : 'NAS 连接失败';
+          const isTimeout = msg.includes('超时');
+          setNasLiveStatus('offline');
+          setNasLiveMessage(msg);
+          setNasTask({ state: isTimeout ? 'timeout' : 'error', detail: msg });
+          addSystemLog('warn', 'startup', 'NAS 暂不可达，已降级离线模式', msg);
+        }
+      })();
+
+      const esp32TaskPromise = (async () => {
+        if (!loadedEsp32.endpointUrl.trim()) {
+          setEsp32LiveStatus('unconfigured');
+          setEsp32Task({ state: 'skipped', detail: '未配置 ESP32 地址，已跳过' });
+          addSystemLog('info', 'startup', '未配置 ESP32，跳过连接探测');
+          return;
+        }
+        setEsp32Task({ state: 'running', detail: '正在探测 ESP32 控制器连通性...' });
+        try {
+          const probe = await withHardTimeout(
+            probeEsp32Connection(loadedEsp32, 4000),
+            4300,
+            'ESP32 探测'
+          );
+          if (cancelled) return;
+          if (probe.online) {
+            setEsp32LiveStatus('online');
+            setEsp32Task({
+              state: 'done',
+              detail: `${probe.message} (${probe.latencyMs}ms)`,
+            });
+            addSystemLog(
+              'success',
+              'startup',
+              'ESP32 控制器在线',
+              `${probe.message} · ${probe.latencyMs}ms`
+            );
+          } else {
+            setEsp32LiveStatus('offline');
+            const isTimeout = probe.message.includes('超时');
+            setEsp32Task({
+              state: isTimeout ? 'timeout' : 'error',
+              detail: probe.message,
+            });
+            addSystemLog('warn', 'startup', 'ESP32 离线或未响应，暂时跳过', probe.message);
+          }
+        } catch (err) {
+          if (cancelled) return;
+          const msg = err instanceof Error ? err.message : 'ESP32 连接超时';
+          setEsp32LiveStatus('offline');
+          setEsp32Task({ state: 'timeout', detail: msg });
+          addSystemLog('warn', 'startup', 'ESP32 连接超时，已自动跳过', msg);
+        }
+      })();
+
+      await Promise.allSettled([
+        nasTaskPromise.then(() => {
+          if (!cancelled) setBootProgress((p) => Math.max(p, 74));
+        }),
+        esp32TaskPromise.then(() => {
+          if (!cancelled) setBootProgress((p) => Math.max(p, 88));
+        }),
+      ]);
+
+      if (cancelled || bootSkippedRef.current) return;
+      setBootProgress(100);
+      window.setTimeout(() => {
+        if (!cancelled) setBootVisible(false);
+      }, 360);
+    };
+
+    void runStartup();
+    return () => {
+      cancelled = true;
+    };
   }, [reloadAll]);
+
+  // 后台实时监测 NAS 与后端在线状态，并在需要时定期增量合并
+  useEffect(() => {
+    if (bootVisible) return;
+
+    let tickCount = 0;
+
+    const runHealthAndSync = async () => {
+      if (document.visibilityState === 'hidden') return;
+      tickCount += 1;
+
+      const backendOk = await checkBackendOnline();
+      const cfg = nasConfigRef.current;
+
+      if (!cfg.nasUrl.trim()) {
+        setNasLiveStatus('unconfigured');
+        setNasLiveMessage(backendOk ? '本地服务正常 · 未配置 NAS' : '离线模式');
+        return;
+      }
+
+      if (!backendOk && cfg.transportMode === 'proxy') {
+        if (nasLiveStatusRef.current !== 'offline') {
+          addSystemLog('warn', 'nas', '后台服务离线，NAS 代理通道暂不可用');
+        }
+        setNasLiveStatus('offline');
+        setNasLiveMessage('后台服务离线');
+        return;
+      }
+
+      if (syncInFlightRef.current) return;
+
+      const probe = await probeNasConnection(cfg, { timeoutMs: 3500 });
+      const prevStatus = nasLiveStatusRef.current;
+      if (probe.online) {
+        if (prevStatus === 'offline') {
+          addSystemLog('success', 'nas', 'NAS 服务已恢复在线', probe.message);
+        }
+        setNasLiveStatus('online');
+        setNasLiveMessage(`${probe.message} (${probe.latencyMs}ms)`);
+
+        // 每两轮 (~40秒) 或刚恢复在线时执行一次静默合并，保持多端数据一致
+        if (getNasAutoSyncEnabled() && (prevStatus === 'offline' || tickCount % 2 === 0)) {
+          void runRealtimeNasSync('后台定时合并', true);
+        }
+      } else {
+        if (prevStatus === 'online') {
+          addSystemLog('warn', 'nas', '检测到 NAS 服务离线', probe.message);
+        }
+        setNasLiveStatus('offline');
+        setNasLiveMessage(probe.message);
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      void runHealthAndSync();
+    }, 20000);
+
+    const onNetworkOnline = () => {
+      addSystemLog('info', 'system', '网络恢复，重新检测 NAS 状态并同步');
+      void runHealthAndSync();
+    };
+    const onNetworkOffline = () => {
+      addSystemLog('warn', 'system', '设备网络断开，已切换本地离线运行');
+      if (nasConfigRef.current.nasUrl.trim()) {
+        setNasLiveStatus('offline');
+        setNasLiveMessage('网络已断开');
+      }
+    };
+
+    window.addEventListener('online', onNetworkOnline);
+    window.addEventListener('offline', onNetworkOffline);
+
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('online', onNetworkOnline);
+      window.removeEventListener('offline', onNetworkOffline);
+    };
+  }, [bootVisible, runRealtimeNasSync]);
 
   useEffect(() => {
     if (!shouldRunAutoCheckNow()) return;
@@ -197,7 +553,8 @@ function LabWorkspace() {
         if (cancelled) return;
         setLatestUpdateResult(res);
         if (res.hasUpdate) {
-          showToast('success', `发现新版本 ${res.tagName}，请在「系统设置」中下载更新`);
+          addSystemLog('info', 'update', `检测到新版本 ${res.tagName}`, res.releaseName);
+          showToast('success', `发现新版本 ${res.tagName}，请在系统设置中下载更新`);
         }
       })
       .catch(() => {
@@ -267,6 +624,8 @@ function LabWorkspace() {
   }) => {
     const saved = await apiSaveDictionaries(next);
     setDictionaries(saved);
+    addSystemLog('info', 'system', '已更新元件字典选项');
+    scheduleRealtimeNasSync('字典更新');
   };
 
   const handleAddCustomType = async (val: string) => {
@@ -335,6 +694,8 @@ function LabWorkspace() {
           return copy;
         });
       }
+      addSystemLog('success', 'inventory', `编辑元件 ${updated.value}`, `货位 ${updated.binCode} · 库存 ${updated.quantity}`);
+      scheduleRealtimeNasSync('编辑元件');
       showToast('success', '元件信息已更新至 SQLite');
     } else {
       const created = await apiCreateComponent({ ...payload });
@@ -343,6 +704,8 @@ function LabWorkspace() {
         setPhotoCache((prev) => ({ ...prev, [created.id]: payload.photoData! }));
       }
       await reloadAll();
+      addSystemLog('success', 'inventory', `新增入库 ${created.value}`, `${created.type} · ${created.package} · 货位 ${created.binCode} · 数量 ${created.quantity}`);
+      scheduleRealtimeNasSync('新增元件');
       showToast('success', '新元件已存入 SQLite 库存');
     }
   };
@@ -357,6 +720,8 @@ function LabWorkspace() {
     const res = await apiAdjustStock(item.id, action, newQty, reason);
     setComponents((prev) => prev.map((c) => (c.id === res.component.id ? res.component : c)));
     setTransactions((prev) => [res.transaction, ...prev]);
+    addSystemLog('info', 'inventory', `库存调整 ${item.value} (${item.quantity} → ${newQty})`, reason);
+    scheduleRealtimeNasSync('库存变动');
     showToast('success', `${item.value} 已更新库存：${item.quantity} → ${newQty}`);
   };
 
@@ -370,7 +735,7 @@ function LabWorkspace() {
       partNumber: draft.partNumber,
       brand: draft.brand,
       quantity: draft.quantity,
-      minStock: 10,
+      minStock: getLastEntryDefaults()?.minStock ?? 10,
       photoUrl: '',
       notes: draft.notes,
       photoData: draft.photoData,
@@ -381,6 +746,8 @@ function LabWorkspace() {
       setPhotoCache((prev) => ({ ...prev, [created.id]: draft.photoData! }));
     }
     await reloadAll();
+    addSystemLog('success', 'ocr', `拍照入库 ${created.value}`, `${created.type} · ${created.package} · 货位 ${created.binCode} · 数量 ${created.quantity}`);
+    scheduleRealtimeNasSync('拍照快速入库');
     showToast('success', `拍照识别元件「${created.value}」已入库至货位 ${created.binCode}`);
   };
 
@@ -424,6 +791,8 @@ function LabWorkspace() {
       delete copy[item.id];
       return copy;
     });
+    addSystemLog('warn', 'inventory', `删除元件 ${item.value}`, `货位 ${item.binCode}`);
+    scheduleRealtimeNasSync('删除元件');
     showToast('success', `已删除元件「${item.value}」`);
   };
 
@@ -464,6 +833,8 @@ function LabWorkspace() {
     });
 
     await reloadAll();
+    addSystemLog('success', 'inventory', `CSV 批量导入 ${count} 条元件`);
+    scheduleRealtimeNasSync('CSV 导入');
     showToast('success', `成功导入 ${count} 条电子元件到 SQLite`);
   };
 
@@ -538,12 +909,16 @@ function LabWorkspace() {
 
     await apiBatchImportComponents(samples, '导入示例元件');
     await reloadAll();
+    addSystemLog('info', 'inventory', '导入 5 条常用贴片示例元件');
+    scheduleRealtimeNasSync('导入示例元件');
     showToast('success', '已导入 5 条常用贴片示例元件');
   };
 
   const handleSaveEsp32Config = async (next: Omit<Esp32Config, 'updatedAt'>) => {
     const saved = await apiSaveEsp32Config(next);
     setEsp32Config(saved);
+    addSystemLog('info', 'esp32', '已保存 ESP32 灯光设置', saved.endpointUrl || '未填写地址');
+    scheduleRealtimeNasSync('更新 ESP32 设置');
   };
 
   const handleLocateComponent = async (
@@ -577,9 +952,18 @@ function LabWorkspace() {
       setDispatchLogs((prev) => [savedLog, ...prev].slice(0, 50));
 
       if (res.status === 'error') {
+        setEsp32LiveStatus('offline');
+        addSystemLog('error', 'esp32', `货位 ${item.binCode} 亮灯呼叫失败`, res.message);
         showToast('error', `货位 ${item.binCode} 呼叫失败：${res.message}`);
       } else {
+        setEsp32LiveStatus('online');
         setActiveLitBin(mode === 'on' ? item.binCode : null);
+        addSystemLog(
+          'success',
+          'esp32',
+          mode === 'on' ? `点亮货位 ${item.binCode}` : `熄灭货位 ${item.binCode}`,
+          `${item.value} · ${res.latencyMs}ms`
+        );
         showToast(
           'success',
           mode === 'on'
@@ -625,9 +1009,13 @@ function LabWorkspace() {
     setDispatchLogs((prev) => [savedLog, ...prev].slice(0, 50));
 
     if (res.status === 'error') {
+      setEsp32LiveStatus('offline');
+      addSystemLog('error', 'esp32', `ESP32 测试失败 (${binCode})`, res.message);
       showToast('error', `测试失败：${res.message}`);
     } else {
+      setEsp32LiveStatus('online');
       setActiveLitBin(mode === 'on' ? binCode : null);
+      addSystemLog('success', 'esp32', `ESP32 测试${mode === 'on' ? '亮灯' : '熄灯'}成功 (${binCode})`, `${res.latencyMs}ms`);
       showToast(
         'success',
         mode === 'on'
@@ -667,6 +1055,37 @@ function LabWorkspace() {
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {/* 精简 NAS 实时连接状态指示器 */}
+            <button
+              type="button"
+              onClick={() => openSettingsModal('nas')}
+              title={`NAS 状态：${nasLiveMessage || (nasLiveStatus === 'online' ? '在线' : nasLiveStatus === 'syncing' ? '同步中' : nasLiveStatus === 'offline' ? '离线' : '未配置')}${esp32Config.endpointUrl.trim() ? ` ｜ ESP32：${esp32LiveStatus === 'online' ? '在线' : esp32LiveStatus === 'offline' ? '离线' : '未知'}` : ''}`}
+              aria-label="NAS 连接状态"
+              className="min-h-[40px] inline-flex items-center gap-1.5 px-2.5 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <HardDrive className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  nasLiveStatus === 'online'
+                    ? 'bg-emerald-500'
+                    : nasLiveStatus === 'syncing'
+                      ? 'bg-amber-400 animate-pulse'
+                      : nasLiveStatus === 'offline'
+                        ? 'bg-rose-500'
+                        : 'bg-slate-400'
+                }`}
+              />
+              <span className="hidden sm:inline text-[11px] text-slate-600 dark:text-slate-300">
+                {nasLiveStatus === 'online'
+                  ? 'NAS'
+                  : nasLiveStatus === 'syncing'
+                    ? '同步'
+                    : nasLiveStatus === 'offline'
+                      ? '离线'
+                      : '未连'}
+              </span>
+            </button>
+
             <PWAInstallButton />
 
             {/* 快速明暗切换按钮 */}
@@ -675,28 +1094,12 @@ function LabWorkspace() {
               onClick={toggleLightDark}
               title={resolvedDark ? '切换到浅色模式' : '切换到深色模式'}
               aria-label={resolvedDark ? '切换到浅色模式' : '切换到深色模式'}
-              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors cursor-pointer"
+              className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors shrink-0 cursor-pointer"
             >
               {resolvedDark ? (
                 <Sun className="w-4 h-4 text-amber-400" />
               ) : (
                 <Moon className="w-4 h-4 text-slate-700" />
-              )}
-            </button>
-
-            {/* 系统设置按钮 */}
-            <button
-              type="button"
-              onClick={() => openSettingsModal('general')}
-              title="系统设置"
-              className="min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Settings className="w-4 h-4 text-accent" />
-              <span className="hidden sm:inline">系统设置</span>
-              {latestUpdateResult?.hasUpdate && (
-                <span className="text-[11px] font-semibold text-accent">
-                  新版本
-                </span>
               )}
             </button>
 
@@ -724,6 +1127,23 @@ function LabWorkspace() {
               className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg btn-accent transition-colors shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
+            </button>
+
+            {/* 系统设置齿轮图标（置于最右侧，不显示文字） */}
+            <button
+              type="button"
+              onClick={() => openSettingsModal('general')}
+              title={latestUpdateResult?.hasUpdate ? `系统设置（发现新版本 ${latestUpdateResult.tagName}）` : '系统设置'}
+              aria-label="系统设置"
+              className="relative min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-200 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-[#1E2A3B] transition-colors shrink-0 cursor-pointer"
+            >
+              <Settings className="w-4 h-4 text-accent" />
+              {latestUpdateResult?.hasUpdate && (
+                <span
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full"
+                  style={{ backgroundColor: 'var(--accent-bg)' }}
+                />
+              )}
             </button>
           </div>
         </header>
@@ -821,8 +1241,25 @@ function LabWorkspace() {
         onSaveEsp32Config={handleSaveEsp32Config}
         onTestEsp32Dispatch={handleTestDispatch}
         nasConfig={nasConfig}
-        onNasConfigUpdated={setNasConfig}
-        onDataChanged={reloadAll}
+        nasLiveStatus={nasLiveStatus}
+        nasLiveMessage={nasLiveMessage}
+        onNasConfigUpdated={(next) => {
+          setNasConfig(next);
+          nasConfigRef.current = next;
+          if (!next.nasUrl.trim()) {
+            setNasLiveStatus('unconfigured');
+            setNasLiveMessage('未配置 NAS 地址');
+          } else if (next.lastSyncStatus === 'success') {
+            setNasLiveStatus('online');
+            setNasLiveMessage(next.lastSyncMessage || 'NAS 在线');
+          } else if (next.lastSyncStatus === 'error') {
+            setNasLiveStatus('offline');
+            setNasLiveMessage(next.lastSyncMessage || 'NAS 离线');
+          }
+        }}
+        onDataChanged={async () => {
+          await reloadAll();
+        }}
         onToast={showToast}
         onClose={() => setSettingsOpen(false)}
       />
@@ -899,6 +1336,15 @@ function LabWorkspace() {
       />
 
       <OfflineIndicator />
+
+      <StartupOverlay
+        visible={bootVisible}
+        progress={bootProgress}
+        dbTask={dbTask}
+        nasTask={nasTask}
+        esp32Task={esp32Task}
+        onSkipOffline={handleSkipStartup}
+      />
 
       {toast && (
         <div

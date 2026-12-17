@@ -9,6 +9,11 @@ import {
   parseAndStandardizeValue,
   standardizeComponentValue,
 } from '../utils/componentValue';
+import {
+  clearLastEntryDefaults,
+  getLastEntryDefaults,
+  saveLastEntryDefaults,
+} from '../utils/lastEntryDefaults';
 
 export interface ComponentFormPayload {
   type: string;
@@ -84,6 +89,7 @@ export function ComponentFormModal({
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [hasBatchMemory, setHasBatchMemory] = useState(false);
 
   const valueDomain = useMemo(() => detectValueDomain(type), [type]);
   const parsedValuePreview = useMemo(
@@ -93,6 +99,9 @@ export function ComponentFormModal({
 
   useEffect(() => {
     if (!open) return;
+    const saved = getLastEntryDefaults();
+    setHasBatchMemory(Boolean(saved));
+
     if (editingItem) {
       setType(editingItem.type);
       setPkg(editingItem.package);
@@ -108,31 +117,37 @@ export function ComponentFormModal({
       setPhotoData(initialPhotoData);
       setPhotoChanged(false);
     } else if (initialDraft) {
-      setType(initialDraft.type || allTypes[0] || '贴片电容');
-      setPkg(initialDraft.packageName || '0603');
+      setType(initialDraft.type || saved?.type || allTypes[0] || '贴片电容');
+      setPkg(initialDraft.packageName || saved?.packageName || '0603');
       setValue(initialDraft.value || '');
-      setTolerance(initialDraft.tolerance || '±1%');
+      setTolerance(initialDraft.tolerance || saved?.tolerance || '±1%');
       setBinCode('');
       setPartNumber(initialDraft.partNumber || '');
-      setBrand(initialDraft.brand || '');
-      setQuantity(String(initialDraft.quantity ?? 50));
-      setMinStock('10');
+      setBrand(initialDraft.brand || saved?.brand || '');
+      setQuantity(String(initialDraft.quantity ?? saved?.quantity ?? 50));
+      setMinStock(String(saved?.minStock ?? 10));
       setPhotoUrl('');
-      setNotes(initialDraft.notes || '');
+      setNotes(initialDraft.notes || saved?.notes || '');
       setPhotoData(initialDraft.photoData);
       setPhotoChanged(Boolean(initialDraft.photoData));
     } else {
-      setType(allTypes[0] || '贴片电容');
-      setPkg(allPackages.includes('0603') ? '0603' : allPackages[0] || '0603');
+      setType(saved?.type || allTypes[0] || '贴片电容');
+      setPkg(
+        saved?.packageName ||
+          (allPackages.includes('0603') ? '0603' : allPackages[0] || '0603')
+      );
       setValue('');
-      setTolerance(allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%');
+      setTolerance(
+        saved?.tolerance ||
+          (allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%')
+      );
       setBinCode('');
       setPartNumber('');
-      setBrand('');
-      setQuantity('50');
-      setMinStock('10');
+      setBrand(saved?.brand || '');
+      setQuantity(String(saved?.quantity ?? 50));
+      setMinStock(String(saved?.minStock ?? 10));
       setPhotoUrl('');
-      setNotes('');
+      setNotes(saved?.notes || '');
       setPhotoData(null);
       setPhotoChanged(false);
     }
@@ -200,8 +215,7 @@ export function ComponentFormModal({
     setAddingTol(false);
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
+  const submitComponent = async (continueNext: boolean) => {
     setErrorMsg(null);
 
     const cleanType = type.trim();
@@ -234,29 +248,70 @@ export function ComponentFormModal({
       ? standardizeComponentValue(cleanValue, cleanType)
       : cleanValue;
 
+    const payload: ComponentFormPayload = {
+      type: cleanType.slice(0, FIELD_LIMITS.typeMax),
+      package: cleanPkg.slice(0, FIELD_LIMITS.packageMax),
+      value: finalValue.slice(0, FIELD_LIMITS.valueMax),
+      tolerance: cleanTolerance.slice(0, FIELD_LIMITS.toleranceMax),
+      binCode: cleanBin.slice(0, FIELD_LIMITS.binCodeMax),
+      partNumber: partNumber.trim().slice(0, FIELD_LIMITS.partNumberMax),
+      brand: brand.trim().slice(0, FIELD_LIMITS.brandMax),
+      quantity: parsedQty,
+      minStock: parsedMin,
+      photoUrl: cleanPhotoUrl,
+      notes: notes.trim().slice(0, FIELD_LIMITS.notesMax),
+      photoData,
+      photoChanged,
+    };
+
     setSubmitting(true);
     try {
-      await onSubmit({
-        type: cleanType.slice(0, FIELD_LIMITS.typeMax),
-        package: cleanPkg.slice(0, FIELD_LIMITS.packageMax),
-        value: finalValue.slice(0, FIELD_LIMITS.valueMax),
-        tolerance: cleanTolerance.slice(0, FIELD_LIMITS.toleranceMax),
-        binCode: cleanBin.slice(0, FIELD_LIMITS.binCodeMax),
-        partNumber: partNumber.trim().slice(0, FIELD_LIMITS.partNumberMax),
-        brand: brand.trim().slice(0, FIELD_LIMITS.brandMax),
-        quantity: parsedQty,
-        minStock: parsedMin,
-        photoUrl: cleanPhotoUrl,
-        notes: notes.trim().slice(0, FIELD_LIMITS.notesMax),
-        photoData,
-        photoChanged,
-      });
-      onClose();
+      await onSubmit(payload);
+      if (!editingItem) {
+        saveLastEntryDefaults({
+          type: payload.type,
+          packageName: payload.package,
+          tolerance: payload.tolerance,
+          brand: payload.brand,
+          quantity: payload.quantity,
+          minStock: payload.minStock,
+          notes: payload.notes,
+        });
+        setHasBatchMemory(true);
+      }
+
+      if (continueNext && !editingItem) {
+        setValue('');
+        setBinCode('');
+        setPartNumber('');
+        setPhotoUrl('');
+        setPhotoData(null);
+        setPhotoChanged(false);
+      } else {
+        onClose();
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : '保存元件失败，请重试。');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    await submitComponent(false);
+  };
+
+  const handleClearBatchDefaults = () => {
+    clearLastEntryDefaults();
+    setHasBatchMemory(false);
+    setType(allTypes[0] || '贴片电容');
+    setPkg(allPackages.includes('0603') ? '0603' : allPackages[0] || '0603');
+    setTolerance(allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%');
+    setBrand('');
+    setQuantity('50');
+    setMinStock('10');
+    setNotes('');
   };
 
   const previewSrc = photoData || (isValidHttpUrl(photoUrl) && photoUrl.trim() ? photoUrl.trim() : null);
@@ -661,21 +716,47 @@ export function ComponentFormModal({
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200 dark:border-[#233044]">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap shrink-0"
-            >
-              取消
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || compressing}
-              className="px-5 py-2 rounded-lg btn-accent text-sm font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
-            >
-              {submitting ? '正在保存...' : editingItem ? '保存修改' : '保存到库存'}
-            </button>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-[#233044]">
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              {!editingItem && hasBatchMemory && (
+                <span className="inline-flex items-center gap-2">
+                  <span>已沿用上次批次默认参数</span>
+                  <button
+                    type="button"
+                    onClick={handleClearBatchDefaults}
+                    className="text-accent hover:underline cursor-pointer"
+                  >
+                    重置默认
+                  </button>
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2.5 ml-auto">
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                取消
+              </button>
+              {!editingItem && (
+                <button
+                  type="button"
+                  disabled={submitting || compressing}
+                  onClick={() => void submitComponent(true)}
+                  className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-[#223044] disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+                >
+                  保存并继续新增
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={submitting || compressing}
+                className="px-5 py-2 rounded-lg btn-accent text-sm font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
+              >
+                {submitting ? '正在保存...' : editingItem ? '保存修改' : '保存到库存'}
+              </button>
+            </div>
           </div>
         </form>
       </div>

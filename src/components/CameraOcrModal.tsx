@@ -50,6 +50,7 @@ import {
 } from '../utils/componentValue';
 import { compressComponentImage } from '../utils/imageCompress';
 import { FIELD_LIMITS } from '../utils/validation';
+import { getLastEntryDefaults, saveLastEntryDefaults } from '../utils/lastEntryDefaults';
 
 export interface OcrDraftForForm {
   type: string;
@@ -259,6 +260,19 @@ export function CameraOcrModal({
     setCompressedPhotoData(null);
     baseImageDataRef.current = null;
 
+    const saved = getLastEntryDefaults();
+    setType(saved?.type || allTypes[0] || '贴片电容');
+    setPkg(saved?.packageName || (allPackages.includes('0603') ? '0603' : allPackages[0] || '0603'));
+    setTolerance(saved?.tolerance || (allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%'));
+    setBrand(saved?.brand || '');
+    setQuantity(String(saved?.quantity ?? 50));
+    setNotes(saved?.notes || '');
+    setValue('');
+    setPartNumber('');
+    setRawCandidateValue('');
+    setCandidateTokens([]);
+    setInferenceSummary('');
+
     void startCamera(selectedDeviceId || undefined);
 
     // Warm up local PaddleOCR model in background while user aims camera
@@ -312,10 +326,17 @@ export function CameraOcrModal({
 
   const applyParsedSuggestion = useCallback(
     (output: OcrScanOutput) => {
+      const saved = getLastEntryDefaults();
       const parsed = parseOcrToComponentSuggestion(output.lines, {
         allTypes,
         allPackages,
         allTolerances,
+        preferredType: saved?.type || undefined,
+        preferredPackage: saved?.packageName || undefined,
+        preferredTolerance: saved?.tolerance || undefined,
+        preferredBrand: saved?.brand || undefined,
+        preferredQuantity: saved ? saved.quantity : undefined,
+        preferredNotes: saved?.notes || undefined,
       });
       setType(parsed.type);
       setPkg(parsed.packageName);
@@ -324,7 +345,7 @@ export function CameraOcrModal({
       setTolerance(parsed.tolerance);
       setBrand(parsed.brand);
       setPartNumber(parsed.partNumber);
-      setQuantity(String(parsed.quantityHint ?? 50));
+      setQuantity(String(parsed.quantityHint ?? saved?.quantity ?? 50));
       setNotes(parsed.notes);
       setInferenceSummary(parsed.inferenceSummary);
       setCandidateTokens(parsed.candidateTokens);
@@ -508,6 +529,14 @@ export function CameraOcrModal({
     }
     setSubmitting(true);
     try {
+      saveLastEntryDefaults({
+        type: draft.type,
+        packageName: draft.packageName,
+        tolerance: draft.tolerance,
+        brand: draft.brand,
+        quantity: draft.quantity,
+        notes: draft.notes,
+      });
       await onQuickCreate({ ...draft, binCode: cleanBin });
       onClose();
     } catch (err) {
@@ -1028,6 +1057,34 @@ export function CameraOcrModal({
                     className="w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-slate-900 dark:text-slate-100"
                   />
                 </div>
+
+                <div className="space-y-1">
+                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    品牌 / 厂商
+                  </label>
+                  <input
+                    type="text"
+                    value={brand}
+                    onChange={(e) => setBrand(e.target.value)}
+                    maxLength={FIELD_LIMITS.brandMax}
+                    placeholder="默认沿用上次品牌"
+                    className="w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-900 dark:text-slate-100"
+                  />
+                </div>
+
+                <div className="space-y-1 col-span-2">
+                  <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                    备注信息
+                  </label>
+                  <input
+                    type="text"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    maxLength={FIELD_LIMITS.notesMax}
+                    placeholder="默认沿用上次备注"
+                    className="w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-900 dark:text-slate-100"
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -1077,7 +1134,16 @@ export function CameraOcrModal({
               <button
                 type="button"
                 onClick={() => {
-                  onApplyToForm(buildDraft());
+                  const draft = buildDraft();
+                  saveLastEntryDefaults({
+                    type: draft.type,
+                    packageName: draft.packageName,
+                    tolerance: draft.tolerance,
+                    brand: draft.brand,
+                    quantity: draft.quantity,
+                    notes: draft.notes,
+                  });
+                  onApplyToForm(draft);
                   onClose();
                 }}
                 className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-xs font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap"

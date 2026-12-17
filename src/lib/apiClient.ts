@@ -320,6 +320,51 @@ export async function apiRecordNasStatus(
   return res.config;
 }
 
+export async function apiPingNasProxy(): Promise<{
+  online: boolean;
+  latencyMs?: number;
+  message: string;
+}> {
+  if ((await resolveStorageBackend()) === 'local-client') {
+    return { online: false, message: '单机直连模式' };
+  }
+  return requestJson<{ online: boolean; latencyMs?: number; message: string }>('/api/nas/ping');
+}
+
+export async function apiPingEsp32Proxy(url: string): Promise<{
+  online: boolean;
+  latencyMs?: number;
+  message: string;
+}> {
+  if ((await resolveStorageBackend()) === 'local-client') {
+    return { online: false, message: '单机直连模式' };
+  }
+  return requestJson<{ online: boolean; latencyMs?: number; message: string }>('/api/esp32/ping', {
+    method: 'POST',
+    body: JSON.stringify({ url }),
+  });
+}
+
+export async function checkBackendOnline(): Promise<boolean> {
+  if ((await resolveStorageBackend()) === 'local-client') {
+    return typeof navigator !== 'undefined' ? navigator.onLine : true;
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3000);
+  try {
+    const resp = await fetch('/api/health', {
+      method: 'GET',
+      cache: 'no-store',
+      signal: controller.signal,
+    });
+    return resp.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function apiExportSqliteFile(): Promise<void> {
   let blob: Blob;
   if ((await resolveStorageBackend()) === 'local-client') {
