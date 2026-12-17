@@ -46,28 +46,36 @@ async function resolveStorageBackend(): Promise<StorageBackend> {
   }
   if (!backendProbePromise) {
     backendProbePromise = (async () => {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2500);
-      try {
-        const resp = await fetch('/api/health', {
-          method: 'GET',
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-        if (!resp.ok) {
-          cachedBackend = 'local-client';
-          return cachedBackend;
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        try {
+          const resp = await fetch('/api/health', {
+            method: 'GET',
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          if (resp.ok) {
+            const data = (await resp.json()) as { ok?: boolean; storage?: string };
+            cachedBackend =
+              data?.ok === true && data?.storage === 'sqlite' ? 'server' : 'local-client';
+            return cachedBackend;
+          }
+          if (resp.status < 500) {
+            cachedBackend = 'local-client';
+            return cachedBackend;
+          }
+        } catch {
+          // retry once on transient server restart
+        } finally {
+          clearTimeout(timer);
         }
-        const data = (await resp.json()) as { ok?: boolean; storage?: string };
-        cachedBackend =
-          data?.ok === true && data?.storage === 'sqlite' ? 'server' : 'local-client';
-        return cachedBackend;
-      } catch {
-        cachedBackend = 'local-client';
-        return cachedBackend;
-      } finally {
-        clearTimeout(timer);
+        if (attempt === 0) {
+          await new Promise((r) => setTimeout(r, 350));
+        }
       }
+      cachedBackend = 'local-client';
+      return cachedBackend;
     })();
   }
   return backendProbePromise;

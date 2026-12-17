@@ -1,0 +1,11 @@
+node_modules
+dist
+android
+.git
+.github
+.aistudio
+data
+smd_web_data
+*.apk
+.env
+*.log

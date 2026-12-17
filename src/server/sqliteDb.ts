@@ -3,8 +3,10 @@ import path from 'path';
 import crypto from 'crypto';
 import { DatabaseSync } from 'node:sqlite';
 
-export const DATA_DIR = path.resolve(process.cwd(), 'data');
-export const DB_PATH = path.join(DATA_DIR, 'smd_inventory.db');
+export const DB_PATH = process.env.SQLITE_DB_PATH
+  ? path.resolve(process.env.SQLITE_DB_PATH)
+  : path.join(path.resolve(process.cwd(), 'data'), 'smd_inventory.db');
+export const DATA_DIR = path.dirname(DB_PATH);
 
 export interface DbComponentRow {
   id: string;

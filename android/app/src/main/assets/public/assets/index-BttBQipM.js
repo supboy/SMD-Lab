@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-Ddrk-ECC.js","assets/ort.bundle.min-AiTmzMkx.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-C2aUic_f.js","assets/ort.bundle.min-DktliL64.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -13468,7 +13468,7 @@ var SystemBarsPluginWeb = class extends WebPlugin {
 	}
 };
 var SystemBars = registerPlugin("SystemBars", { web: () => new SystemBarsPluginWeb() });
-// src/lib/localClientDb.ts
+// node_modules/sql.js/dist/sql-wasm-browser.wasm?url
 var import_sql_wasm_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	var define;
 	var initSqlJsPromise = void 0;
@@ -16335,6 +16335,8 @@ var import_sql_wasm_browser = /* @__PURE__ */ __toESM((/* @__PURE__ */ __commonJ
 	});
 	else if (typeof exports === "object") exports["Module"] = initSqlJs;
 })))(), 1);
+var sql_wasm_browser_default = "/assets/sql-wasm-browser-Bu87Kycj.wasm";
+// src/lib/localClientDb.ts
 var IDB_NAME$1 = "smd_lab_client_sqlite";
 var IDB_STORE$1 = "db_blobs";
 var IDB_KEY$1 = "smd_inventory_v1";
@@ -16512,8 +16514,31 @@ function ensureSchema(db) {
     ) VALUES (1, 'webdav', 'direct', '', '', '', 'smd-inventory-sync.json', NULL, 'idle', '', ?)`, [now]);
 	db.run(`INSERT OR IGNORE INTO app_preferences (id, payload_json, updated_at) VALUES (1, '{}', 0)`);
 }
+async function loadSqlJsWasmBinary() {
+	const candidates = Array.from(new Set([
+		sql_wasm_browser_default,
+		"/sqljs/sql-wasm-browser.wasm",
+		"/sqljs/sql-wasm.wasm"
+	].filter(Boolean)));
+	for (const url of candidates) try {
+		const resp = await fetch(url);
+		if (!resp.ok) continue;
+		const buf = await resp.arrayBuffer();
+		const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+		if (head.length === 4 && head[0] === 0 && head[1] === 97 && head[2] === 115 && head[3] === 109) return buf;
+	} catch {}
+}
 async function getSqlModule() {
-	if (!sqlModulePromise) sqlModulePromise = (0, import_sql_wasm_browser.default)({ locateFile: (file) => `/sqljs/${file}` });
+	if (!sqlModulePromise) sqlModulePromise = (async () => {
+		const wasmBinary = await loadSqlJsWasmBinary();
+		return (0, import_sql_wasm_browser.default)({
+			...wasmBinary ? { wasmBinary } : {},
+			locateFile: (file) => file.includes("browser") ? sql_wasm_browser_default : `/sqljs/${file}`
+		});
+	})().catch((err) => {
+		sqlModulePromise = null;
+		throw err;
+	});
 	return sqlModulePromise;
 }
 async function getDb() {
@@ -16524,7 +16549,10 @@ async function getDb() {
 		ensureSchema(db);
 		if (!savedBytes) await persistDb(db);
 		return db;
-	})();
+	})().catch((err) => {
+		dbPromise = null;
+		throw err;
+	});
 	return dbPromise;
 }
 function queryRows(db, sql, params = []) {
@@ -17277,27 +17305,31 @@ async function resolveStorageBackend() {
 		return cachedBackend;
 	}
 	if (!backendProbePromise) backendProbePromise = (async () => {
-		const controller = new AbortController();
-		const timer = setTimeout(() => controller.abort(), 2500);
-		try {
-			const resp = await fetch("/api/health", {
-				method: "GET",
-				cache: "no-store",
-				signal: controller.signal
-			});
-			if (!resp.ok) {
-				cachedBackend = "local-client";
-				return cachedBackend;
+		for (let attempt = 0; attempt < 2; attempt += 1) {
+			const controller = new AbortController();
+			const timer = setTimeout(() => controller.abort(), 4500);
+			try {
+				const resp = await fetch("/api/health", {
+					method: "GET",
+					cache: "no-store",
+					signal: controller.signal
+				});
+				if (resp.ok) {
+					const data = await resp.json();
+					cachedBackend = data?.ok === true && data?.storage === "sqlite" ? "server" : "local-client";
+					return cachedBackend;
+				}
+				if (resp.status < 500) {
+					cachedBackend = "local-client";
+					return cachedBackend;
+				}
+			} catch {} finally {
+				clearTimeout(timer);
 			}
-			const data = await resp.json();
-			cachedBackend = data?.ok === true && data?.storage === "sqlite" ? "server" : "local-client";
-			return cachedBackend;
-		} catch {
-			cachedBackend = "local-client";
-			return cachedBackend;
-		} finally {
-			clearTimeout(timer);
+			if (attempt === 0) await new Promise((r) => setTimeout(r, 350));
 		}
+		cachedBackend = "local-client";
+		return cachedBackend;
 	})();
 	return backendProbePromise;
 }
@@ -24800,7 +24832,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-AiTmzMkx.js"), []), __vitePreload(() => import("./build-Ddrk-ECC.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-DktliL64.js"), []), __vitePreload(() => import("./build-C2aUic_f.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;

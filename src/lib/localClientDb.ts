@@ -1,4 +1,5 @@
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
+import sqlWasmBrowserUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
 import {
   DEFAULT_OFF_TEMPLATE,
   DEFAULT_ON_TEMPLATE,
@@ -216,10 +217,39 @@ function ensureSchema(db: Database): void {
   );
 }
 
+async function loadSqlJsWasmBinary(): Promise<ArrayBuffer | undefined> {
+  const candidates = Array.from(
+    new Set([sqlWasmBrowserUrl, '/sqljs/sql-wasm-browser.wasm', '/sqljs/sql-wasm.wasm'].filter(Boolean))
+  );
+  for (const url of candidates) {
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) continue;
+      const buf = await resp.arrayBuffer();
+      const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+      // Verify WebAssembly magic bytes (\0asm) so an HTML SPA fallback never poisons instantiation
+      if (head.length === 4 && head[0] === 0x00 && head[1] === 0x61 && head[2] === 0x73 && head[3] === 0x6d) {
+        return buf;
+      }
+    } catch {
+      // try next candidate URL
+    }
+  }
+  return undefined;
+}
+
 async function getSqlModule(): Promise<SqlJsStatic> {
   if (!sqlModulePromise) {
-    sqlModulePromise = initSqlJs({
-      locateFile: (file) => `/sqljs/${file}`,
+    sqlModulePromise = (async () => {
+      const wasmBinary = await loadSqlJsWasmBinary();
+      return initSqlJs({
+        ...(wasmBinary ? { wasmBinary } : {}),
+        locateFile: (file) =>
+          file.includes('browser') ? sqlWasmBrowserUrl : `/sqljs/${file}`,
+      });
+    })().catch((err) => {
+      sqlModulePromise = null;
+      throw err;
     });
   }
   return sqlModulePromise;
@@ -236,7 +266,10 @@ async function getDb(): Promise<Database> {
         await persistDb(db);
       }
       return db;
-    })();
+    })().catch((err) => {
+      dbPromise = null;
+      throw err;
+    });
   }
   return dbPromise;
 }
