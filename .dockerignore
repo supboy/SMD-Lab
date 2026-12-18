@@ -9,3 +9,4 @@ smd_web_data
 *.apk
 .env
 *.log
+firmware

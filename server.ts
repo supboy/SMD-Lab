@@ -173,8 +173,77 @@ async function createServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '15mb' }));
 
+  const SYNC_TOKEN = (process.env.SYNC_TOKEN || '').trim();
+  const applySyncCors = (res: Response) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  };
+  const isSyncAuthorized = (req: Request): boolean => {
+    if (!SYNC_TOKEN) return true;
+    return req.headers.authorization === `Bearer ${SYNC_TOKEN}`;
+  };
+
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, storage: 'sqlite', version: SERVER_APP_VERSION });
+  });
+
+  // Mobile APK / LAN client direct NAS sync endpoints (port 3000 unified server)
+  app.options('/health', (_req, res) => {
+    applySyncCors(res);
+    res.sendStatus(204);
+  });
+
+  app.get('/health', (req, res) => {
+    applySyncCors(res);
+    if (!isSyncAuthorized(req)) {
+      res.status(401).json({ ok: false, error: 'Unauthorized: SYNC_TOKEN 不匹配' });
+      return;
+    }
+    res.json({
+      ok: true,
+      service: 'smd-lab-web',
+      storage: 'sqlite',
+      version: SERVER_APP_VERSION,
+    });
+  });
+
+  app.options('/sync', (_req, res) => {
+    applySyncCors(res);
+    res.sendStatus(204);
+  });
+
+  app.post('/sync', (req, res) => {
+    applySyncCors(res);
+    if (!isSyncAuthorized(req)) {
+      res.status(401).json({ ok: false, error: 'Unauthorized: SYNC_TOKEN 不匹配' });
+      return;
+    }
+    try {
+      const { direction, snapshot } = (req.body || {}) as {
+        direction?: 'merge' | 'push' | 'pull';
+        snapshot?: SyncSnapshot;
+      };
+      const mode = direction === 'push' || direction === 'pull' ? direction : 'merge';
+
+      if (mode === 'push') {
+        if (!snapshot || !Array.isArray(snapshot.components)) {
+          res.status(400).json({ ok: false, error: '同步快照格式无效。' });
+          return;
+        }
+        applySyncSnapshot(snapshot, 'replace');
+      } else if (mode === 'merge' && snapshot && Array.isArray(snapshot.components)) {
+        applySyncSnapshot(snapshot, 'merge');
+      }
+
+      const latest = exportFullSnapshot();
+      res.json({ ok: true, snapshot: latest });
+    } catch (err) {
+      res.status(400).json({
+        ok: false,
+        error: err instanceof Error ? err.message : 'NAS 同步处理失败',
+      });
+    }
   });
 
   // --- Components CRUD ---
@@ -700,6 +769,16 @@ async function createServer() {
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
+      const ct = (resp.headers.get('content-type') || '').toLowerCase();
+      if (resp.ok && !ct.includes('application/json')) {
+        res.json({
+          ok: false,
+          online: false,
+          latencyMs: Date.now() - startedAt,
+          message: '目标地址返回网页而非同步 API（请更新 NAS 镜像或检查端口/路径）',
+        });
+        return;
+      }
       res.json({
         ok: resp.ok,
         online: resp.ok,

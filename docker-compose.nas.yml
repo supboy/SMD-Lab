@@ -12,6 +12,8 @@ services:
     environment:
       - NODE_ENV=production
       - SQLITE_DB_PATH=/app/data/smd_inventory.db
+      # 如需对手机同步接口加访问令牌，可取消下一行注释并与手机端保持一致（不设置则免密直连）：
+      # - SYNC_TOKEN=change-this-secret-token
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
 

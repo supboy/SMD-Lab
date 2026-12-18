@@ -179,6 +179,7 @@ function LabWorkspace() {
 
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [activeLitBin, setActiveLitBin] = useState<string | null>(null);
+  const litItemsRef = useRef<Map<string, ComponentItem>>(new Map());
   const [nasLiveStatus, setNasLiveStatus] = useState<NasLiveStatus>('unconfigured');
   const [nasLiveMessage, setNasLiveMessage] = useState<string>('');
   const [esp32LiveStatus, setEsp32LiveStatus] = useState<Esp32LiveStatus>('unconfigured');
@@ -1000,7 +1001,8 @@ function LabWorkspace() {
   const handleLocateComponent = async (
     item: ComponentItem,
     mode: 'on' | 'off',
-    colorOverride?: string
+    colorOverride?: string,
+    options?: { keepPreviousLit?: boolean }
   ) => {
     if (!esp32Config.endpointUrl.trim()) {
       showToast('error', '尚未配置 ESP32 接口地址，已为您打开灯光设置。');
@@ -1011,6 +1013,31 @@ function LabWorkspace() {
     const colorHex = colorOverride || esp32Config.defaultColorHex;
     setDispatchingId(item.id);
     try {
+      const closedBins: string[] = [];
+      if (mode === 'on' && !options?.keepPreviousLit) {
+        const prevItems = Array.from(litItemsRef.current.values()).filter(
+          (prev) => prev.binCode !== item.binCode
+        );
+        for (const prevItem of prevItems) {
+          try {
+            const offCtx = buildComponentContext(prevItem, 'off', '#000000', 0);
+            await dispatchEsp32Locator(esp32Config, offCtx);
+          } catch {
+            // 忽略关闭前灯时的瞬时异常，确保继续点亮当前目标货位
+          }
+          litItemsRef.current.delete(prevItem.binCode);
+          closedBins.push(prevItem.binCode);
+        }
+        if (closedBins.length > 0) {
+          setActiveLitBin(litItemsRef.current.has(item.binCode) ? item.binCode : null);
+          addSystemLog(
+            'info',
+            'esp32',
+            `切换查找，自动熄灭上一货位 ${closedBins.join('、')}`
+          );
+        }
+      }
+
       const ctx = buildComponentContext(item, mode, colorHex, esp32Config.durationSec);
       const res = await dispatchEsp32Locator(esp32Config, ctx);
 
@@ -1033,17 +1060,30 @@ function LabWorkspace() {
         showToast('error', `货位 ${item.binCode} 呼叫失败：${res.message}`);
       } else {
         setEsp32LiveStatus('online');
-        setActiveLitBin(mode === 'on' ? item.binCode : null);
+        if (mode === 'on') {
+          litItemsRef.current.set(item.binCode, item);
+          setActiveLitBin(item.binCode);
+        } else {
+          litItemsRef.current.delete(item.binCode);
+          const remaining = Array.from(litItemsRef.current.keys());
+          setActiveLitBin(remaining.length > 0 ? remaining[remaining.length - 1] : null);
+        }
         addSystemLog(
           'success',
           'esp32',
           mode === 'on' ? `点亮货位 ${item.binCode}` : `熄灭货位 ${item.binCode}`,
           `${item.value} · ${res.latencyMs}ms`
         );
+        const autoClosedHint =
+          mode === 'on' && closedBins.length > 0
+            ? closedBins.length === 1
+              ? `（已自动熄灭 ${closedBins[0]}）`
+              : `（已自动熄灭前 ${closedBins.length} 个货位）`
+            : '';
         showToast(
           'success',
           mode === 'on'
-            ? `已点亮货位 ${item.binCode} RGB 指示灯`
+            ? `已点亮货位 ${item.binCode} RGB 指示灯${autoClosedHint}`
             : `已熄灭货位 ${item.binCode} 指示灯`
         );
       }
@@ -1258,7 +1298,7 @@ function LabWorkspace() {
               inventory={components}
               dispatchingId={dispatchingId}
               activeLitBin={activeLitBin}
-              onLocateOn={(item, color) => handleLocateComponent(item, 'on', color)}
+              onLocateOn={(item, color, options) => handleLocateComponent(item, 'on', color, options)}
               onLocateOff={(item) => handleLocateComponent(item, 'off')}
               onDeductStock={async (item, qtyToDeduct, reason) => {
                 const nextQty = Math.max(0, item.quantity - qtyToDeduct);

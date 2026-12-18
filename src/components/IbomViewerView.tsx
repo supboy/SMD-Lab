@@ -46,7 +46,11 @@ interface IbomViewerViewProps {
   inventory: ComponentItem[];
   dispatchingId: string | null;
   activeLitBin: string | null;
-  onLocateOn: (item: ComponentItem, colorOverride?: string) => Promise<void>;
+  onLocateOn: (
+    item: ComponentItem,
+    colorOverride?: string,
+    options?: { keepPreviousLit?: boolean }
+  ) => Promise<void>;
   onLocateOff: (item: ComponentItem) => Promise<void>;
   onDeductStock: (
     item: ComponentItem,
@@ -404,7 +408,7 @@ export function IbomViewerView({
     try {
       for (const item of uniqueItems) {
         if (batchCancelRef.current) break;
-        await onLocateOn(item);
+        await onLocateOn(item, undefined, { keepPreviousLit: true });
         await new Promise((r) => setTimeout(r, 140));
       }
       if (!batchCancelRef.current) {

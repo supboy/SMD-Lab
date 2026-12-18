@@ -129,6 +129,14 @@ export async function probeNasConnection(
       signal: controller.signal,
     });
     clearTimeout(timer);
+    const ct = (resp.headers.get('content-type') || '').toLowerCase();
+    if (resp.ok && !ct.includes('application/json')) {
+      return {
+        online: false,
+        latencyMs: Math.round(performance.now() - startedAt),
+        message: 'NAS 服务端未开启 /sync 接口（请升级 NAS Docker 镜像后重试）',
+      };
+    }
     return {
       online: resp.ok,
       latencyMs: Math.round(performance.now() - startedAt),

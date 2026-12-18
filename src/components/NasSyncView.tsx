@@ -351,7 +351,7 @@ export function NasSyncView({
                 NAS SQLite 同步服务（Docker API）
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                在 NAS 运行轻量 SQLite 同步容器，通过 REST API 实时合并元件与图片。
+                直接填写 NAS Web 容器地址（如 `http://NAS_IP:3000`）或独立 3800 同步容器，实时合并元件、配置与图片。
               </p>
             </button>
           </div>
@@ -407,7 +407,7 @@ export function NasSyncView({
                 placeholder={
                   syncProtocol === 'webdav'
                     ? 'https://my-nas.synology.me:5006/smd-lab'
-                    : 'https://my-nas.example.com:3800'
+                    : 'http://192.168.1.100:3000'
                 }
                 className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm font-mono-tabular text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
               />
@@ -446,13 +446,21 @@ export function NasSyncView({
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
                 {syncProtocol === 'webdav'
                   ? `WebDAV 密码${nasConfig.hasSecret ? '（已安全保存，留空保持不变）' : ''}`
-                  : `同步访问令牌 Token${nasConfig.hasSecret ? '（已安全保存，留空保持不变）' : ''}`}
+                  : `同步访问令牌 Token（可选，NAS 未设 SYNC_TOKEN 时留空）${nasConfig.hasSecret ? '（已保存）' : ''}`}
               </label>
               <input
                 type="password"
                 value={secretInput}
                 onChange={(e) => setSecretInput(e.target.value)}
-                placeholder={nasConfig.hasSecret ? '••••••••（如需修改请输入新密码/Token）' : '输入密码或 Token'}
+                placeholder={
+                  syncProtocol === 'webdav'
+                    ? nasConfig.hasSecret
+                      ? '••••••••（如需修改请输入新密码）'
+                      : '输入 WebDAV 密码'
+                    : nasConfig.hasSecret
+                      ? '••••••••（如需修改请输入新 Token）'
+                      : '若 NAS Docker 未配置 SYNC_TOKEN 环境变量则留空'
+                }
                 className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
               />
             </div>

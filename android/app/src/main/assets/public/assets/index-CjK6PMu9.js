@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-C2aUic_f.js","assets/ort.bundle.min-DktliL64.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-CPOegZAa.js","assets/ort.bundle.min-CyytXK8w.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -20174,7 +20174,7 @@ function IbomViewerView({ inventory, dispatchingId, activeLitBin, onLocateOn, on
 		try {
 			for (const item of uniqueItems) {
 				if (batchCancelRef.current) break;
-				await onLocateOn(item);
+				await onLocateOn(item, void 0, { keepPreviousLit: true });
 				await new Promise((r) => setTimeout(r, 140));
 			}
 			if (!batchCancelRef.current) onToast("success", `已完成 ${uniqueItems.length} 个匹配货位的亮灯指令下发`);
@@ -22182,6 +22182,12 @@ async function probeNasConnection(config, options) {
 			signal: controller.signal
 		});
 		clearTimeout(timer);
+		const ct = (resp.headers.get("content-type") || "").toLowerCase();
+		if (resp.ok && !ct.includes("application/json")) return {
+			online: false,
+			latencyMs: Math.round(performance.now() - startedAt),
+			message: "NAS 服务端未开启 /sync 接口（请升级 NAS Docker 镜像后重试）"
+		};
 		return {
 			online: resp.ok,
 			latencyMs: Math.round(performance.now() - startedAt),
@@ -22612,7 +22618,7 @@ function NasSyncView({ nasConfig, nasLiveStatus = "unconfigured", nasLiveMessage
 								children: "NAS SQLite 同步服务（Docker API）"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: "text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed",
-								children: "在 NAS 运行轻量 SQLite 同步容器，通过 REST API 实时合并元件与图片。"
+								children: "直接填写 NAS Web 容器地址（如 `http://NAS_IP:3000`）或独立 3800 同步容器，实时合并元件、配置与图片。"
 							})]
 						})]
 					}),
@@ -22649,7 +22655,7 @@ function NasSyncView({ nasConfig, nasLiveStatus = "unconfigured", nasLiveMessage
 									type: "url",
 									value: nasUrl,
 									onChange: (e) => setNasUrl(e.target.value),
-									placeholder: syncProtocol === "webdav" ? "https://my-nas.synology.me:5006/smd-lab" : "https://my-nas.example.com:3800",
+									placeholder: syncProtocol === "webdav" ? "https://my-nas.synology.me:5006/smd-lab" : "http://192.168.1.100:3000",
 									className: "w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm font-mono-tabular text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
 								})]
 							}),
@@ -22682,12 +22688,12 @@ function NasSyncView({ nasConfig, nasLiveStatus = "unconfigured", nasLiveMessage
 								className: "sm:col-span-2 space-y-1.5",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 									className: "text-xs font-medium text-slate-700 dark:text-slate-300",
-									children: syncProtocol === "webdav" ? `WebDAV 密码${nasConfig.hasSecret ? "（已安全保存，留空保持不变）" : ""}` : `同步访问令牌 Token${nasConfig.hasSecret ? "（已安全保存，留空保持不变）" : ""}`
+									children: syncProtocol === "webdav" ? `WebDAV 密码${nasConfig.hasSecret ? "（已安全保存，留空保持不变）" : ""}` : `同步访问令牌 Token（可选，NAS 未设 SYNC_TOKEN 时留空）${nasConfig.hasSecret ? "（已保存）" : ""}`
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									type: "password",
 									value: secretInput,
 									onChange: (e) => setSecretInput(e.target.value),
-									placeholder: nasConfig.hasSecret ? "••••••••（如需修改请输入新密码/Token）" : "输入密码或 Token",
+									placeholder: syncProtocol === "webdav" ? nasConfig.hasSecret ? "••••••••（如需修改请输入新密码）" : "输入 WebDAV 密码" : nasConfig.hasSecret ? "••••••••（如需修改请输入新 Token）" : "若 NAS Docker 未配置 SYNC_TOKEN 环境变量则留空",
 									className: "w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
 								})]
 							})
@@ -24832,7 +24838,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-DktliL64.js"), []), __vitePreload(() => import("./build-C2aUic_f.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-CyytXK8w.js"), []), __vitePreload(() => import("./build-CPOegZAa.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -27988,6 +27994,7 @@ function LabWorkspace() {
 	const [csvImportOpen, setCsvImportOpen] = (0, import_react.useState)(false);
 	const [dispatchingId, setDispatchingId] = (0, import_react.useState)(null);
 	const [activeLitBin, setActiveLitBin] = (0, import_react.useState)(null);
+	const litItemsRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
 	const [nasLiveStatus, setNasLiveStatus] = (0, import_react.useState)("unconfigured");
 	const [nasLiveMessage, setNasLiveMessage] = (0, import_react.useState)("");
 	const [esp32LiveStatus, setEsp32LiveStatus] = (0, import_react.useState)("unconfigured");
@@ -28647,7 +28654,7 @@ function LabWorkspace() {
 		addSystemLog("info", "esp32", "已保存 ESP32 灯光设置", saved.endpointUrl || "未填写地址");
 		scheduleRealtimeNasSync("更新 ESP32 设置");
 	};
-	const handleLocateComponent = async (item, mode, colorOverride) => {
+	const handleLocateComponent = async (item, mode, colorOverride, options) => {
 		if (!esp32Config.endpointUrl.trim()) {
 			showToast("error", "尚未配置 ESP32 接口地址，已为您打开灯光设置。");
 			openSettingsModal("esp32");
@@ -28656,6 +28663,22 @@ function LabWorkspace() {
 		const colorHex = colorOverride || esp32Config.defaultColorHex;
 		setDispatchingId(item.id);
 		try {
+			const closedBins = [];
+			if (mode === "on" && !options?.keepPreviousLit) {
+				const prevItems = Array.from(litItemsRef.current.values()).filter((prev) => prev.binCode !== item.binCode);
+				for (const prevItem of prevItems) {
+					try {
+						const offCtx = buildComponentContext(prevItem, "off", "#000000", 0);
+						await dispatchEsp32Locator(esp32Config, offCtx);
+					} catch {}
+					litItemsRef.current.delete(prevItem.binCode);
+					closedBins.push(prevItem.binCode);
+				}
+				if (closedBins.length > 0) {
+					setActiveLitBin(litItemsRef.current.has(item.binCode) ? item.binCode : null);
+					addSystemLog("info", "esp32", `切换查找，自动熄灭上一货位 ${closedBins.join("、")}`);
+				}
+			}
 			const ctx = buildComponentContext(item, mode, colorHex, esp32Config.durationSec);
 			const res = await dispatchEsp32Locator(esp32Config, ctx);
 			const savedLog = await apiAddDispatchLog({
@@ -28676,9 +28699,17 @@ function LabWorkspace() {
 				showToast("error", `货位 ${item.binCode} 呼叫失败：${res.message}`);
 			} else {
 				setEsp32LiveStatus("online");
-				setActiveLitBin(mode === "on" ? item.binCode : null);
+				if (mode === "on") {
+					litItemsRef.current.set(item.binCode, item);
+					setActiveLitBin(item.binCode);
+				} else {
+					litItemsRef.current.delete(item.binCode);
+					const remaining = Array.from(litItemsRef.current.keys());
+					setActiveLitBin(remaining.length > 0 ? remaining[remaining.length - 1] : null);
+				}
 				addSystemLog("success", "esp32", mode === "on" ? `点亮货位 ${item.binCode}` : `熄灭货位 ${item.binCode}`, `${item.value} · ${res.latencyMs}ms`);
-				showToast("success", mode === "on" ? `已点亮货位 ${item.binCode} RGB 指示灯` : `已熄灭货位 ${item.binCode} 指示灯`);
+				const autoClosedHint = mode === "on" && closedBins.length > 0 ? closedBins.length === 1 ? `（已自动熄灭 ${closedBins[0]}）` : `（已自动熄灭前 ${closedBins.length} 个货位）` : "";
+				showToast("success", mode === "on" ? `已点亮货位 ${item.binCode} RGB 指示灯${autoClosedHint}` : `已熄灭货位 ${item.binCode} 指示灯`);
 			}
 		} finally {
 			setDispatchingId(null);
@@ -28849,7 +28880,7 @@ function LabWorkspace() {
 							inventory: components,
 							dispatchingId,
 							activeLitBin,
-							onLocateOn: (item, color) => handleLocateComponent(item, "on", color),
+							onLocateOn: (item, color, options) => handleLocateComponent(item, "on", color, options),
 							onLocateOff: (item) => handleLocateComponent(item, "off"),
 							onDeductStock: async (item, qtyToDeduct, reason) => {
 								const nextQty = Math.max(0, item.quantity - qtyToDeduct);
