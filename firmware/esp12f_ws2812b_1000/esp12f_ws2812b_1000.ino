@@ -33,7 +33,7 @@
 #include <NeoPixelBus.h>
 
 // ===================== 用户配置区 =====================
-#define FW_VERSION        "1.1.0"
+#define FW_VERSION        "1.1.1"
 
 // 1. Wi-Fi 无线网络配置
 const char* WIFI_SSID     = "PDCN";
@@ -48,6 +48,7 @@ const char* OTA_PASS      = "smdlab123";          // 网页 /update 与 ArduinoO
 constexpr uint16_t LED_COUNT      = 1000;         // 总灯珠数量（对应 A0001 ~ A1000）
 constexpr uint8_t  MAX_BRIGHTNESS = 128;          // 全局亮度上限 (0~255)，128 约 50% 功耗更安全
 constexpr uint16_t MAX_LIT_LEDS   = 80;           // 同时亮灯数量软上限，防止电源过载（0 表示不限制）
+constexpr bool     STARTUP_CHASE_ENABLED = true;  // 开机启动后是否自动跑一遍三色流水灯自检
 
 // 4. 默认启用 GPIO2 (D4 / UART1 硬件驱动)；若改接 GPIO3 (RX / I2S DMA) 可注释下一行
 #define USE_UART1_GPIO2
@@ -251,14 +252,28 @@ void updateChaseTest(unsigned long now) {
 }
 
 void startupSelfTest() {
-  // 开机快速呼吸指示：首尾灯闪绿一下，确认灯带与电源正常
-  strip.ClearTo(RgbColor(0, 0, 0));
-  strip.SetPixelColor(0, RgbColor(0, scaleChannel(180), scaleChannel(140)));
-  strip.SetPixelColor(LED_COUNT - 1, RgbColor(0, scaleChannel(180), scaleChannel(140)));
-  strip.Show();
-  delay(350);
   strip.ClearTo(RgbColor(0, 0, 0));
   strip.Show();
+
+  if (STARTUP_CHASE_ENABLED) {
+    // 开机自动跑一遍三色（红/绿/蓝）流水灯自检（约 7 秒，覆盖全部 1000 颗灯珠）
+    Serial.println("[BOOT] Running startup RGB chase self-test...");
+    startChaseTest(LED_COUNT, chaseStep);
+    while (chaseActive) {
+      updateChaseTest(millis());
+      yield();
+      delay(2);
+    }
+    Serial.println("[BOOT] Startup RGB chase self-test done");
+  } else {
+    // 快速首尾闪绿指示
+    strip.SetPixelColor(0, RgbColor(0, scaleChannel(180), scaleChannel(140)));
+    strip.SetPixelColor(LED_COUNT - 1, RgbColor(0, scaleChannel(180), scaleChannel(140)));
+    strip.Show();
+    delay(350);
+    strip.ClearTo(RgbColor(0, 0, 0));
+    strip.Show();
+  }
 }
 
 // -------------------- HTTP 接口处理 --------------------
