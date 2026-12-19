@@ -11,6 +11,8 @@ import {
   Sparkles,
   AlertTriangle,
   Camera,
+  Waves,
+  Square,
 } from 'lucide-react';
 import type { ComponentItem, StockAction } from '../types/inventory';
 import {
@@ -26,8 +28,10 @@ interface InventoryViewProps {
   allPackages: string[];
   dispatchingId: string | null;
   activeLitBin: string | null;
+  chaseTesting?: boolean;
   onLocateOn: (item: ComponentItem) => Promise<void>;
   onLocateOff: (item: ComponentItem) => Promise<void>;
+  onTestRgbChase?: () => Promise<void>;
   onOpenDetail: (item: ComponentItem) => void;
   onOpenStock: (item: ComponentItem, action: StockAction) => void;
   onOpenCreate: () => void;
@@ -44,8 +48,10 @@ export function InventoryView({
   allPackages,
   dispatchingId,
   activeLitBin,
+  chaseTesting = false,
   onLocateOn,
   onLocateOff,
+  onTestRgbChase,
   onOpenDetail,
   onOpenStock,
   onOpenCreate,
@@ -187,6 +193,31 @@ export function InventoryView({
               <AlertTriangle className="w-3.5 h-3.5" />
               <span>仅看低库存</span>
             </button>
+
+            {onTestRgbChase && (
+              <button
+                type="button"
+                onClick={() => void onTestRgbChase()}
+                title="调用 ESP32 RGB 接口跑三色流水灯检测灯带是否正常"
+                className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  chaseTesting
+                    ? 'bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300'
+                    : 'bg-slate-50 dark:bg-[#0B1117] border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192434]'
+                }`}
+              >
+                {chaseTesting ? (
+                  <>
+                    <Square className="w-3.5 h-3.5 fill-current" />
+                    <span>停止流水灯</span>
+                  </>
+                ) : (
+                  <>
+                    <Waves className="w-3.5 h-3.5 text-accent" />
+                    <span>检测 RGB</span>
+                  </>
+                )}
+              </button>
+            )}
 
             <button
               type="button"

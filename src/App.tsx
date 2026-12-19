@@ -71,8 +71,10 @@ import {
 import { exportComponentsToCsv, type ParsedCsvRow } from './utils/csv';
 import {
   buildComponentContext,
+  dispatchEsp32ChaseTest,
   dispatchEsp32Locator,
   probeEsp32Connection,
+  runEsp32FallbackChase,
 } from './utils/esp32Dispatch';
 import {
   executeNasSync,
@@ -179,7 +181,11 @@ function LabWorkspace() {
 
   const [dispatchingId, setDispatchingId] = useState<string | null>(null);
   const [activeLitBin, setActiveLitBin] = useState<string | null>(null);
+  const [chaseTesting, setChaseTesting] = useState(false);
   const litItemsRef = useRef<Map<string, ComponentItem>>(new Map());
+  const chaseAbortRef = useRef<AbortController | null>(null);
+  const chaseModeRef = useRef<'hardware' | 'fallback' | null>(null);
+  const chaseAutoResetTimerRef = useRef<number | null>(null);
   const [nasLiveStatus, setNasLiveStatus] = useState<NasLiveStatus>('unconfigured');
   const [nasLiveMessage, setNasLiveMessage] = useState<string>('');
   const [esp32LiveStatus, setEsp32LiveStatus] = useState<Esp32LiveStatus>('unconfigured');
@@ -1141,6 +1147,141 @@ function LabWorkspace() {
     }
   };
 
+  const handleTestRgbChase = useCallback(
+    async (draftConfig?: Esp32Config) => {
+      const targetConfig = draftConfig ?? esp32Config;
+
+      // 若正在运行流水灯自检，点击则立即停止
+      if (chaseTesting) {
+        if (chaseAutoResetTimerRef.current !== null) {
+          window.clearTimeout(chaseAutoResetTimerRef.current);
+          chaseAutoResetTimerRef.current = null;
+        }
+        if (chaseModeRef.current === 'fallback') {
+          chaseAbortRef.current?.abort();
+          chaseAbortRef.current = null;
+          setChaseTesting(false);
+          chaseModeRef.current = null;
+          return;
+        }
+        try {
+          await dispatchEsp32ChaseTest(targetConfig, { action: 'stop' });
+        } catch {
+          // ignore
+        }
+        setChaseTesting(false);
+        chaseModeRef.current = null;
+        addSystemLog('info', 'esp32', '已手动停止 RGB 流水灯自检');
+        showToast('success', '已发送停止流水灯指令');
+        return;
+      }
+
+      if (!targetConfig.endpointUrl.trim()) {
+        showToast('error', '尚未配置 ESP32 接口地址，已为您打开灯光设置。');
+        openSettingsModal('esp32');
+        return;
+      }
+
+      litItemsRef.current.clear();
+      setActiveLitBin(null);
+      setChaseTesting(true);
+      chaseModeRef.current = 'hardware';
+
+      const res = await dispatchEsp32ChaseTest(targetConfig, {
+        action: 'start',
+        count: 1000,
+        step: 5,
+      });
+
+      // 旧版固件未包含 /api/test（返回 404）时，自动降级为前端 /api/led 兼容三色流水灯
+      if (res.status === 'error' && res.httpStatus === 404) {
+        chaseModeRef.current = 'fallback';
+        const abortCtrl = new AbortController();
+        chaseAbortRef.current = abortCtrl;
+        addSystemLog('warn', 'esp32', 'ESP32 固件暂未提供 /api/test，切换为兼容流水灯自检');
+        showToast('success', '正在跑前 12 位兼容 R/G/B 流水灯（升级固件至 v1.1.0 可跑全 1000 灯）');
+
+        const existingBins = Array.from(new Set(components.map((c) => c.binCode))).sort();
+        const fallbackRes = await runEsp32FallbackChase(targetConfig, existingBins, {
+          signal: abortCtrl.signal,
+          stepMs: 220,
+        });
+
+        chaseAbortRef.current = null;
+        chaseModeRef.current = null;
+        setChaseTesting(false);
+
+        const savedLog = await apiAddDispatchLog({
+          componentId: '',
+          binCode: 'CHASE',
+          actionMode: 'test',
+          dispatchMode: targetConfig.dispatchMode,
+          colorHex: '#14B8A6',
+          status: fallbackRes.status,
+          httpStatus: fallbackRes.httpStatus,
+          latencyMs: fallbackRes.latencyMs,
+          message: fallbackRes.message.slice(0, 400),
+        });
+        setDispatchLogs((prev) => [savedLog, ...prev].slice(0, 50));
+
+        if (fallbackRes.status === 'error') {
+          setEsp32LiveStatus('offline');
+          addSystemLog('error', 'esp32', 'RGB 流水灯自检失败', fallbackRes.message);
+          showToast('error', `流水灯检测失败：${fallbackRes.message}`);
+        } else {
+          setEsp32LiveStatus('online');
+          addSystemLog('success', 'esp32', 'RGB 兼容流水灯自检完成', fallbackRes.message);
+          showToast('success', fallbackRes.message);
+        }
+        return;
+      }
+
+      const savedLog = await apiAddDispatchLog({
+        componentId: '',
+        binCode: 'CHASE',
+        actionMode: 'test',
+        dispatchMode: targetConfig.dispatchMode,
+        colorHex: '#14B8A6',
+        status: res.status,
+        httpStatus: res.httpStatus,
+        latencyMs: res.latencyMs,
+        message: res.message.slice(0, 400),
+      });
+      setDispatchLogs((prev) => [savedLog, ...prev].slice(0, 50));
+
+      if (res.status === 'error') {
+        setChaseTesting(false);
+        chaseModeRef.current = null;
+        setEsp32LiveStatus('offline');
+        addSystemLog('error', 'esp32', 'ESP32 RGB 流水灯自检失败', res.message);
+        showToast('error', `流水灯检测失败：${res.message}`);
+      } else {
+        setEsp32LiveStatus('online');
+        addSystemLog('success', 'esp32', '已启动 ESP32 RGB 流水灯自检', `${res.latencyMs}ms`);
+        showToast('success', `已启动 RGB 流水灯自检，请观察红/绿/蓝依次跑马（${res.latencyMs}ms）`);
+        if (chaseAutoResetTimerRef.current !== null) {
+          window.clearTimeout(chaseAutoResetTimerRef.current);
+        }
+        // 约 8.5 秒后自动复位按钮状态（与固件 1000 灯跑完耗时匹配）
+        chaseAutoResetTimerRef.current = window.setTimeout(() => {
+          setChaseTesting(false);
+          chaseModeRef.current = null;
+          chaseAutoResetTimerRef.current = null;
+        }, 8500);
+      }
+    },
+    [chaseTesting, components, esp32Config, showToast]
+  );
+
+  useEffect(() => {
+    return () => {
+      chaseAbortRef.current?.abort();
+      if (chaseAutoResetTimerRef.current !== null) {
+        window.clearTimeout(chaseAutoResetTimerRef.current);
+      }
+    };
+  }, []);
+
   const pageMeta = PAGE_TITLES[activeTab];
 
   return (
@@ -1274,8 +1415,10 @@ function LabWorkspace() {
               allPackages={allPackages}
               dispatchingId={dispatchingId}
               activeLitBin={activeLitBin}
+              chaseTesting={chaseTesting}
               onLocateOn={(item) => handleLocateComponent(item, 'on')}
               onLocateOff={(item) => handleLocateComponent(item, 'off')}
+              onTestRgbChase={() => handleTestRgbChase()}
               onOpenDetail={handleOpenDetail}
               onOpenStock={(item, action) => {
                 setStockInitialAction(action);
@@ -1354,8 +1497,10 @@ function LabWorkspace() {
         onRemoveTolerance={handleRemoveCustomTolerance}
         esp32Config={esp32Config}
         dispatchLogs={dispatchLogs}
+        chaseTesting={chaseTesting}
         onSaveEsp32Config={handleSaveEsp32Config}
         onTestEsp32Dispatch={handleTestDispatch}
+        onTestRgbChase={handleTestRgbChase}
         nasConfig={nasConfig}
         nasLiveStatus={nasLiveStatus}
         nasLiveMessage={nasLiveMessage}

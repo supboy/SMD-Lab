@@ -1,5 +1,5 @@
-import { r as __toESM, t as __commonJSMin } from "./index-CjK6PMu9.js";
-import { InferenceSession as Yf } from "./ort.bundle.min-CyytXK8w.js";
+import { r as __toESM, t as __commonJSMin } from "./index-BsoIaQ2n.js";
+import { InferenceSession as Yf } from "./ort.bundle.min-ioj-dj6Q.js";
 // node_modules/tiny-invariant/dist/esm/tiny-invariant.js
 var prefix = "Invariant failed";
 function invariant(condition, message) {

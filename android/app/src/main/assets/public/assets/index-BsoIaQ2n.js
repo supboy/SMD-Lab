@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-CPOegZAa.js","assets/ort.bundle.min-CyytXK8w.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-mKhFp1ON.js","assets/ort.bundle.min-ioj-dj6Q.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -12647,6 +12647,20 @@ var Sparkles = createLucideIcon("sparkles", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Square = createLucideIcon("square", [["rect", {
+	width: "18",
+	height: "18",
+	x: "3",
+	y: "3",
+	rx: "2",
+	key: "afitv7"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Sun = createLucideIcon("sun", [
 	["circle", {
 		cx: "12",
@@ -12783,6 +12797,26 @@ var Upload = createLucideIcon("upload", [
 	["path", {
 		d: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4",
 		key: "ih7n3h"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Waves = createLucideIcon("waves", [
+	["path", {
+		d: "M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1",
+		key: "knzxuh"
+	}],
+	["path", {
+		d: "M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1",
+		key: "2jd2cc"
+	}],
+	["path", {
+		d: "M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1",
+		key: "rd2r6e"
 	}]
 ]);
 /**
@@ -18263,7 +18297,7 @@ function matchComponentWithConversion(item, query) {
 	};
 }
 // src/components/InventoryView.tsx
-function InventoryView({ items, loading, allTypes, allPackages, dispatchingId, activeLitBin, onLocateOn, onLocateOff, onOpenDetail, onOpenStock, onOpenCreate, onOpenOcrScan, onOpenImportCsv, onExportCsv, onSeedSamples }) {
+function InventoryView({ items, loading, allTypes, allPackages, dispatchingId, activeLitBin, chaseTesting = false, onLocateOn, onLocateOff, onTestRgbChase, onOpenDetail, onOpenStock, onOpenCreate, onOpenOcrScan, onOpenImportCsv, onExportCsv, onSeedSamples }) {
 	const [search, setSearch] = (0, import_react.useState)("");
 	const [typeFilter, setTypeFilter] = (0, import_react.useState)("ALL");
 	const [pkgFilter, setPkgFilter] = (0, import_react.useState)("ALL");
@@ -18405,6 +18439,13 @@ function InventoryView({ items, loading, allTypes, allPackages, dispatchingId, a
 									onClick: () => setLowStockOnly((v) => !v),
 									className: `min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${lowStockOnly ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300" : "bg-slate-50 dark:bg-[#0B1117] border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#192434]"}`,
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "仅看低库存" })]
+								}),
+								onTestRgbChase && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => void onTestRgbChase(),
+									title: "调用 ESP32 RGB 接口跑三色流水灯检测灯带是否正常",
+									className: `min-h-[40px] inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${chaseTesting ? "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300" : "bg-slate-50 dark:bg-[#0B1117] border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#192434]"}`,
+									children: chaseTesting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-3.5 h-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "停止流水灯" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Waves, { className: "w-3.5 h-3.5 text-accent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "检测 RGB" })] })
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 									type: "button",
@@ -21549,6 +21590,216 @@ async function blinkEsp32Locator(config, baseCtx, options) {
 	});
 	return lastResult;
 }
+/**
+* 解析自定义的 ESP32 请求头 JSON
+*/
+function parseCustomHeaders(customHeadersJson) {
+	const parsedHeaders = {};
+	if (!customHeadersJson.trim()) return parsedHeaders;
+	try {
+		const h = JSON.parse(customHeadersJson);
+		if (h && typeof h === "object" && !Array.isArray(h)) {
+			for (const [k, v] of Object.entries(h)) if (typeof v === "string") parsedHeaders[k] = v;
+		}
+	} catch {}
+	return parsedHeaders;
+}
+/**
+* 调用 ESP32 / ESP-12F 固件内置的 /api/test 接口启动或停止 1000 灯 RGB 三色流水灯自检
+*/
+async function dispatchEsp32ChaseTest(config, options) {
+	const rawUrl = config.endpointUrl.trim();
+	if (!rawUrl) return {
+		status: "error",
+		httpStatus: 0,
+		latencyMs: 0,
+		message: "请先在「系统设置 → ESP32 灯光」中填写控制器接口 URL。"
+	};
+	let parsedUrl;
+	try {
+		parsedUrl = new URL(rawUrl);
+	} catch {
+		return {
+			status: "error",
+			httpStatus: 0,
+			latencyMs: 0,
+			message: "ESP32 接口 URL 格式无效，需包含 http:// 或 https://。"
+		};
+	}
+	const action = options?.action ?? "start";
+	const count = options?.count ?? 1e3;
+	const step = options?.step ?? 5;
+	const baseTestUrl = `${parsedUrl.origin}/api/test`;
+	const payload = JSON.stringify({
+		action,
+		count,
+		step
+	});
+	const parsedHeaders = parseCustomHeaders(config.customHeadersJson);
+	let finalUrl = baseTestUrl;
+	if (config.method === "GET") {
+		const u = new URL(baseTestUrl);
+		u.searchParams.set("action", action);
+		u.searchParams.set("count", String(count));
+		u.searchParams.set("step", String(step));
+		finalUrl = u.toString();
+	}
+	if (config.dispatchMode === "proxy" && !isStandaloneLocalMode()) {
+		const resp = await fetch("/api/dispatch-bin", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				url: finalUrl,
+				method: config.method,
+				headers: parsedHeaders,
+				body: config.method === "GET" ? void 0 : payload
+			})
+		});
+		const data = await resp.json();
+		if (!resp.ok || !data.ok) return {
+			status: "error",
+			httpStatus: data.httpStatus ?? resp.status,
+			latencyMs: data.latencyMs ?? 0,
+			message: data.error || data.responsePreview || `接口返回状态 ${data.httpStatus ?? resp.status}`
+		};
+		return {
+			status: "success",
+			httpStatus: data.httpStatus ?? 200,
+			latencyMs: data.latencyMs ?? 0,
+			message: data.responsePreview || "已触发 RGB 流水灯自检"
+		};
+	}
+	const startedAt = performance.now();
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), 5e3);
+	try {
+		const reqHeaders = { ...parsedHeaders };
+		if (config.method !== "GET" && !Object.keys(reqHeaders).some((k) => k.toLowerCase() === "content-type")) reqHeaders["Content-Type"] = "application/json";
+		const resp = await fetch(finalUrl, {
+			method: config.method,
+			headers: reqHeaders,
+			body: config.method === "GET" ? void 0 : payload,
+			signal: controller.signal
+		});
+		clearTimeout(timer);
+		const latencyMs = Math.round(performance.now() - startedAt);
+		const preview = (await resp.text()).slice(0, 200);
+		if (!resp.ok) return {
+			status: "error",
+			httpStatus: resp.status,
+			latencyMs,
+			message: preview || `ESP32 返回 HTTP ${resp.status}`
+		};
+		return {
+			status: "success",
+			httpStatus: resp.status,
+			latencyMs,
+			message: preview || `HTTP ${resp.status} OK`
+		};
+	} catch (err) {
+		clearTimeout(timer);
+		if (err instanceof TypeError) try {
+			const opaqueStart = performance.now();
+			await fetch(finalUrl, {
+				method: config.method === "PUT" ? "POST" : config.method,
+				mode: "no-cors",
+				headers: config.method === "GET" ? void 0 : { "Content-Type": "text/plain" },
+				body: config.method === "GET" ? void 0 : payload
+			});
+			return {
+				status: "sent_opaque",
+				httpStatus: 0,
+				latencyMs: Math.round(performance.now() - opaqueStart),
+				message: "流水灯自检信号已以兼容模式发往 ESP32，请观察灯带变化。"
+			};
+		} catch {
+			return {
+				status: "error",
+				httpStatus: 0,
+				latencyMs: Math.round(performance.now() - startedAt),
+				message: "无法连接局域网 ESP32，请确认设备在线且与当前终端处于同一 Wi-Fi 下。"
+			};
+		}
+		return {
+			status: "error",
+			httpStatus: 0,
+			latencyMs: Math.round(performance.now() - startedAt),
+			message: err instanceof Error && err.name === "AbortError" ? "请求 ESP32 流水灯接口超时（5秒）" : err instanceof Error ? err.message : "局域网直连失败"
+		};
+	}
+}
+/**
+* 兼容旧版固件（无 /api/test 接口时）：通过常规 /api/led 依次点亮测试货位并循环 R/G/B 三色
+*/
+async function runEsp32FallbackChase(config, bins, options) {
+	const uniqueBins = Array.from(new Set(bins.filter((b) => b.trim().length > 0))).slice(0, 12);
+	const targetBins = uniqueBins.length >= 3 ? uniqueBins : Array.from({ length: 12 }, (_, idx) => `A${String(idx + 1).padStart(4, "0")}`);
+	const colors = [
+		"#EF4444",
+		"#10B981",
+		"#3B82F6"
+	];
+	const stepMs = options?.stepMs ?? 200;
+	const signal = options?.signal;
+	const startedAt = performance.now();
+	let prevBin = null;
+	let lastResult = {
+		status: "error",
+		httpStatus: 0,
+		latencyMs: 0,
+		message: "未执行流水灯测试"
+	};
+	for (let i = 0; i < targetBins.length; i++) {
+		if (signal?.aborted) break;
+		const binCode = targetBins[i];
+		const colorHex = colors[i % colors.length];
+		if (prevBin) await dispatchEsp32Locator(config, {
+			binCode: prevBin,
+			mode: "off",
+			colorHex: "#000000",
+			duration: 0,
+			type: "自检",
+			packageName: "-",
+			value: "RGB",
+			tolerance: "-",
+			partNumber: "TEST-CHASE",
+			quantity: 0
+		}).catch(() => {});
+		lastResult = await dispatchEsp32Locator(config, {
+			binCode,
+			mode: "on",
+			colorHex,
+			duration: 2,
+			type: "自检",
+			packageName: "-",
+			value: "RGB",
+			tolerance: "-",
+			partNumber: "TEST-CHASE",
+			quantity: 0
+		});
+		if (lastResult.status === "error") return lastResult;
+		prevBin = binCode;
+		if (!await waitAbortable(stepMs, signal)) break;
+	}
+	if (prevBin) await dispatchEsp32Locator(config, {
+		binCode: prevBin,
+		mode: "off",
+		colorHex: "#000000",
+		duration: 0,
+		type: "自检",
+		packageName: "-",
+		value: "RGB",
+		tolerance: "-",
+		partNumber: "TEST-CHASE",
+		quantity: 0
+	}).catch(() => {});
+	return {
+		status: lastResult.status === "sent_opaque" ? "sent_opaque" : "success",
+		httpStatus: lastResult.httpStatus || 200,
+		latencyMs: Math.round(performance.now() - startedAt),
+		message: signal?.aborted ? "已停止兼容流水灯测试" : `已完成 ${targetBins.length} 位 R/G/B 兼容流水灯（升级固件至 v1.1.0 可跑全 1000 灯硬件流水灯）`
+	};
+}
 // src/utils/validation.ts
 var FIELD_LIMITS = {
 	typeMax: 60,
@@ -21607,7 +21858,7 @@ void handleLedControl() {
   // 根据 bin 映射 LED 索引并设置 CRGB(r, g, b) ...
   server.send(200, "application/json", "{\\"ok\\":true}");
 }`;
-function Esp32SettingsView({ config, logs, onSaveConfig, onTestDispatch }) {
+function Esp32SettingsView({ config, logs, chaseTesting = false, onSaveConfig, onTestDispatch, onTestRgbChase }) {
 	const [standalone, setStandalone] = (0, import_react.useState)(() => isStandaloneLocalMode());
 	const [endpointUrl, setEndpointUrl] = (0, import_react.useState)(config.endpointUrl);
 	const [dispatchMode, setDispatchMode] = (0, import_react.useState)(isStandaloneLocalMode() ? "direct" : config.dispatchMode);
@@ -21941,6 +22192,34 @@ function Esp32SettingsView({ config, logs, onSaveConfig, onTestDispatch }) {
 								onClick: () => handleTest("off"),
 								className: "flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-200 dark:hover:bg-[#233247] disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0",
 								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PowerOff, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "测试熄灯" })]
+							})]
+						}),
+						onTestRgbChase && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "space-y-1.5",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								disabled: testing,
+								onClick: () => {
+									setErrorMsg(null);
+									onTestRgbChase(chaseTesting ? void 0 : buildDraftConfig());
+								},
+								className: `w-full min-h-[42px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 ${chaseTesting ? "bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20" : "bg-slate-50 dark:bg-[#0B1117] border-accent text-accent hover:bg-accent-soft"}`,
+								children: chaseTesting ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Square, { className: "w-3.5 h-3.5 fill-current" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "停止 RGB 流水灯自检" })] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Waves, { className: "w-4 h-4" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "检测 RGB 流水灯（红 / 绿 / 蓝）" })] })
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed",
+								children: [
+									"调用 ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono-tabular",
+										children: "/api/test"
+									}),
+									" 触发 1000 灯三色流水自检（旧版固件自动降级用 ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-mono-tabular",
+										children: "/api/led"
+									}),
+									" 跑前 12 位兼容流水灯）。"
+								]
 							})]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -23248,7 +23527,7 @@ var SETTINGS_TABS = [
 		icon: ScrollText
 	}
 ];
-function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, initialUpdateResult = null, onUpdateChecked, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, onSaveEsp32Config, onTestEsp32Dispatch, nasConfig, nasLiveStatus, nasLiveMessage, serverVersion, onNasConfigUpdated, onAutoSyncChanged, onDataChanged, onToast, onClose }) {
+function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentScheme, resolvedDark, componentsCount, initialUpdateResult = null, onUpdateChecked, onChangeThemeMode, onChangeAccent, dictionaries, onAddType, onRemoveType, onAddPackage, onRemovePackage, onAddTolerance, onRemoveTolerance, esp32Config, dispatchLogs, chaseTesting, onSaveEsp32Config, onTestEsp32Dispatch, onTestRgbChase, nasConfig, nasLiveStatus, nasLiveMessage, serverVersion, onNasConfigUpdated, onAutoSyncChanged, onDataChanged, onToast, onClose }) {
 	const [autoCheckEnabled, setAutoCheckEnabled] = (0, import_react.useState)(() => getAutoCheckUpdatesEnabled());
 	const [checkingUpdate, setCheckingUpdate] = (0, import_react.useState)(false);
 	const [manualUpdateResult, setManualUpdateResult] = (0, import_react.useState)(null);
@@ -23582,8 +23861,10 @@ function SystemSettingsModal({ open, activeTab, onChangeTab, themeMode, accentSc
 					activeTab === "esp32" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Esp32SettingsView, {
 						config: esp32Config,
 						logs: dispatchLogs,
+						chaseTesting,
 						onSaveConfig: onSaveEsp32Config,
-						onTestDispatch: onTestEsp32Dispatch
+						onTestDispatch: onTestEsp32Dispatch,
+						onTestRgbChase
 					}),
 					activeTab === "nas" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NasSyncView, {
 						nasConfig,
@@ -24838,7 +25119,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-CyytXK8w.js"), []), __vitePreload(() => import("./build-CPOegZAa.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-ioj-dj6Q.js"), []), __vitePreload(() => import("./build-mKhFp1ON.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -27994,7 +28275,11 @@ function LabWorkspace() {
 	const [csvImportOpen, setCsvImportOpen] = (0, import_react.useState)(false);
 	const [dispatchingId, setDispatchingId] = (0, import_react.useState)(null);
 	const [activeLitBin, setActiveLitBin] = (0, import_react.useState)(null);
+	const [chaseTesting, setChaseTesting] = (0, import_react.useState)(false);
 	const litItemsRef = (0, import_react.useRef)(/* @__PURE__ */ new Map());
+	const chaseAbortRef = (0, import_react.useRef)(null);
+	const chaseModeRef = (0, import_react.useRef)(null);
+	const chaseAutoResetTimerRef = (0, import_react.useRef)(null);
 	const [nasLiveStatus, setNasLiveStatus] = (0, import_react.useState)("unconfigured");
 	const [nasLiveMessage, setNasLiveMessage] = (0, import_react.useState)("");
 	const [esp32LiveStatus, setEsp32LiveStatus] = (0, import_react.useState)("unconfigured");
@@ -28751,6 +29036,120 @@ function LabWorkspace() {
 			showToast("success", mode === "on" ? `测试指令已发送至货位 ${binCode} (${res.latencyMs}ms)` : `测试熄灯指令已发送 (${res.latencyMs}ms)`);
 		}
 	};
+	const handleTestRgbChase = (0, import_react.useCallback)(async (draftConfig) => {
+		const targetConfig = draftConfig ?? esp32Config;
+		if (chaseTesting) {
+			if (chaseAutoResetTimerRef.current !== null) {
+				window.clearTimeout(chaseAutoResetTimerRef.current);
+				chaseAutoResetTimerRef.current = null;
+			}
+			if (chaseModeRef.current === "fallback") {
+				chaseAbortRef.current?.abort();
+				chaseAbortRef.current = null;
+				setChaseTesting(false);
+				chaseModeRef.current = null;
+				return;
+			}
+			try {
+				await dispatchEsp32ChaseTest(targetConfig, { action: "stop" });
+			} catch {}
+			setChaseTesting(false);
+			chaseModeRef.current = null;
+			addSystemLog("info", "esp32", "已手动停止 RGB 流水灯自检");
+			showToast("success", "已发送停止流水灯指令");
+			return;
+		}
+		if (!targetConfig.endpointUrl.trim()) {
+			showToast("error", "尚未配置 ESP32 接口地址，已为您打开灯光设置。");
+			openSettingsModal("esp32");
+			return;
+		}
+		litItemsRef.current.clear();
+		setActiveLitBin(null);
+		setChaseTesting(true);
+		chaseModeRef.current = "hardware";
+		const res = await dispatchEsp32ChaseTest(targetConfig, {
+			action: "start",
+			count: 1e3,
+			step: 5
+		});
+		if (res.status === "error" && res.httpStatus === 404) {
+			chaseModeRef.current = "fallback";
+			const abortCtrl = new AbortController();
+			chaseAbortRef.current = abortCtrl;
+			addSystemLog("warn", "esp32", "ESP32 固件暂未提供 /api/test，切换为兼容流水灯自检");
+			showToast("success", "正在跑前 12 位兼容 R/G/B 流水灯（升级固件至 v1.1.0 可跑全 1000 灯）");
+			const fallbackRes = await runEsp32FallbackChase(targetConfig, Array.from(new Set(components.map((c) => c.binCode))).sort(), {
+				signal: abortCtrl.signal,
+				stepMs: 220
+			});
+			chaseAbortRef.current = null;
+			chaseModeRef.current = null;
+			setChaseTesting(false);
+			const savedLog = await apiAddDispatchLog({
+				componentId: "",
+				binCode: "CHASE",
+				actionMode: "test",
+				dispatchMode: targetConfig.dispatchMode,
+				colorHex: "#14B8A6",
+				status: fallbackRes.status,
+				httpStatus: fallbackRes.httpStatus,
+				latencyMs: fallbackRes.latencyMs,
+				message: fallbackRes.message.slice(0, 400)
+			});
+			setDispatchLogs((prev) => [savedLog, ...prev].slice(0, 50));
+			if (fallbackRes.status === "error") {
+				setEsp32LiveStatus("offline");
+				addSystemLog("error", "esp32", "RGB 流水灯自检失败", fallbackRes.message);
+				showToast("error", `流水灯检测失败：${fallbackRes.message}`);
+			} else {
+				setEsp32LiveStatus("online");
+				addSystemLog("success", "esp32", "RGB 兼容流水灯自检完成", fallbackRes.message);
+				showToast("success", fallbackRes.message);
+			}
+			return;
+		}
+		const savedLog = await apiAddDispatchLog({
+			componentId: "",
+			binCode: "CHASE",
+			actionMode: "test",
+			dispatchMode: targetConfig.dispatchMode,
+			colorHex: "#14B8A6",
+			status: res.status,
+			httpStatus: res.httpStatus,
+			latencyMs: res.latencyMs,
+			message: res.message.slice(0, 400)
+		});
+		setDispatchLogs((prev) => [savedLog, ...prev].slice(0, 50));
+		if (res.status === "error") {
+			setChaseTesting(false);
+			chaseModeRef.current = null;
+			setEsp32LiveStatus("offline");
+			addSystemLog("error", "esp32", "ESP32 RGB 流水灯自检失败", res.message);
+			showToast("error", `流水灯检测失败：${res.message}`);
+		} else {
+			setEsp32LiveStatus("online");
+			addSystemLog("success", "esp32", "已启动 ESP32 RGB 流水灯自检", `${res.latencyMs}ms`);
+			showToast("success", `已启动 RGB 流水灯自检，请观察红/绿/蓝依次跑马（${res.latencyMs}ms）`);
+			if (chaseAutoResetTimerRef.current !== null) window.clearTimeout(chaseAutoResetTimerRef.current);
+			chaseAutoResetTimerRef.current = window.setTimeout(() => {
+				setChaseTesting(false);
+				chaseModeRef.current = null;
+				chaseAutoResetTimerRef.current = null;
+			}, 8500);
+		}
+	}, [
+		chaseTesting,
+		components,
+		esp32Config,
+		showToast
+	]);
+	(0, import_react.useEffect)(() => {
+		return () => {
+			chaseAbortRef.current?.abort();
+			if (chaseAutoResetTimerRef.current !== null) window.clearTimeout(chaseAutoResetTimerRef.current);
+		};
+	}, []);
 	const pageMeta = PAGE_TITLES[activeTab];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "min-h-screen bg-slate-50 dark:bg-[#0B1117] text-slate-900 dark:text-slate-100 flex pl-[var(--safe-left)] pr-[var(--safe-right)] transition-colors",
@@ -28859,8 +29258,10 @@ function LabWorkspace() {
 							allPackages,
 							dispatchingId,
 							activeLitBin,
+							chaseTesting,
 							onLocateOn: (item) => handleLocateComponent(item, "on"),
 							onLocateOff: (item) => handleLocateComponent(item, "off"),
+							onTestRgbChase: () => handleTestRgbChase(),
 							onOpenDetail: handleOpenDetail,
 							onOpenStock: (item, action) => {
 								setStockInitialAction(action);
@@ -28935,8 +29336,10 @@ function LabWorkspace() {
 				onRemoveTolerance: handleRemoveCustomTolerance,
 				esp32Config,
 				dispatchLogs,
+				chaseTesting,
 				onSaveEsp32Config: handleSaveEsp32Config,
 				onTestEsp32Dispatch: handleTestDispatch,
+				onTestRgbChase: handleTestRgbChase,
 				nasConfig,
 				nasLiveStatus,
 				nasLiveMessage,

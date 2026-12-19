@@ -66,6 +66,7 @@ interface SystemSettingsModalProps {
   // ESP32
   esp32Config: Esp32Config;
   dispatchLogs: DispatchLog[];
+  chaseTesting?: boolean;
   onSaveEsp32Config: (next: Omit<Esp32Config, 'updatedAt'>) => Promise<void>;
   onTestEsp32Dispatch: (
     binCode: string,
@@ -73,6 +74,7 @@ interface SystemSettingsModalProps {
     colorHex: string,
     draftConfig: Esp32Config
   ) => Promise<void>;
+  onTestRgbChase?: (draftConfig?: Esp32Config) => Promise<void>;
   // NAS
   nasConfig: NasConfig;
   nasLiveStatus?: NasLiveStatus;
@@ -130,8 +132,10 @@ export function SystemSettingsModal({
   onRemoveTolerance,
   esp32Config,
   dispatchLogs,
+  chaseTesting,
   onSaveEsp32Config,
   onTestEsp32Dispatch,
+  onTestRgbChase,
   nasConfig,
   nasLiveStatus,
   nasLiveMessage,
@@ -545,8 +549,10 @@ export function SystemSettingsModal({
             <Esp32SettingsView
               config={esp32Config}
               logs={dispatchLogs}
+              chaseTesting={chaseTesting}
               onSaveConfig={onSaveEsp32Config}
               onTestDispatch={onTestEsp32Dispatch}
+              onTestRgbChase={onTestRgbChase}
             />
           )}
 

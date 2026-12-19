@@ -434,4 +434,271 @@ export async function blinkEsp32Locator(
   return lastResult;
 }
 
+/**
+ * 解析自定义的 ESP32 请求头 JSON
+ */
+function parseCustomHeaders(customHeadersJson: string): Record<string, string> {
+  const parsedHeaders: Record<string, string> = {};
+  if (!customHeadersJson.trim()) return parsedHeaders;
+  try {
+    const h = JSON.parse(customHeadersJson);
+    if (h && typeof h === 'object' && !Array.isArray(h)) {
+      for (const [k, v] of Object.entries(h as Record<string, unknown>)) {
+        if (typeof v === 'string') parsedHeaders[k] = v;
+      }
+    }
+  } catch {
+    // 忽略无效头 JSON
+  }
+  return parsedHeaders;
+}
 
+/**
+ * 调用 ESP32 / ESP-12F 固件内置的 /api/test 接口启动或停止 1000 灯 RGB 三色流水灯自检
+ */
+export async function dispatchEsp32ChaseTest(
+  config: Esp32Config,
+  options?: { action?: 'start' | 'stop'; count?: number; step?: number }
+): Promise<DispatchResult> {
+  const rawUrl = config.endpointUrl.trim();
+  if (!rawUrl) {
+    return {
+      status: 'error',
+      httpStatus: 0,
+      latencyMs: 0,
+      message: '请先在「系统设置 → ESP32 灯光」中填写控制器接口 URL。',
+    };
+  }
+
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(rawUrl);
+  } catch {
+    return {
+      status: 'error',
+      httpStatus: 0,
+      latencyMs: 0,
+      message: 'ESP32 接口 URL 格式无效，需包含 http:// 或 https://。',
+    };
+  }
+
+  const action = options?.action ?? 'start';
+  const count = options?.count ?? 1000;
+  const step = options?.step ?? 5;
+
+  const baseTestUrl = `${parsedUrl.origin}/api/test`;
+  const payload = JSON.stringify({ action, count, step });
+  const parsedHeaders = parseCustomHeaders(config.customHeadersJson);
+
+  let finalUrl = baseTestUrl;
+  if (config.method === 'GET') {
+    const u = new URL(baseTestUrl);
+    u.searchParams.set('action', action);
+    u.searchParams.set('count', String(count));
+    u.searchParams.set('step', String(step));
+    finalUrl = u.toString();
+  }
+
+  if (config.dispatchMode === 'proxy' && !isStandaloneLocalMode()) {
+    const resp = await fetch('/api/dispatch-bin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        url: finalUrl,
+        method: config.method,
+        headers: parsedHeaders,
+        body: config.method === 'GET' ? undefined : payload,
+      }),
+    });
+
+    const data = (await resp.json()) as {
+      ok?: boolean;
+      httpStatus?: number;
+      latencyMs?: number;
+      responsePreview?: string;
+      error?: string;
+    };
+
+    if (!resp.ok || !data.ok) {
+      return {
+        status: 'error',
+        httpStatus: data.httpStatus ?? resp.status,
+        latencyMs: data.latencyMs ?? 0,
+        message: data.error || data.responsePreview || `接口返回状态 ${data.httpStatus ?? resp.status}`,
+      };
+    }
+
+    return {
+      status: 'success',
+      httpStatus: data.httpStatus ?? 200,
+      latencyMs: data.latencyMs ?? 0,
+      message: data.responsePreview || '已触发 RGB 流水灯自检',
+    };
+  }
+
+  const startedAt = performance.now();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const reqHeaders: Record<string, string> = { ...parsedHeaders };
+    if (
+      config.method !== 'GET' &&
+      !Object.keys(reqHeaders).some((k) => k.toLowerCase() === 'content-type')
+    ) {
+      reqHeaders['Content-Type'] = 'application/json';
+    }
+
+    const resp = await fetch(finalUrl, {
+      method: config.method,
+      headers: reqHeaders,
+      body: config.method === 'GET' ? undefined : payload,
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    const latencyMs = Math.round(performance.now() - startedAt);
+    const preview = (await resp.text()).slice(0, 200);
+    if (!resp.ok) {
+      return {
+        status: 'error',
+        httpStatus: resp.status,
+        latencyMs,
+        message: preview || `ESP32 返回 HTTP ${resp.status}`,
+      };
+    }
+    return {
+      status: 'success',
+      httpStatus: resp.status,
+      latencyMs,
+      message: preview || `HTTP ${resp.status} OK`,
+    };
+  } catch (err) {
+    clearTimeout(timer);
+    if (err instanceof TypeError) {
+      try {
+        const opaqueStart = performance.now();
+        await fetch(finalUrl, {
+          method: config.method === 'PUT' ? 'POST' : config.method,
+          mode: 'no-cors',
+          headers: config.method === 'GET' ? undefined : { 'Content-Type': 'text/plain' },
+          body: config.method === 'GET' ? undefined : payload,
+        });
+        return {
+          status: 'sent_opaque',
+          httpStatus: 0,
+          latencyMs: Math.round(performance.now() - opaqueStart),
+          message: '流水灯自检信号已以兼容模式发往 ESP32，请观察灯带变化。',
+        };
+      } catch {
+        return {
+          status: 'error',
+          httpStatus: 0,
+          latencyMs: Math.round(performance.now() - startedAt),
+          message: '无法连接局域网 ESP32，请确认设备在线且与当前终端处于同一 Wi-Fi 下。',
+        };
+      }
+    }
+    return {
+      status: 'error',
+      httpStatus: 0,
+      latencyMs: Math.round(performance.now() - startedAt),
+      message:
+        err instanceof Error && err.name === 'AbortError'
+          ? '请求 ESP32 流水灯接口超时（5秒）'
+          : err instanceof Error
+            ? err.message
+            : '局域网直连失败',
+    };
+  }
+}
+
+/**
+ * 兼容旧版固件（无 /api/test 接口时）：通过常规 /api/led 依次点亮测试货位并循环 R/G/B 三色
+ */
+export async function runEsp32FallbackChase(
+  config: Esp32Config,
+  bins: string[],
+  options?: { signal?: AbortSignal; stepMs?: number }
+): Promise<DispatchResult> {
+  const uniqueBins = Array.from(new Set(bins.filter((b) => b.trim().length > 0))).slice(0, 12);
+  const targetBins =
+    uniqueBins.length >= 3
+      ? uniqueBins
+      : Array.from({ length: 12 }, (_, idx) => `A${String(idx + 1).padStart(4, '0')}`);
+
+  const colors = ['#EF4444', '#10B981', '#3B82F6'];
+  const stepMs = options?.stepMs ?? 200;
+  const signal = options?.signal;
+  const startedAt = performance.now();
+
+  let prevBin: string | null = null;
+  let lastResult: DispatchResult = {
+    status: 'error',
+    httpStatus: 0,
+    latencyMs: 0,
+    message: '未执行流水灯测试',
+  };
+
+  for (let i = 0; i < targetBins.length; i++) {
+    if (signal?.aborted) break;
+    const binCode = targetBins[i];
+    const colorHex = colors[i % colors.length];
+
+    if (prevBin) {
+      await dispatchEsp32Locator(config, {
+        binCode: prevBin,
+        mode: 'off',
+        colorHex: '#000000',
+        duration: 0,
+        type: '自检',
+        packageName: '-',
+        value: 'RGB',
+        tolerance: '-',
+        partNumber: 'TEST-CHASE',
+        quantity: 0,
+      }).catch(() => {});
+    }
+
+    lastResult = await dispatchEsp32Locator(config, {
+      binCode,
+      mode: 'on',
+      colorHex,
+      duration: 2,
+      type: '自检',
+      packageName: '-',
+      value: 'RGB',
+      tolerance: '-',
+      partNumber: 'TEST-CHASE',
+      quantity: 0,
+    });
+
+    if (lastResult.status === 'error') {
+      return lastResult;
+    }
+    prevBin = binCode;
+    if (!(await waitAbortable(stepMs, signal))) break;
+  }
+
+  if (prevBin) {
+    await dispatchEsp32Locator(config, {
+      binCode: prevBin,
+      mode: 'off',
+      colorHex: '#000000',
+      duration: 0,
+      type: '自检',
+      packageName: '-',
+      value: 'RGB',
+      tolerance: '-',
+      partNumber: 'TEST-CHASE',
+      quantity: 0,
+    }).catch(() => {});
+  }
+
+  return {
+    status: lastResult.status === 'sent_opaque' ? 'sent_opaque' : 'success',
+    httpStatus: lastResult.httpStatus || 200,
+    latencyMs: Math.round(performance.now() - startedAt),
+    message: signal?.aborted
+      ? '已停止兼容流水灯测试'
+      : `已完成 ${targetBins.length} 位 R/G/B 兼容流水灯（升级固件至 v1.1.0 可跑全 1000 灯硬件流水灯）`,
+  };
+}

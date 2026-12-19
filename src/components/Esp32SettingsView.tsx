@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   AlertCircle,
   Send,
+  Waves,
+  Square,
 } from 'lucide-react';
 import {
   DEFAULT_OFF_TEMPLATE,
@@ -23,6 +25,7 @@ import { isStandaloneLocalMode, resolveStandaloneLocalMode } from '../lib/apiCli
 interface Esp32SettingsViewProps {
   config: Esp32Config;
   logs: DispatchLog[];
+  chaseTesting?: boolean;
   onSaveConfig: (next: Omit<Esp32Config, 'updatedAt'>) => Promise<void>;
   onTestDispatch: (
     binCode: string,
@@ -30,6 +33,7 @@ interface Esp32SettingsViewProps {
     colorHex: string,
     draftConfig: Esp32Config
   ) => Promise<void>;
+  onTestRgbChase?: (draftConfig?: Esp32Config) => Promise<void>;
 }
 
 const TEMPLATE_TOKENS = [
@@ -72,8 +76,10 @@ void handleLedControl() {
 export function Esp32SettingsView({
   config,
   logs,
+  chaseTesting = false,
   onSaveConfig,
   onTestDispatch,
+  onTestRgbChase,
 }: Esp32SettingsViewProps) {
   const [standalone, setStandalone] = useState<boolean>(() => isStandaloneLocalMode());
   const [endpointUrl, setEndpointUrl] = useState(config.endpointUrl);
@@ -450,6 +456,39 @@ export function Esp32SettingsView({
                 <span>测试熄灯</span>
               </button>
             </div>
+
+            {onTestRgbChase && (
+              <div className="space-y-1.5">
+                <button
+                  type="button"
+                  disabled={testing}
+                  onClick={() => {
+                    setErrorMsg(null);
+                    void onTestRgbChase(chaseTesting ? undefined : buildDraftConfig());
+                  }}
+                  className={`w-full min-h-[42px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
+                    chaseTesting
+                      ? 'bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20'
+                      : 'bg-slate-50 dark:bg-[#0B1117] border-accent text-accent hover:bg-accent-soft'
+                  }`}
+                >
+                  {chaseTesting ? (
+                    <>
+                      <Square className="w-3.5 h-3.5 fill-current" />
+                      <span>停止 RGB 流水灯自检</span>
+                    </>
+                  ) : (
+                    <>
+                      <Waves className="w-4 h-4" />
+                      <span>检测 RGB 流水灯（红 / 绿 / 蓝）</span>
+                    </>
+                  )}
+                </button>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  调用 <span className="font-mono-tabular">/api/test</span> 触发 1000 灯三色流水自检（旧版固件自动降级用 <span className="font-mono-tabular">/api/led</span> 跑前 12 位兼容流水灯）。
+                </p>
+              </div>
+            )}
 
             <div className="space-y-1.5 pt-2">
               <div className="text-xs text-slate-500 dark:text-slate-400">实际发出的 JSON 预览</div>

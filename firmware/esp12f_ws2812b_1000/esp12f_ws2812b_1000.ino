@@ -33,7 +33,7 @@
 #include <NeoPixelBus.h>
 
 // ===================== 用户配置区 =====================
-#define FW_VERSION        "1.0.0"
+#define FW_VERSION        "1.1.0"
 
 // 1. Wi-Fi 无线网络配置
 const char* WIFI_SSID     = "PDCN";
@@ -72,6 +72,15 @@ bool ledActive[LED_COUNT];
 bool ledDirty = false;
 unsigned long lastShowMs = 0;
 unsigned long lastWifiCheckMs = 0;
+
+// 非阻塞三色流水灯自检状态机（红/绿/蓝各 6 颗灯珠同时扫过全部 1000 灯，仅 18 颗同时亮起，低功耗不阻塞 Wi-Fi/OTA）
+bool chaseActive = false;
+int chaseHead = 0;
+int chaseEndIdx = LED_COUNT - 1;
+int chaseStep = 5;
+unsigned long lastChaseMs = 0;
+constexpr uint16_t CHASE_FRAME_INTERVAL_MS = 35;
+constexpr int CHASE_SEG_LEN = 6;
 
 // -------------------- 工具函数 --------------------
 
@@ -187,6 +196,60 @@ void setBinLed(int idx, bool turnOn, uint8_t r, uint8_t g, uint8_t b, unsigned l
   ledDirty = true;
 }
 
+void stopChaseTest(bool clearStrip = true) {
+  if (!chaseActive) return;
+  chaseActive = false;
+  if (clearStrip) {
+    clearAllLeds();
+  }
+}
+
+void startChaseTest(int count, int step) {
+  clearAllLeds();
+  int clampedCount = constrain(count, 1, static_cast<int>(LED_COUNT));
+  chaseEndIdx = clampedCount - 1;
+  chaseStep = constrain(step, 1, 20);
+  chaseHead = 0;
+  chaseActive = true;
+  lastChaseMs = 0;
+  Serial.printf("[TEST] Start RGB chase: count=%d step=%d\n", clampedCount, chaseStep);
+}
+
+void updateChaseTest(unsigned long now) {
+  if (!chaseActive) return;
+  if (!strip.CanShow() || (now - lastChaseMs < CHASE_FRAME_INTERVAL_MS)) return;
+  lastChaseMs = now;
+
+  // 清除上一帧尾迹（全清缓冲区耗时极短，DMA 在下方统一发送）
+  strip.ClearTo(RgbColor(0, 0, 0));
+
+  int totalTail = CHASE_SEG_LEN * 3;
+  uint8_t hi = scaleChannel(255);
+  for (int offset = 0; offset < totalTail; offset++) {
+    int idx = chaseHead - offset;
+    if (idx < 0 || idx > chaseEndIdx) continue;
+    if (offset < CHASE_SEG_LEN) {
+      strip.SetPixelColor(static_cast<uint16_t>(idx), RgbColor(hi, 0, 0));   // 红
+    } else if (offset < CHASE_SEG_LEN * 2) {
+      strip.SetPixelColor(static_cast<uint16_t>(idx), RgbColor(0, hi, 0));   // 绿
+    } else {
+      strip.SetPixelColor(static_cast<uint16_t>(idx), RgbColor(0, 0, hi));   // 蓝
+    }
+  }
+
+  strip.Show();
+  lastShowMs = now;
+  chaseHead += chaseStep;
+
+  if (chaseHead - totalTail > chaseEndIdx) {
+    chaseActive = false;
+    strip.ClearTo(RgbColor(0, 0, 0));
+    strip.Show();
+    ledDirty = false;
+    Serial.println("[TEST] RGB chase completed");
+  }
+}
+
 void startupSelfTest() {
   // 开机快速呼吸指示：首尾灯闪绿一下，确认灯带与电源正常
   strip.ClearTo(RgbColor(0, 0, 0));
@@ -219,6 +282,7 @@ void handleRoot() {
   html += "<div>信号强度: <code>" + String(WiFi.RSSI()) + " dBm</code></div>";
   html += F("</div><div class='card'><div><b>调试与在线升级：</b></div>");
   html += F("<button onclick=\"fetch('/api/led?bin=A0001&mode=on&r=20&g=184&b=166&duration=5')\">测试点亮 A0001 (5秒)</button>");
+  html += F("<button onclick=\"fetch('/api/test?action=start',{method:'POST'})\">RGB 流水灯自检</button>");
   html += F("<button class='danger' onclick=\"fetch('/api/clear',{method:'POST'})\">全部熄灭</button>");
   html += F("<a class='btn' href='/update'>Web 在线 OTA 升级 (.bin)</a>");
   html += F("</div></body></html>");
@@ -269,6 +333,16 @@ void handleLedControl() {
   mode.toLowerCase();
   bin.trim();
 
+  // 支持通过 /api/led?mode=chase 触发流水灯自检
+  if (mode == "chase" || mode == "test" || mode == "rainbow") {
+    startChaseTest(LED_COUNT, chaseStep);
+    server.send(200, "application/json", "{\"ok\":true,\"chaseActive\":true,\"leds\":" + String(LED_COUNT) + "}");
+    return;
+  }
+
+  // 收到常规亮灭指令时自动退出流水灯自检
+  stopChaseTest(true);
+
   // 支持 bin=ALL 一键全灭
   String binUpper = bin;
   binUpper.toUpperCase();
@@ -295,12 +369,55 @@ void handleLedControl() {
   server.send(200, "application/json", resp);
 }
 
+void handleLedTest() {
+  sendCorsHeaders();
+  if (server.method() == HTTP_OPTIONS) {
+    server.send(204);
+    return;
+  }
+
+  String action = "start";
+  int count = static_cast<int>(LED_COUNT);
+  int step = 5;
+
+  if (server.method() == HTTP_GET) {
+    if (server.hasArg("action")) action = server.arg("action");
+    if (server.hasArg("count")) count = server.arg("count").toInt();
+    if (server.hasArg("step")) step = server.arg("step").toInt();
+  } else {
+    String body = server.arg("plain");
+    if (body.length() > 0) {
+      JsonDocument doc;
+      if (!deserializeJson(doc, body)) {
+        if (doc["action"].is<const char*>()) action = doc["action"].as<const char*>();
+        if (!doc["count"].isNull()) count = doc["count"].as<int>();
+        if (!doc["step"].isNull()) step = doc["step"].as<int>();
+      }
+    }
+  }
+
+  action.toLowerCase();
+  if (action == "stop" || action == "off") {
+    stopChaseTest(true);
+    clearAllLeds();
+    Serial.println("[TEST] RGB chase stopped");
+    server.send(200, "application/json", "{\"ok\":true,\"chaseActive\":false}");
+    return;
+  }
+
+  startChaseTest(count, step);
+  String resp = "{\"ok\":true,\"chaseActive\":true,\"count\":" + String(chaseEndIdx + 1) +
+                ",\"step\":" + String(chaseStep) + "}";
+  server.send(200, "application/json", resp);
+}
+
 void handleClearAll() {
   sendCorsHeaders();
   if (server.method() == HTTP_OPTIONS) {
     server.send(204);
     return;
   }
+  stopChaseTest(false);
   clearAllLeds();
   Serial.println("[LED] Clear all");
   server.send(200, "application/json", "{\"ok\":true,\"litCount\":0}");
@@ -310,6 +427,7 @@ void handleHealth() {
   sendCorsHeaders();
   String resp = "{\"ok\":true,\"chip\":\"ESP-12F\",\"fw\":\"" FW_VERSION "\",\"leds\":" +
                 String(LED_COUNT) + ",\"litCount\":" + String(countLitLeds()) +
+                ",\"chaseActive\":" + String(chaseActive ? "true" : "false") +
                 ",\"freeHeap\":" + String(ESP.getFreeHeap()) +
                 ",\"rssi\":" + String(WiFi.RSSI()) + "}";
   server.send(200, "application/json", resp);
@@ -326,6 +444,7 @@ void setupOta() {
   ArduinoOTA.setPassword(OTA_PASS);
 
   ArduinoOTA.onStart([]() {
+    stopChaseTest(false);
     clearAllLeds();
     strip.SetPixelColor(0, RgbColor(0, 0, 40));
     strip.Show();
@@ -410,6 +529,7 @@ void setup() {
   server.on("/", HTTP_GET, handleRoot);
   server.on("/api/health", HTTP_GET, handleHealth);
   server.on("/api/led", HTTP_ANY, handleLedControl);
+  server.on("/api/test", HTTP_ANY, handleLedTest);
   server.on("/api/clear", HTTP_ANY, handleClearAll);
   server.onNotFound([]() {
     sendCorsHeaders();
@@ -433,21 +553,26 @@ void loop() {
 
   unsigned long now = millis();
 
-  // 检查自动熄灭定时器（millis 溢出安全差值判断）
-  for (uint16_t i = 0; i < LED_COUNT; i++) {
-    if (ledActive[i] && ledOffAtMs[i] != 0 && static_cast<long>(now - ledOffAtMs[i]) >= 0) {
-      ledActive[i] = false;
-      ledOffAtMs[i] = 0;
-      strip.SetPixelColor(i, RgbColor(0, 0, 0));
-      ledDirty = true;
+  // 流水灯自检非阻塞刷新（优先于常规单灯刷新）
+  if (chaseActive) {
+    updateChaseTest(now);
+  } else {
+    // 检查自动熄灭定时器（millis 溢出安全差值判断）
+    for (uint16_t i = 0; i < LED_COUNT; i++) {
+      if (ledActive[i] && ledOffAtMs[i] != 0 && static_cast<long>(now - ledOffAtMs[i]) >= 0) {
+        ledActive[i] = false;
+        ledOffAtMs[i] = 0;
+        strip.SetPixelColor(i, RgbColor(0, 0, 0));
+        ledDirty = true;
+      }
     }
-  }
 
-  // 非阻塞刷新灯带（1000 颗 WS2812B DMA 耗时约 30ms）
-  if (ledDirty && strip.CanShow() && (now - lastShowMs >= 15)) {
-    strip.Show();
-    ledDirty = false;
-    lastShowMs = now;
+    // 非阻塞刷新灯带（1000 颗 WS2812B UART1 耗时约 30ms）
+    if (ledDirty && strip.CanShow() && (now - lastShowMs >= 15)) {
+      strip.Show();
+      ledDirty = false;
+      lastShowMs = now;
+    }
   }
 
   // 断网兜底重连监控
