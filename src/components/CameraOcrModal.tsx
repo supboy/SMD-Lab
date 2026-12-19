@@ -41,11 +41,11 @@ import {
   toOcrImageInput,
 } from '../utils/imagePreprocess';
 import {
-  findDuplicateComponents,
   parseOcrToComponentSuggestion,
 } from '../utils/ocrComponentParser';
 import {
   detectValueDomain,
+  findMatchingInventoryItems,
   parseAndStandardizeValue,
   standardizeComponentValue,
 } from '../utils/componentValue';
@@ -79,7 +79,8 @@ interface CameraOcrModalProps {
   onIncrementExisting: (
     item: ComponentItem,
     addQty: number,
-    photoData: string | null
+    photoData: string | null,
+    reason?: string
   ) => Promise<void>;
   onLocateExisting?: (item: ComponentItem) => Promise<void>;
 }
@@ -162,6 +163,8 @@ export function CameraOcrModal({
 
   const [submitting, setSubmitting] = useState(false);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [forceCreateNew, setForceCreateNew] = useState(false);
+  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
   const [pendingPutAway, setPendingPutAway] = useState<
     | { mode: 'create'; draft: OcrDraftForForm; binCode: string }
     | { mode: 'increment'; existing: ComponentItem; addQty: number; photoData: string | null }
@@ -499,15 +502,40 @@ export function CameraOcrModal({
   const valuePreview = useMemo(() => parseAndStandardizeValue(value, type), [value, type]);
   const valueDomain = useMemo(() => detectValueDomain(type), [type]);
 
-  const duplicateMatches = useMemo(
+  const matchResults = useMemo(
     () =>
-      findDuplicateComponents(existingItems, {
+      findMatchingInventoryItems(existingItems, {
         type,
         packageName: pkg,
         value,
+        tolerance,
       }),
-    [existingItems, type, pkg, value]
+    [existingItems, type, pkg, value, tolerance]
   );
+
+  const compatibleMatches = useMemo(
+    () => matchResults.filter((m) => m.canAutoMerge),
+    [matchResults]
+  );
+  const suffixConflicts = useMemo(
+    () => matchResults.filter((m) => m.matchKind === 'suffix-mismatch'),
+    [matchResults]
+  );
+  const activeMatch = useMemo(() => {
+    if (compatibleMatches.length === 0) return null;
+    if (selectedMatchId) {
+      const found = compatibleMatches.find((m) => m.item.id === selectedMatchId);
+      if (found) return found;
+    }
+    return compatibleMatches[0];
+  }, [compatibleMatches, selectedMatchId]);
+
+  const isMergeMode = Boolean(activeMatch && !forceCreateNew);
+
+  useEffect(() => {
+    setForceCreateNew(false);
+    setSelectedMatchId(null);
+  }, [type, pkg, value, open]);
 
   const buildDraft = (): OcrDraftForForm => {
     const finalValue =
@@ -527,6 +555,10 @@ export function CameraOcrModal({
 
   const handleConfirmQuickCreate = () => {
     setActionMsg(null);
+    if (isMergeMode && activeMatch) {
+      handleIncrement(activeMatch.item);
+      return;
+    }
     const draft = buildDraft();
     const cleanBin = binCode.trim();
     if (!draft.type || !draft.packageName || !draft.value) {
@@ -568,10 +600,21 @@ export function CameraOcrModal({
         });
         await onQuickCreate({ ...draft, binCode: cleanBin });
       } else {
+        const draft = buildDraft();
+        // Preserve existing lastBinCode so the next brand-new component keeps auto-incrementing
+        saveLastEntryDefaults({
+          type: draft.type,
+          packageName: draft.packageName,
+          tolerance: draft.tolerance,
+          brand: draft.brand,
+          quantity: pendingPutAway.addQty,
+          notes: draft.notes,
+        });
         await onIncrementExisting(
           pendingPutAway.existing,
           pendingPutAway.addQty,
-          pendingPutAway.photoData
+          pendingPutAway.photoData,
+          '拍照识别入库累加（合并至已有货位）'
         );
       }
       setPendingPutAway(null);
@@ -918,51 +961,94 @@ export function CameraOcrModal({
               </div>
 
               {/* Duplicate Check Card */}
-              {duplicateMatches.length > 0 && (
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-2.5">
-                  <div className="flex items-center justify-between gap-2">
+              {activeMatch && (
+                <div
+                  className={`p-3.5 rounded-xl border space-y-2.5 ${
+                    isMergeMode
+                      ? 'bg-amber-500/10 border-amber-500/35'
+                      : 'bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044]'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-amber-800 dark:text-amber-200">
-                      库存中已存在 {duplicateMatches.length} 条相同规格元件，可直接累加数量
+                      {isMergeMode
+                        ? `库存已存在 ${compatibleMatches.length} 条等效规格元件，默认合并入库至货位 ${activeMatch.item.binCode}`
+                        : `已切换为新货位建档（库内已有等效货位 ${activeMatch.item.binCode}）`}
                     </span>
+                    <button
+                      type="button"
+                      onClick={() => setForceCreateNew((v) => !v)}
+                      className="min-h-[30px] px-2.5 py-1 rounded-lg bg-white dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-[11px] font-medium text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
+                    >
+                      {forceCreateNew ? '切换回合并入库' : '仍按新货位建档'}
+                    </button>
                   </div>
-                  <div className="space-y-2">
-                    {duplicateMatches.slice(0, 2).map((dup) => (
-                      <div
-                        key={dup.id}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-white/90 dark:bg-[#0B1117] border border-amber-500/25"
-                      >
-                        <div className="text-xs space-y-0.5 min-w-0">
-                          <div className="font-medium text-slate-900 dark:text-slate-100 font-mono-tabular">
-                            {dup.type} · {dup.package} · {dup.value}
-                          </div>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-tabular">
-                            货位 {dup.binCode} · 当前库存 {dup.quantity} 件
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          {onLocateExisting && (
-                            <button
-                              type="button"
-                              onClick={() => void onLocateExisting(dup)}
-                              className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
-                            >
-                              <Lightbulb className="w-3.5 h-3.5 text-accent" />
-                              <span>亮灯核对</span>
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            disabled={submitting}
-                            onClick={() => void handleIncrement(dup)}
-                            className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg btn-accent text-xs font-semibold cursor-pointer whitespace-nowrap disabled:opacity-50"
+                  {isMergeMode && (
+                    <div className="space-y-2">
+                      {compatibleMatches.slice(0, 3).map((m) => {
+                        const dup = m.item;
+                        const isSelected = activeMatch.item.id === dup.id;
+                        return (
+                          <div
+                            key={dup.id}
+                            onClick={() => setSelectedMatchId(dup.id)}
+                            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg border cursor-pointer transition-colors ${
+                              isSelected
+                                ? 'bg-white dark:bg-[#0B1117] border-[var(--accent-bg)]'
+                                : 'bg-white/80 dark:bg-[#0B1117]/70 border-amber-500/25'
+                            }`}
                           >
-                            <PackagePlus className="w-3.5 h-3.5" />
-                            <span>+{Math.max(1, Math.round(Number(quantity) || 1))} 累加库存</span>
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+                            <div className="text-xs space-y-0.5 min-w-0">
+                              <div className="font-medium text-slate-900 dark:text-slate-100 font-mono-tabular">
+                                {dup.type} · {dup.package} · {dup.value}
+                                {dup.tolerance && dup.tolerance !== '通用' ? ` · ${dup.tolerance}` : ''}
+                              </div>
+                              <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-tabular">
+                                货位 {dup.binCode} · 当前库存 {dup.quantity} 件 → 入库后 {dup.quantity + Math.max(1, Math.round(Number(quantity) || 1))} 件
+                              </div>
+                              {m.conversionLabel && (
+                                <div className="text-[11px] text-accent font-mono-tabular">
+                                  换算等效：{m.conversionLabel}
+                                </div>
+                              )}
+                              {m.toleranceMismatch && (
+                                <div className="text-[11px] text-amber-700 dark:text-amber-300">
+                                  精度不同（当前 {tolerance} vs 库内 {dup.tolerance}）
+                                </div>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                              {onLocateExisting && (
+                                <button
+                                  type="button"
+                                  onClick={() => void onLocateExisting(dup)}
+                                  className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-xs text-slate-700 dark:text-slate-200 cursor-pointer whitespace-nowrap"
+                                >
+                                  <Lightbulb className="w-3.5 h-3.5 text-accent" />
+                                  <span>亮灯核对</span>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                disabled={submitting}
+                                onClick={() => void handleIncrement(dup)}
+                                className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg btn-accent text-xs font-semibold cursor-pointer whitespace-nowrap disabled:opacity-50"
+                              >
+                                <PackagePlus className="w-3.5 h-3.5" />
+                                <span>+{Math.max(1, Math.round(Number(quantity) || 1))} 入库至此</span>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {!activeMatch && suffixConflicts.length > 0 && (
+                <div className="p-2.5 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-800 dark:text-sky-200 text-xs">
+                  检测到同数值但耐压/规格后缀不同的库存（货位 {suffixConflicts[0].item.binCode}：{suffixConflicts[0].item.value}），将按独立货位建档。
                 </div>
               )}
 
@@ -1050,26 +1136,34 @@ export function CameraOcrModal({
                 <div className="space-y-1">
                   <div className="flex items-center justify-between gap-1">
                     <label className="text-[11px] font-medium text-slate-600 dark:text-slate-400">
-                      货位号（A0001 自动递进）
+                      {isMergeMode ? '目标货位（自动匹配已有货位）' : '货位号（A0001 自动递进）'}
                     </label>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setBinCode(suggestNextBinCode(existingItems, binCode || undefined))
-                      }
-                      className="text-[11px] text-accent hover:underline cursor-pointer whitespace-nowrap"
-                    >
-                      下一空位
-                    </button>
+                    {!isMergeMode && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setBinCode(suggestNextBinCode(existingItems, binCode || undefined))
+                        }
+                        className="text-[11px] text-accent hover:underline cursor-pointer whitespace-nowrap"
+                      >
+                        下一空位
+                      </button>
+                    )}
                   </div>
-                  <input
-                    type="text"
-                    value={binCode}
-                    onChange={(e) => setBinCode(e.target.value)}
-                    maxLength={FIELD_LIMITS.binCodeMax}
-                    placeholder="如：A0001"
-                    className="w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-accent"
-                  />
+                  {isMergeMode && activeMatch ? (
+                    <div className="w-full px-2.5 py-2 rounded-lg bg-amber-500/10 border border-amber-500/40 text-xs font-mono-tabular font-semibold text-amber-800 dark:text-amber-200 truncate">
+                      {activeMatch.item.binCode}（合并入库）
+                    </div>
+                  ) : (
+                    <input
+                      type="text"
+                      value={binCode}
+                      onChange={(e) => setBinCode(e.target.value)}
+                      maxLength={FIELD_LIMITS.binCodeMax}
+                      placeholder="如：A0001"
+                      className="w-full px-2.5 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-xs font-mono-tabular text-accent"
+                    />
+                  )}
                 </div>
 
                 <div className="space-y-1">
@@ -1186,7 +1280,13 @@ export function CameraOcrModal({
                 className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl btn-accent text-xs font-semibold disabled:opacity-50 cursor-pointer whitespace-nowrap"
               >
                 <Check className="w-4 h-4" />
-                <span>{submitting ? '入库中...' : '直接确认入库'}</span>
+                <span>
+                  {submitting
+                    ? '入库中...'
+                    : isMergeMode && activeMatch
+                      ? `合并入库 ${activeMatch.item.binCode} (+${Math.max(1, Math.round(Number(quantity) || 1))})`
+                      : '直接确认入库'}
+                </span>
               </button>
             </div>
           )}
@@ -1195,6 +1295,15 @@ export function CameraOcrModal({
 
       <PutAwayConfirmModal
         open={Boolean(pendingPutAway)}
+        titleText={pendingPutAway?.mode === 'increment' ? '合并入库放料确认' : undefined}
+        instructionText={
+          pendingPutAway?.mode === 'increment'
+            ? `库存已存在同规格元件，请将「${pendingPutAway.existing.type} · ${pendingPutAway.existing.package} · ${pendingPutAway.existing.value}」（+${pendingPutAway.addQty} 件，库存 ${pendingPutAway.existing.quantity} → ${pendingPutAway.existing.quantity + pendingPutAway.addQty}）补充放入以下已有库位中：`
+            : undefined
+        }
+        confirmButtonText={
+          pendingPutAway?.mode === 'increment' ? '已放入，确认累加库存' : undefined
+        }
         componentSummary={
           pendingPutAway
             ? pendingPutAway.mode === 'create'

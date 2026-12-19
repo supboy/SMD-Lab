@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
-import { X, Plus, Upload, Trash2, Image as ImageIcon, Sparkles, Camera } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { X, Plus, Upload, Trash2, Image as ImageIcon, Sparkles, Camera, Lightbulb, PackagePlus } from 'lucide-react';
 import type { ComponentItem, Esp32Config } from '../types/inventory';
 import type { OcrDraftForForm } from './CameraOcrModal';
 import { PutAwayConfirmModal } from './PutAwayConfirmModal';
@@ -7,6 +7,7 @@ import { compressComponentImage } from '../utils/imageCompress';
 import { FIELD_LIMITS, isValidHttpUrl } from '../utils/validation';
 import {
   detectValueDomain,
+  findMatchingInventoryItems,
   parseAndStandardizeValue,
   standardizeComponentValue,
 } from '../utils/componentValue';
@@ -49,6 +50,13 @@ interface ComponentFormModalProps {
   onAddCustomPackage: (val: string) => Promise<void>;
   onAddCustomTolerance: (val: string) => Promise<void>;
   onSubmit: (payload: ComponentFormPayload) => Promise<void>;
+  onInboundExisting?: (
+    item: ComponentItem,
+    addQty: number,
+    photoData: string | null,
+    reason?: string
+  ) => Promise<void>;
+  onLocateExisting?: (item: ComponentItem) => Promise<void>;
 }
 
 export function ComponentFormModal({
@@ -67,6 +75,8 @@ export function ComponentFormModal({
   onAddCustomPackage,
   onAddCustomTolerance,
   onSubmit,
+  onInboundExisting,
+  onLocateExisting,
 }: ComponentFormModalProps) {
   const [type, setType] = useState(allTypes[0] || '贴片电容');
   const [pkg, setPkg] = useState(allPackages[2] || '0603');
@@ -96,10 +106,36 @@ export function ComponentFormModal({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [hasBatchMemory, setHasBatchMemory] = useState(false);
-  const [pendingPutAway, setPendingPutAway] = useState<{
-    payload: ComponentFormPayload;
-    continueNext: boolean;
-  } | null>(null);
+  const [forceCreateNew, setForceCreateNew] = useState(false);
+  const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  const [pendingPutAway, setPendingPutAway] = useState<
+    | {
+        mode: 'create';
+        payload: ComponentFormPayload;
+        continueNext: boolean;
+      }
+    | {
+        mode: 'merge';
+        existing: ComponentItem;
+        addQty: number;
+        photoData: string | null;
+        formSnapshot: {
+          type: string;
+          packageName: string;
+          tolerance: string;
+          brand: string;
+          quantity: number;
+          minStock: number;
+          notes: string;
+        };
+        continueNext: boolean;
+      }
+    | null
+  >(null);
+
+  const wasOpenRef = useRef(false);
+  const existingItemsRef = useRef(existingItems);
+  existingItemsRef.current = existingItems;
 
   const valueDomain = useMemo(() => detectValueDomain(type), [type]);
   const parsedValuePreview = useMemo(
@@ -107,8 +143,51 @@ export function ComponentFormModal({
     [value, type]
   );
 
+  const matchResults = useMemo(
+    () =>
+      editingItem
+        ? []
+        : findMatchingInventoryItems(existingItems, {
+            type,
+            packageName: pkg,
+            value,
+            tolerance,
+          }),
+    [editingItem, existingItems, type, pkg, value, tolerance]
+  );
+
+  const compatibleMatches = useMemo(
+    () => matchResults.filter((m) => m.canAutoMerge),
+    [matchResults]
+  );
+  const suffixConflicts = useMemo(
+    () => matchResults.filter((m) => m.matchKind === 'suffix-mismatch'),
+    [matchResults]
+  );
+  const activeMatch = useMemo(() => {
+    if (compatibleMatches.length === 0) return null;
+    if (selectedMatchId) {
+      const found = compatibleMatches.find((m) => m.item.id === selectedMatchId);
+      if (found) return found;
+    }
+    return compatibleMatches[0];
+  }, [compatibleMatches, selectedMatchId]);
+
+  const isMergeMode = Boolean(
+    !editingItem && activeMatch && !forceCreateNew && onInboundExisting
+  );
+
   useEffect(() => {
-    if (!open) return;
+    setForceCreateNew(false);
+    setSelectedMatchId(null);
+  }, [type, pkg, value]);
+
+  useEffect(() => {
+    if (!open) {
+      wasOpenRef.current = false;
+      return;
+    }
+    const itemsSnapshot = existingItemsRef.current;
     const saved = getLastEntryDefaults();
     setHasBatchMemory(Boolean(saved));
 
@@ -131,7 +210,7 @@ export function ComponentFormModal({
       setPkg(initialDraft.packageName || saved?.packageName || '0603');
       setValue(initialDraft.value || '');
       setTolerance(initialDraft.tolerance || saved?.tolerance || '±1%');
-      setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
+      setBinCode(suggestNextBinCode(itemsSnapshot, saved?.lastBinCode));
       setPartNumber(initialDraft.partNumber || '');
       setBrand(initialDraft.brand || saved?.brand || '');
       setQuantity(String(initialDraft.quantity ?? saved?.quantity ?? 50));
@@ -140,7 +219,7 @@ export function ComponentFormModal({
       setNotes(initialDraft.notes || saved?.notes || '');
       setPhotoData(initialDraft.photoData);
       setPhotoChanged(Boolean(initialDraft.photoData));
-    } else {
+    } else if (!wasOpenRef.current) {
       setType(saved?.type || allTypes[0] || '贴片电容');
       setPkg(
         saved?.packageName ||
@@ -151,7 +230,7 @@ export function ComponentFormModal({
         saved?.tolerance ||
           (allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%')
       );
-      setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
+      setBinCode(suggestNextBinCode(itemsSnapshot, saved?.lastBinCode));
       setPartNumber('');
       setBrand(saved?.brand || '');
       setQuantity(String(saved?.quantity ?? 50));
@@ -161,12 +240,15 @@ export function ComponentFormModal({
       setPhotoData(null);
       setPhotoChanged(false);
     }
+    wasOpenRef.current = true;
+    setForceCreateNew(false);
+    setSelectedMatchId(null);
     setErrorMsg(null);
     setPendingPutAway(null);
     setAddingType(false);
     setAddingPkg(false);
     setAddingTol(false);
-  }, [open, editingItem, initialDraft, initialPhotoData, existingItems, allTypes, allPackages, allTolerances]);
+  }, [open, editingItem, initialDraft, initialPhotoData, allTypes, allPackages, allTolerances]);
 
   if (!open) return null;
 
@@ -238,6 +320,34 @@ export function ComponentFormModal({
     const parsedQty = Math.round(Number(quantity));
     const parsedMin = Math.round(Number(minStock));
 
+    if (isMergeMode && activeMatch) {
+      if (!cleanType || !cleanPkg || !cleanValue) {
+        setErrorMsg('请填写元件类型、封装和元件值。');
+        return;
+      }
+      if (!Number.isFinite(parsedQty) || parsedQty < 1 || parsedQty > FIELD_LIMITS.maxQty) {
+        setErrorMsg('合并入库到已有货位时，入库数量需为 1 到 10,000,000 之间的整数。');
+        return;
+      }
+      setPendingPutAway({
+        mode: 'merge',
+        existing: activeMatch.item,
+        addQty: parsedQty,
+        photoData: !activeMatch.item.hasPhoto ? photoData : null,
+        formSnapshot: {
+          type: cleanType.slice(0, FIELD_LIMITS.typeMax),
+          packageName: cleanPkg.slice(0, FIELD_LIMITS.packageMax),
+          tolerance: cleanTolerance.slice(0, FIELD_LIMITS.toleranceMax),
+          brand: brand.trim().slice(0, FIELD_LIMITS.brandMax),
+          quantity: parsedQty,
+          minStock: Number.isFinite(parsedMin) && parsedMin >= 0 ? parsedMin : 10,
+          notes: notes.trim().slice(0, FIELD_LIMITS.notesMax),
+        },
+        continueNext,
+      });
+      return;
+    }
+
     if (!cleanType || !cleanPkg || !cleanValue || !cleanBin) {
       setErrorMsg('请填写元件类型、封装、元件值和货位号。');
       return;
@@ -276,7 +386,7 @@ export function ComponentFormModal({
     };
 
     if (!editingItem) {
-      setPendingPutAway({ payload, continueNext });
+      setPendingPutAway({ mode: 'create', payload, continueNext });
       return;
     }
 
@@ -293,6 +403,39 @@ export function ComponentFormModal({
 
   const handleConfirmPutAway = async () => {
     if (!pendingPutAway) return;
+    if (pendingPutAway.mode === 'merge' && onInboundExisting) {
+      const { existing, addQty, photoData: mergePhoto, formSnapshot, continueNext } = pendingPutAway;
+      await onInboundExisting(existing, addQty, mergePhoto, '手动入库累加（合并至已有货位）');
+      // Intentionally preserve existing lastBinCode so the next brand-new component keeps auto-incrementing
+      saveLastEntryDefaults({
+        type: formSnapshot.type,
+        packageName: formSnapshot.packageName,
+        tolerance: formSnapshot.tolerance,
+        brand: formSnapshot.brand,
+        quantity: formSnapshot.quantity,
+        minStock: formSnapshot.minStock,
+        notes: formSnapshot.notes,
+      });
+      setHasBatchMemory(true);
+      setPendingPutAway(null);
+
+      if (continueNext) {
+        const saved = getLastEntryDefaults();
+        setValue('');
+        setBinCode(suggestNextBinCode(existingItemsRef.current, saved?.lastBinCode));
+        setPartNumber('');
+        setPhotoUrl('');
+        setPhotoData(null);
+        setPhotoChanged(false);
+        setForceCreateNew(false);
+        setSelectedMatchId(null);
+      } else {
+        onClose();
+      }
+      return;
+    }
+
+    if (pendingPutAway.mode !== 'create') return;
     const { payload, continueNext } = pendingPutAway;
     await onSubmit(payload);
     saveLastEntryDefaults({
@@ -311,12 +454,14 @@ export function ComponentFormModal({
     if (continueNext) {
       setValue('');
       setBinCode(
-        suggestNextBinCode([...existingItems, { binCode: payload.binCode }], payload.binCode)
+        suggestNextBinCode([...existingItemsRef.current, { binCode: payload.binCode }], payload.binCode)
       );
       setPartNumber('');
       setPhotoUrl('');
       setPhotoData(null);
       setPhotoChanged(false);
+      setForceCreateNew(false);
+      setSelectedMatchId(null);
     } else {
       onClose();
     }
@@ -374,6 +519,91 @@ export function ComponentFormModal({
           {errorMsg && (
             <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-sm">
               {errorMsg}
+            </div>
+          )}
+
+          {!editingItem && activeMatch && onInboundExisting && (
+            <div
+              className={`p-3.5 rounded-xl border space-y-2.5 ${
+                isMergeMode
+                  ? 'bg-amber-500/10 border-amber-500/35'
+                  : 'bg-slate-50 dark:bg-[#0B1117] border-slate-200 dark:border-[#233044]'
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-1 min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
+                    <PackagePlus className="w-4 h-4 shrink-0" />
+                    <span>
+                      {isMergeMode
+                        ? `库存已存在同规格元件，将直接入库至货位 ${activeMatch.item.binCode}`
+                        : `已切换为新货位建档（库内已有等效货位 ${activeMatch.item.binCode}）`}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-600 dark:text-slate-300 font-mono-tabular">
+                    {activeMatch.item.type} · {activeMatch.item.package} · {activeMatch.item.value}
+                    {activeMatch.item.tolerance && ` · ${activeMatch.item.tolerance}`}
+                    {` · 当前库存 ${activeMatch.item.quantity} 件`}
+                    {isMergeMode && Number(quantity) > 0
+                      ? ` → 入库后 ${activeMatch.item.quantity + Math.round(Number(quantity))} 件`
+                      : ''}
+                  </div>
+                  {activeMatch.conversionLabel && (
+                    <div className="text-[11px] text-accent font-mono-tabular">
+                      换算等效匹配：{activeMatch.conversionLabel}
+                    </div>
+                  )}
+                  {activeMatch.toleranceMismatch && (
+                    <div className="text-[11px] text-amber-700 dark:text-amber-300">
+                      提示：当前精度（{tolerance}）与库内记录（{activeMatch.item.tolerance}）不同，如需区分存放可点击右侧「仍按新货位建档」。
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {onLocateExisting && isMergeMode && (
+                    <button
+                      type="button"
+                      onClick={() => void onLocateExisting(activeMatch.item)}
+                      className="min-h-[32px] inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap"
+                    >
+                      <Lightbulb className="w-3.5 h-3.5 text-accent" />
+                      <span>亮灯核对</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setForceCreateNew((v) => !v)}
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white dark:bg-[#141D29] border border-slate-300 dark:border-[#2B3B52] text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-[#1E2A3B] cursor-pointer whitespace-nowrap"
+                  >
+                    {forceCreateNew ? '切换回合并入库' : '仍按新货位建档'}
+                  </button>
+                </div>
+              </div>
+              {isMergeMode && compatibleMatches.length > 1 && (
+                <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-amber-500/20">
+                  <span className="text-[11px] text-slate-600 dark:text-slate-300">选择目标货位：</span>
+                  {compatibleMatches.map((m) => (
+                    <button
+                      key={m.item.id}
+                      type="button"
+                      onClick={() => setSelectedMatchId(m.item.id)}
+                      className={`px-2 py-0.5 rounded-md border text-[11px] font-mono-tabular cursor-pointer ${
+                        activeMatch.item.id === m.item.id
+                          ? 'border-[var(--accent-bg)] bg-accent/15 text-accent font-semibold'
+                          : 'border-slate-300 dark:border-[#2B3B52] bg-white dark:bg-[#141D29] text-slate-700 dark:text-slate-200'
+                      }`}
+                    >
+                      {m.item.binCode}（{m.item.quantity}件{m.item.tolerance && m.item.tolerance !== '通用' ? ` · ${m.item.tolerance}` : ''}）
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {!editingItem && !activeMatch && suffixConflicts.length > 0 && (
+            <div className="p-3 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-800 dark:text-sky-200 text-xs">
+              检测到同数值但耐压/规格后缀不同的库存（货位 {suffixConflicts[0].item.binCode}：{suffixConflicts[0].item.value}），将按独立货位建档，避免混放。
             </div>
           )}
 
@@ -590,9 +820,11 @@ export function ComponentFormModal({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between gap-2">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  货位号（默认按 A0001 自动递增） *
+                  {isMergeMode
+                    ? '目标货位号（自动匹配已有货位）'
+                    : '货位号（默认按 A0001 自动递增） *'}
                 </label>
-                {!editingItem && (
+                {!editingItem && !isMergeMode && (
                   <button
                     type="button"
                     onClick={() =>
@@ -604,15 +836,22 @@ export function ComponentFormModal({
                   </button>
                 )}
               </div>
-              <input
-                type="text"
-                required
-                value={binCode}
-                onChange={(e) => setBinCode(e.target.value)}
-                placeholder="如：A0001 或 A-01-03"
-                maxLength={FIELD_LIMITS.binCodeMax}
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm font-mono-tabular text-accent placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
-              />
+              {isMergeMode && activeMatch ? (
+                <div className="w-full px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/40 text-sm font-mono-tabular font-semibold text-amber-800 dark:text-amber-200 flex items-center justify-between gap-2">
+                  <span>{activeMatch.item.binCode}</span>
+                  <span className="text-[11px] font-normal">合并入库（不占用新货位）</span>
+                </div>
+              ) : (
+                <input
+                  type="text"
+                  required
+                  value={binCode}
+                  onChange={(e) => setBinCode(e.target.value)}
+                  placeholder="如：A0001 或 A-01-03"
+                  maxLength={FIELD_LIMITS.binCodeMax}
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-[#0B1117] border border-slate-300 dark:border-[#2B3B52] text-sm font-mono-tabular text-accent placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[var(--accent-bg)]"
+                />
+              )}
             </div>
 
             {/* 物料编码 */}
@@ -649,7 +888,11 @@ export function ComponentFormModal({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                  {editingItem ? '当前库存' : '初始库存数量'}
+                  {editingItem
+                    ? '当前库存'
+                    : isMergeMode
+                      ? '本次入库数量（累加）'
+                      : '初始库存数量'}
                 </label>
                 <input
                   type="number"
@@ -784,7 +1027,7 @@ export function ComponentFormModal({
                   onClick={() => void submitComponent(true)}
                   className="px-4 py-2 rounded-lg bg-slate-100 dark:bg-[#1A2535] border border-slate-300 dark:border-[#2B3B52] text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-[#223044] disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
                 >
-                  保存并继续新增
+                  {isMergeMode ? '入库并继续录入' : '保存并继续新增'}
                 </button>
               )}
               <button
@@ -792,7 +1035,13 @@ export function ComponentFormModal({
                 disabled={submitting || compressing}
                 className="px-5 py-2 rounded-lg btn-accent text-sm font-semibold disabled:opacity-60 cursor-pointer whitespace-nowrap shrink-0 transition-colors"
               >
-                {submitting ? '正在保存...' : editingItem ? '保存修改' : '保存到库存'}
+                {submitting
+                  ? '正在保存...'
+                  : editingItem
+                    ? '保存修改'
+                    : isMergeMode && activeMatch
+                      ? `入库到已有货位 (+${Math.max(0, Math.round(Number(quantity) || 0))})`
+                      : '保存到库存'}
               </button>
             </div>
           </div>
@@ -801,24 +1050,56 @@ export function ComponentFormModal({
 
       <PutAwayConfirmModal
         open={Boolean(pendingPutAway)}
+        titleText={pendingPutAway?.mode === 'merge' ? '合并入库放料确认' : undefined}
+        instructionText={
+          pendingPutAway?.mode === 'merge'
+            ? `库存已存在同规格元件，请将「${pendingPutAway.existing.type} · ${pendingPutAway.existing.package} · ${pendingPutAway.existing.value}」（+${pendingPutAway.addQty} 件，库存 ${pendingPutAway.existing.quantity} → ${pendingPutAway.existing.quantity + pendingPutAway.addQty}）补充放入以下已有库位中：`
+            : undefined
+        }
+        confirmButtonText={
+          pendingPutAway?.mode === 'merge' ? '已放入，确认累加库存' : undefined
+        }
         componentSummary={
           pendingPutAway
-            ? `${pendingPutAway.payload.type} · ${pendingPutAway.payload.package} · ${pendingPutAway.payload.value}`
+            ? pendingPutAway.mode === 'merge'
+              ? `${pendingPutAway.existing.type} · ${pendingPutAway.existing.package} · ${pendingPutAway.existing.value}`
+              : `${pendingPutAway.payload.type} · ${pendingPutAway.payload.package} · ${pendingPutAway.payload.value}`
             : ''
         }
-        binCode={pendingPutAway?.payload.binCode || ''}
-        quantityText={pendingPutAway ? `${pendingPutAway.payload.quantity} 件` : ''}
+        binCode={
+          pendingPutAway
+            ? pendingPutAway.mode === 'merge'
+              ? pendingPutAway.existing.binCode
+              : pendingPutAway.payload.binCode
+            : ''
+        }
+        quantityText={
+          pendingPutAway
+            ? pendingPutAway.mode === 'merge'
+              ? `+${pendingPutAway.addQty} 件`
+              : `${pendingPutAway.payload.quantity} 件`
+            : ''
+        }
         esp32Config={esp32Config}
         componentMeta={
           pendingPutAway
-            ? {
-                type: pendingPutAway.payload.type,
-                package: pendingPutAway.payload.package,
-                value: pendingPutAway.payload.value,
-                tolerance: pendingPutAway.payload.tolerance,
-                partNumber: pendingPutAway.payload.partNumber,
-                quantity: pendingPutAway.payload.quantity,
-              }
+            ? pendingPutAway.mode === 'merge'
+              ? {
+                  type: pendingPutAway.existing.type,
+                  package: pendingPutAway.existing.package,
+                  value: pendingPutAway.existing.value,
+                  tolerance: pendingPutAway.existing.tolerance,
+                  partNumber: pendingPutAway.existing.partNumber,
+                  quantity: pendingPutAway.existing.quantity + pendingPutAway.addQty,
+                }
+              : {
+                  type: pendingPutAway.payload.type,
+                  package: pendingPutAway.payload.package,
+                  value: pendingPutAway.payload.value,
+                  tolerance: pendingPutAway.payload.tolerance,
+                  partNumber: pendingPutAway.payload.partNumber,
+                  quantity: pendingPutAway.payload.quantity,
+                }
             : undefined
         }
         onCancel={() => setPendingPutAway(null)}

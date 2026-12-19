@@ -837,10 +837,12 @@ function LabWorkspace() {
   const handleOcrIncrementExisting = async (
     item: ComponentItem,
     addQty: number,
-    photoData: string | null
+    photoData: string | null,
+    reason = '拍照识别快速入库累加'
   ) => {
     const nextQty = item.quantity + addQty;
-    await handleStockAdjust(item, 'IN', nextQty, addQty, '拍照识别快速入库累加');
+    await handleStockAdjust(item, 'IN', nextQty, addQty, reason);
+    syncAppPreferencesNow(undefined, '合并入库同步配置');
     if (photoData && !item.hasPhoto) {
       try {
         const updated = await apiUpdateComponent(item.id, {
@@ -1552,6 +1554,8 @@ function LabWorkspace() {
         onAddCustomPackage={handleAddCustomPackage}
         onAddCustomTolerance={handleAddCustomTolerance}
         onSubmit={handleSaveComponent}
+        onInboundExisting={handleOcrIncrementExisting}
+        onLocateExisting={(item) => handleLocateComponent(item, 'on')}
       />
 
       <CameraOcrModal

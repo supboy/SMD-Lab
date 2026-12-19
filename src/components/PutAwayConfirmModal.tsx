@@ -26,6 +26,9 @@ interface PutAwayConfirmModalProps {
   componentMeta?: Partial<
     Pick<ComponentItem, 'type' | 'package' | 'value' | 'tolerance' | 'partNumber' | 'quantity'>
   >;
+  titleText?: string;
+  instructionText?: string;
+  confirmButtonText?: string;
   onCancel: () => void;
   onConfirm: () => Promise<void>;
 }
@@ -37,6 +40,9 @@ export function PutAwayConfirmModal({
   quantityText,
   esp32Config,
   componentMeta,
+  titleText,
+  instructionText,
+  confirmButtonText,
   onCancel,
   onConfirm,
 }: PutAwayConfirmModalProps) {
@@ -144,7 +150,7 @@ export function PutAwayConfirmModal({
           <div className="flex items-center gap-2">
             <PackageCheck className="w-5 h-5 text-accent" />
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">
-              放料入库确认
+              {titleText || '放料入库确认'}
             </h3>
           </div>
           <button
@@ -161,7 +167,13 @@ export function PutAwayConfirmModal({
         <div className="p-5 space-y-4">
           <div className="p-4 rounded-xl bg-accent-soft border border-accent/40 space-y-2">
             <p className="text-sm font-medium text-slate-900 dark:text-slate-50 leading-relaxed">
-              请将 <strong className="text-accent">{componentSummary}</strong>（{quantityText}）放入以下库位中，放好后点击确定正式入库：
+              {instructionText ? (
+                instructionText
+              ) : (
+                <>
+                  请将 <strong className="text-accent">{componentSummary}</strong>（{quantityText}）放入以下库位中，放好后点击确定正式入库：
+                </>
+              )}
             </p>
             <div className="flex items-center justify-between gap-3 pt-1">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-[#0B1117] border border-accent/40">
@@ -232,7 +244,7 @@ export function PutAwayConfirmModal({
               ) : (
                 <CheckCircle2 className="w-4 h-4" />
               )}
-              <span>{confirming ? '正在入库...' : '已放入，确认正式入库'}</span>
+              <span>{confirming ? '正在入库...' : confirmButtonText || '已放入，确认正式入库'}</span>
             </button>
           </div>
         </div>

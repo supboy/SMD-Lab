@@ -701,3 +701,151 @@ export function matchComponentWithConversion(
 
   return { matched: true, convertedMatchLabel: convertedLabel };
 }
+
+export interface InventoryMatchCandidate {
+  type: string;
+  packageName: string;
+  value: string;
+  tolerance?: string;
+}
+
+export interface InventoryMatchItem {
+  id: string;
+  type: string;
+  package: string;
+  value: string;
+  tolerance: string;
+  binCode: string;
+  quantity: number;
+}
+
+export interface InventoryMatchResult<T extends InventoryMatchItem = InventoryMatchItem> {
+  item: T;
+  matchKind: 'exact' | 'converted' | 'suffix-mismatch';
+  conversionLabel: string | null;
+  toleranceMismatch: boolean;
+  candidateSuffix: string;
+  itemSuffix: string;
+  canAutoMerge: boolean;
+}
+
+function normalizeSpecToken(raw: string): string {
+  return toAsciiNormalized(raw).replace(/\s+/g, '').toLowerCase();
+}
+
+function normalizeSuffix(raw: string): string {
+  return toAsciiNormalized(raw).replace(/^\/+/, '').replace(/\s+/g, '').toLowerCase();
+}
+
+function isGenericTolerance(raw: string): boolean {
+  const norm = normalizeSpecToken(raw);
+  return !norm || norm === '通用' || norm === 'default' || norm === 'none';
+}
+
+/**
+ * Find existing inventory entries matching (type, package, converted value).
+ * - Converts capacitance / resistance / inductance codes & units (e.g. 104 == 0.1µF == 100nF, 103 == 10kΩ).
+ * - Flags conflicting trailing specs (e.g. / 50V vs / 25V) as 'suffix-mismatch' (never auto-merged).
+ * - Surfaces tolerance/dielectric differences so users can verify before merging.
+ */
+export function findMatchingInventoryItems<T extends InventoryMatchItem>(
+  existingItems: T[],
+  candidate: InventoryMatchCandidate
+): InventoryMatchResult<T>[] {
+  const cleanType = normalizeSpecToken(candidate.type);
+  const cleanPkg = normalizeSpecToken(candidate.packageName);
+  const cleanValRaw = candidate.value.trim();
+  const cleanVal = normalizeSpecToken(cleanValRaw);
+  if (!cleanType || !cleanPkg || !cleanVal) return [];
+
+  const parsedCandidate = parseAndStandardizeValue(cleanValRaw, candidate.type);
+  const candidateTol = candidate.tolerance?.trim() || '';
+  const candidateTolNorm = normalizeSpecToken(candidateTol);
+  const candidateHasSpecificTol = !isGenericTolerance(candidateTol);
+  const candidateSuffixRaw = parsedCandidate?.suffix.replace(/^\/\s*/, '').trim() || '';
+  const candidateSuffixNorm = normalizeSuffix(candidateSuffixRaw);
+
+  const matches: Array<InventoryMatchResult<T> & { suffixScore: number }> = [];
+
+  for (const item of existingItems) {
+    if (normalizeSpecToken(item.type) !== cleanType) continue;
+    if (normalizeSpecToken(item.package) !== cleanPkg) continue;
+
+    const itemValRaw = item.value.trim();
+    const itemValNorm = normalizeSpecToken(itemValRaw);
+    const parsedItem = parseAndStandardizeValue(itemValRaw, item.type);
+    const itemSuffixRaw = parsedItem?.suffix.replace(/^\/\s*/, '').trim() || '';
+    const itemSuffixNorm = normalizeSuffix(itemSuffixRaw);
+
+    let matchKind: InventoryMatchResult<T>['matchKind'] | null = null;
+    let conversionLabel: string | null = null;
+    let suffixScore = 0;
+
+    if (
+      parsedCandidate &&
+      parsedItem &&
+      parsedCandidate.domain === parsedItem.domain &&
+      nearlyEqual(parsedCandidate.baseValue, parsedItem.baseValue)
+    ) {
+      if (candidateSuffixNorm && itemSuffixNorm && candidateSuffixNorm !== itemSuffixNorm) {
+        matchKind = 'suffix-mismatch';
+        suffixScore = 0;
+      } else {
+        suffixScore =
+          candidateSuffixNorm && itemSuffixNorm && candidateSuffixNorm === itemSuffixNorm
+            ? 2
+            : !candidateSuffixNorm && !itemSuffixNorm
+              ? 1
+              : 0;
+        if (itemValNorm === cleanVal) {
+          matchKind = 'exact';
+        } else {
+          matchKind = 'converted';
+          const candDisplay = parsedCandidate.standardized || cleanValRaw;
+          const itemDisplay = parsedItem.standardized || itemValRaw;
+          conversionLabel =
+            normalizeSpecToken(candDisplay) === normalizeSpecToken(itemDisplay)
+              ? `${cleanValRaw} → ${itemValRaw}`
+              : `${cleanValRaw} = ${itemValRaw}`;
+        }
+      }
+    } else if (itemValNorm === cleanVal) {
+      matchKind = 'exact';
+      suffixScore = 1;
+    }
+
+    if (!matchKind) continue;
+
+    const itemTol = item.tolerance?.trim() || '';
+    const itemTolNorm = normalizeSpecToken(itemTol);
+    const toleranceMismatch =
+      candidateHasSpecificTol &&
+      !isGenericTolerance(itemTol) &&
+      candidateTolNorm !== itemTolNorm;
+
+    matches.push({
+      item,
+      matchKind,
+      conversionLabel,
+      toleranceMismatch,
+      candidateSuffix: candidateSuffixRaw,
+      itemSuffix: itemSuffixRaw,
+      canAutoMerge: matchKind !== 'suffix-mismatch',
+      suffixScore,
+    });
+  }
+
+  matches.sort((a, b) => {
+    if (a.canAutoMerge !== b.canAutoMerge) return a.canAutoMerge ? -1 : 1;
+    if (a.toleranceMismatch !== b.toleranceMismatch) return a.toleranceMismatch ? 1 : -1;
+    if (a.suffixScore !== b.suffixScore) return b.suffixScore - a.suffixScore;
+    if (a.matchKind !== b.matchKind) {
+      const rank = { exact: 0, converted: 1, 'suffix-mismatch': 2 };
+      return rank[a.matchKind] - rank[b.matchKind];
+    }
+    return b.item.quantity - a.item.quantity;
+  });
+
+  return matches.map(({ suffixScore: _unused, ...rest }) => rest);
+}
+

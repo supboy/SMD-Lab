@@ -2,6 +2,7 @@ import type { ComponentItem } from '../types/inventory';
 import type { OcrTextLine } from '../types/ocr';
 import {
   detectValueDomain,
+  findMatchingInventoryItems,
   parseAndStandardizeValue,
   parseCapacitanceToPf,
   parseInductanceToNh,
@@ -495,30 +496,9 @@ export function parseOcrToComponentSuggestion(
  */
 export function findDuplicateComponents(
   existingItems: ComponentItem[],
-  candidate: { type: string; packageName: string; value: string }
+  candidate: { type: string; packageName: string; value: string; tolerance?: string }
 ): ComponentItem[] {
-  const cleanType = candidate.type.trim().toLowerCase();
-  const cleanPkg = candidate.packageName.trim().toLowerCase();
-  const cleanVal = candidate.value.trim();
-  if (!cleanType || !cleanPkg || !cleanVal) return [];
-
-  const parsedCandidate = parseAndStandardizeValue(cleanVal, candidate.type);
-
-  return existingItems.filter((item) => {
-    if (item.type.trim().toLowerCase() !== cleanType) return false;
-    if (item.package.trim().toLowerCase() !== cleanPkg) return false;
-
-    if (item.value.trim().toLowerCase() === cleanVal.toLowerCase()) {
-      return true;
-    }
-
-    if (parsedCandidate) {
-      const parsedItem = parseAndStandardizeValue(item.value, item.type);
-      if (parsedItem && parsedItem.domain === parsedCandidate.domain) {
-        const scale = Math.max(Math.abs(parsedItem.baseValue), Math.abs(parsedCandidate.baseValue), 1e-12);
-        return Math.abs(parsedItem.baseValue - parsedCandidate.baseValue) <= scale * 1e-6;
-      }
-    }
-    return false;
-  });
+  return findMatchingInventoryItems(existingItems, candidate)
+    .filter((m) => m.canAutoMerge)
+    .map((m) => m.item);
 }
