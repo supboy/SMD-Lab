@@ -102,6 +102,9 @@ export function PutAwayConfirmModal({
     }
   }, [binCode, buildCtx, componentSummary, esp32Config]);
 
+  const triggerBlinkRef = useRef(triggerBlink);
+  triggerBlinkRef.current = triggerBlink;
+
   useEffect(() => {
     if (!open) {
       abortRef.current?.abort();
@@ -109,11 +112,11 @@ export function PutAwayConfirmModal({
     }
     setSubmitError(null);
     setConfirming(false);
-    void triggerBlink();
+    void triggerBlinkRef.current();
     return () => {
       abortRef.current?.abort();
     };
-  }, [open, triggerBlink]);
+  }, [open, binCode]);
 
   const turnOffLightSilently = useCallback(() => {
     if (!triggeredLightRef.current || !esp32Config.endpointUrl.trim()) return;

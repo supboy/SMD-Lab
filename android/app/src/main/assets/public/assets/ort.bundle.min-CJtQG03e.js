@@ -1,4 +1,4 @@
-import { n as __require } from "./index-DT4qohiF.js";
+import { n as __require } from "./index-D4Y_zz8O.js";
 // node_modules/onnxruntime-web/dist/ort.bundle.min.mjs
 /*!
 * ONNX Runtime Web v1.31.1

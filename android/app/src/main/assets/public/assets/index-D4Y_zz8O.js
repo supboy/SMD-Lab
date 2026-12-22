@@ -1,4 +1,4 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-IuGfV-qq.js","assets/ort.bundle.min-B-EF45_z.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/build-SKHLwDFB.js","assets/ort.bundle.min-CJtQG03e.js"])))=>i.map(i=>d[i]);
 // \0rolldown/runtime.js
 var __create = Object.create;
 var __defProp = Object.defineProperty;
@@ -24040,6 +24040,8 @@ function PutAwayConfirmModal({ open, componentSummary, binCode, quantityText, es
 		componentSummary,
 		esp32Config
 	]);
+	const triggerBlinkRef = (0, import_react.useRef)(triggerBlink);
+	triggerBlinkRef.current = triggerBlink;
 	(0, import_react.useEffect)(() => {
 		if (!open) {
 			abortRef.current?.abort();
@@ -24047,11 +24049,11 @@ function PutAwayConfirmModal({ open, componentSummary, binCode, quantityText, es
 		}
 		setSubmitError(null);
 		setConfirming(false);
-		triggerBlink();
+		triggerBlinkRef.current();
 		return () => {
 			abortRef.current?.abort();
 		};
-	}, [open, triggerBlink]);
+	}, [open, binCode]);
 	const turnOffLightSilently = (0, import_react.useCallback)(() => {
 		if (!triggeredLightRef.current || !esp32Config.endpointUrl.trim()) return;
 		triggeredLightRef.current = false;
@@ -24360,8 +24362,18 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 	const [selectedMatchId, setSelectedMatchId] = (0, import_react.useState)(null);
 	const [pendingPutAway, setPendingPutAway] = (0, import_react.useState)(null);
 	const wasOpenRef = (0, import_react.useRef)(false);
+	const lastEditIdRef = (0, import_react.useRef)(null);
+	const lastDraftRef = (0, import_react.useRef)(null);
 	const existingItemsRef = (0, import_react.useRef)(existingItems);
 	existingItemsRef.current = existingItems;
+	const allTypesRef = (0, import_react.useRef)(allTypes);
+	allTypesRef.current = allTypes;
+	const allPackagesRef = (0, import_react.useRef)(allPackages);
+	allPackagesRef.current = allPackages;
+	const allTolerancesRef = (0, import_react.useRef)(allTolerances);
+	allTolerancesRef.current = allTolerances;
+	const initialPhotoDataRef = (0, import_react.useRef)(initialPhotoData);
+	initialPhotoDataRef.current = initialPhotoData;
 	const valueDomain = (0, import_react.useMemo)(() => detectValueDomain(type), [type]);
 	const parsedValuePreview = (0, import_react.useMemo)(() => parseAndStandardizeValue(value, type), [value, type]);
 	const matchResults = (0, import_react.useMemo)(() => editingItem ? [] : findMatchingInventoryItems(existingItems, {
@@ -24399,9 +24411,22 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 	(0, import_react.useEffect)(() => {
 		if (!open) {
 			wasOpenRef.current = false;
+			lastEditIdRef.current = null;
+			lastDraftRef.current = null;
 			return;
 		}
+		const editId = editingItem?.id ?? null;
+		const isOpening = !wasOpenRef.current;
+		const editTargetChanged = editId !== lastEditIdRef.current;
+		const draftChanged = Boolean(initialDraft && initialDraft !== lastDraftRef.current);
+		if (!isOpening && !editTargetChanged && !draftChanged) return;
+		wasOpenRef.current = true;
+		lastEditIdRef.current = editId;
+		lastDraftRef.current = initialDraft ?? null;
 		const itemsSnapshot = existingItemsRef.current;
+		const typesSnapshot = allTypesRef.current;
+		const packagesSnapshot = allPackagesRef.current;
+		const tolerancesSnapshot = allTolerancesRef.current;
 		const saved = getLastEntryDefaults();
 		setHasBatchMemory(Boolean(saved));
 		if (editingItem) {
@@ -24416,10 +24441,10 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			setMinStock(String(editingItem.minStock));
 			setPhotoUrl(editingItem.photoUrl || "");
 			setNotes(editingItem.notes);
-			setPhotoData(initialPhotoData);
+			setPhotoData(initialPhotoDataRef.current);
 			setPhotoChanged(false);
 		} else if (initialDraft) {
-			setType(initialDraft.type || saved?.type || allTypes[0] || "贴片电容");
+			setType(initialDraft.type || saved?.type || typesSnapshot[0] || "贴片电容");
 			setPkg(initialDraft.packageName || saved?.packageName || "0603");
 			setValue(initialDraft.value || "");
 			setTolerance(initialDraft.tolerance || saved?.tolerance || "±1%");
@@ -24432,11 +24457,11 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			setNotes(initialDraft.notes || saved?.notes || "");
 			setPhotoData(initialDraft.photoData);
 			setPhotoChanged(Boolean(initialDraft.photoData));
-		} else if (!wasOpenRef.current) {
-			setType(saved?.type || allTypes[0] || "贴片电容");
-			setPkg(saved?.packageName || (allPackages.includes("0603") ? "0603" : allPackages[0] || "0603"));
+		} else {
+			setType(saved?.type || typesSnapshot[0] || "贴片电容");
+			setPkg(saved?.packageName || (packagesSnapshot.includes("0603") ? "0603" : packagesSnapshot[0] || "0603"));
 			setValue("");
-			setTolerance(saved?.tolerance || (allTolerances.includes("±1%") ? "±1%" : allTolerances[0] || "±1%"));
+			setTolerance(saved?.tolerance || (tolerancesSnapshot.includes("±1%") ? "±1%" : tolerancesSnapshot[0] || "±1%"));
 			setBinCode(suggestNextBinCode(itemsSnapshot, saved?.lastBinCode));
 			setPartNumber("");
 			setBrand(saved?.brand || "");
@@ -24447,7 +24472,6 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 			setPhotoData(null);
 			setPhotoChanged(false);
 		}
-		wasOpenRef.current = true;
 		setForceCreateNew(false);
 		setSelectedMatchId(null);
 		setErrorMsg(null);
@@ -24458,11 +24482,7 @@ function ComponentFormModal({ open, editingItem, initialDraft, initialPhotoData,
 	}, [
 		open,
 		editingItem,
-		initialDraft,
-		initialPhotoData,
-		allTypes,
-		allPackages,
-		allTolerances
+		initialDraft
 	]);
 	if (!open) return null;
 	const handlePhotoFile = async (e) => {
@@ -25408,7 +25428,7 @@ var PaddleOnnxMainThreadProvider = class {
 				progress: 25,
 				detail: "正在加载本地 PaddleOCR PP-OCRv4 模型..."
 			});
-			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-B-EF45_z.js"), []), __vitePreload(() => import("./build-IuGfV-qq.js"), __vite__mapDeps([0,1]))]);
+			const [ort, ocrMod] = await Promise.all([__vitePreload(() => import("./ort.bundle.min-CJtQG03e.js"), []), __vitePreload(() => import("./build-SKHLwDFB.js"), __vite__mapDeps([0,1]))]);
 			ort.env.wasm.wasmPaths = "/ort/";
 			ort.env.wasm.numThreads = 1;
 			ort.env.wasm.proxy = false;
@@ -26318,36 +26338,52 @@ function CameraOcrModal({ open, allTypes, allPackages, allTolerances, existingIt
 			setCameraError(msg);
 		}
 	}, [stopCamera]);
+	const wasOpenRef = (0, import_react.useRef)(false);
+	const existingItemsRef = (0, import_react.useRef)(existingItems);
+	existingItemsRef.current = existingItems;
+	const allTypesRef = (0, import_react.useRef)(allTypes);
+	allTypesRef.current = allTypes;
+	const allPackagesRef = (0, import_react.useRef)(allPackages);
+	allPackagesRef.current = allPackages;
+	const allTolerancesRef = (0, import_react.useRef)(allTolerances);
+	allTolerancesRef.current = allTolerances;
 	(0, import_react.useEffect)(() => {
 		if (!open) {
+			wasOpenRef.current = false;
 			stopCamera();
 			return;
 		}
-		setStep("capture");
-		setScanError(null);
-		setActionMsg(null);
-		setOcrOutput(null);
-		setRotationDeg(0);
-		setEnhanceMode("auto");
-		setShowEnhancedPreview(false);
-		setCompressedPhotoData(null);
-		setPendingPutAway(null);
-		baseImageDataRef.current = null;
-		const saved = getLastEntryDefaults();
-		setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
-		setType(saved?.type || allTypes[0] || "贴片电容");
-		setPkg(saved?.packageName || (allPackages.includes("0603") ? "0603" : allPackages[0] || "0603"));
-		setTolerance(saved?.tolerance || (allTolerances.includes("±1%") ? "±1%" : allTolerances[0] || "±1%"));
-		setBrand(saved?.brand || "");
-		setQuantity(String(saved?.quantity ?? 50));
-		setNotes(saved?.notes || "");
-		setValue("");
-		setPartNumber("");
-		setRawCandidateValue("");
-		setCandidateTokens([]);
-		setInferenceSummary("");
+		if (!wasOpenRef.current) {
+			wasOpenRef.current = true;
+			setStep("capture");
+			setScanError(null);
+			setActionMsg(null);
+			setOcrOutput(null);
+			setRotationDeg(0);
+			setEnhanceMode("auto");
+			setShowEnhancedPreview(false);
+			setCompressedPhotoData(null);
+			setPendingPutAway(null);
+			baseImageDataRef.current = null;
+			const saved = getLastEntryDefaults();
+			const typesSnapshot = allTypesRef.current;
+			const packagesSnapshot = allPackagesRef.current;
+			const tolerancesSnapshot = allTolerancesRef.current;
+			setBinCode(suggestNextBinCode(existingItemsRef.current, saved?.lastBinCode));
+			setType(saved?.type || typesSnapshot[0] || "贴片电容");
+			setPkg(saved?.packageName || (packagesSnapshot.includes("0603") ? "0603" : packagesSnapshot[0] || "0603"));
+			setTolerance(saved?.tolerance || (tolerancesSnapshot.includes("±1%") ? "±1%" : tolerancesSnapshot[0] || "±1%"));
+			setBrand(saved?.brand || "");
+			setQuantity(String(saved?.quantity ?? 50));
+			setNotes(saved?.notes || "");
+			setValue("");
+			setPartNumber("");
+			setRawCandidateValue("");
+			setCandidateTokens([]);
+			setInferenceSummary("");
+			getLocalOcrProvider().warmup((evt) => setProgressEvt(evt)).catch(() => {});
+		}
 		startCamera(selectedDeviceId || void 0);
-		getLocalOcrProvider().warmup((evt) => setProgressEvt(evt)).catch(() => {});
 		return () => {
 			stopCamera();
 		};
@@ -27241,8 +27277,15 @@ function StockAdjustModal({ open, item, initialAction = "OUT", esp32Config, onCl
 	const [submitting, setSubmitting] = (0, import_react.useState)(false);
 	const [errorMsg, setErrorMsg] = (0, import_react.useState)(null);
 	const [pendingPutAway, setPendingPutAway] = (0, import_react.useState)(null);
+	const lastInitKeyRef = (0, import_react.useRef)("");
 	(0, import_react.useEffect)(() => {
-		if (!open || !item) return;
+		if (!open || !item) {
+			lastInitKeyRef.current = "";
+			return;
+		}
+		const initKey = `${item.id}:${initialAction}`;
+		if (lastInitKeyRef.current === initKey) return;
+		lastInitKeyRef.current = initKey;
 		setAction(initialAction);
 		setAmount(initialAction === "ADJUST" ? String(item.quantity) : "10");
 		setReason("");

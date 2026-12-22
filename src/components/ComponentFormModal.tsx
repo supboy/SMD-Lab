@@ -134,8 +134,18 @@ export function ComponentFormModal({
   >(null);
 
   const wasOpenRef = useRef(false);
+  const lastEditIdRef = useRef<string | null>(null);
+  const lastDraftRef = useRef<OcrDraftForForm | null | undefined>(null);
   const existingItemsRef = useRef(existingItems);
   existingItemsRef.current = existingItems;
+  const allTypesRef = useRef(allTypes);
+  allTypesRef.current = allTypes;
+  const allPackagesRef = useRef(allPackages);
+  allPackagesRef.current = allPackages;
+  const allTolerancesRef = useRef(allTolerances);
+  allTolerancesRef.current = allTolerances;
+  const initialPhotoDataRef = useRef(initialPhotoData);
+  initialPhotoDataRef.current = initialPhotoData;
 
   const valueDomain = useMemo(() => detectValueDomain(type), [type]);
   const parsedValuePreview = useMemo(
@@ -185,9 +195,28 @@ export function ComponentFormModal({
   useEffect(() => {
     if (!open) {
       wasOpenRef.current = false;
+      lastEditIdRef.current = null;
+      lastDraftRef.current = null;
       return;
     }
+
+    const editId = editingItem?.id ?? null;
+    const isOpening = !wasOpenRef.current;
+    const editTargetChanged = editId !== lastEditIdRef.current;
+    const draftChanged = Boolean(initialDraft && initialDraft !== lastDraftRef.current);
+
+    if (!isOpening && !editTargetChanged && !draftChanged) {
+      return;
+    }
+
+    wasOpenRef.current = true;
+    lastEditIdRef.current = editId;
+    lastDraftRef.current = initialDraft ?? null;
+
     const itemsSnapshot = existingItemsRef.current;
+    const typesSnapshot = allTypesRef.current;
+    const packagesSnapshot = allPackagesRef.current;
+    const tolerancesSnapshot = allTolerancesRef.current;
     const saved = getLastEntryDefaults();
     setHasBatchMemory(Boolean(saved));
 
@@ -203,10 +232,10 @@ export function ComponentFormModal({
       setMinStock(String(editingItem.minStock));
       setPhotoUrl(editingItem.photoUrl || '');
       setNotes(editingItem.notes);
-      setPhotoData(initialPhotoData);
+      setPhotoData(initialPhotoDataRef.current);
       setPhotoChanged(false);
     } else if (initialDraft) {
-      setType(initialDraft.type || saved?.type || allTypes[0] || '贴片电容');
+      setType(initialDraft.type || saved?.type || typesSnapshot[0] || '贴片电容');
       setPkg(initialDraft.packageName || saved?.packageName || '0603');
       setValue(initialDraft.value || '');
       setTolerance(initialDraft.tolerance || saved?.tolerance || '±1%');
@@ -219,16 +248,16 @@ export function ComponentFormModal({
       setNotes(initialDraft.notes || saved?.notes || '');
       setPhotoData(initialDraft.photoData);
       setPhotoChanged(Boolean(initialDraft.photoData));
-    } else if (!wasOpenRef.current) {
-      setType(saved?.type || allTypes[0] || '贴片电容');
+    } else {
+      setType(saved?.type || typesSnapshot[0] || '贴片电容');
       setPkg(
         saved?.packageName ||
-          (allPackages.includes('0603') ? '0603' : allPackages[0] || '0603')
+          (packagesSnapshot.includes('0603') ? '0603' : packagesSnapshot[0] || '0603')
       );
       setValue('');
       setTolerance(
         saved?.tolerance ||
-          (allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%')
+          (tolerancesSnapshot.includes('±1%') ? '±1%' : tolerancesSnapshot[0] || '±1%')
       );
       setBinCode(suggestNextBinCode(itemsSnapshot, saved?.lastBinCode));
       setPartNumber('');
@@ -240,7 +269,6 @@ export function ComponentFormModal({
       setPhotoData(null);
       setPhotoChanged(false);
     }
-    wasOpenRef.current = true;
     setForceCreateNew(false);
     setSelectedMatchId(null);
     setErrorMsg(null);
@@ -248,7 +276,7 @@ export function ComponentFormModal({
     setAddingType(false);
     setAddingPkg(false);
     setAddingTol(false);
-  }, [open, editingItem, initialDraft, initialPhotoData, allTypes, allPackages, allTolerances]);
+  }, [open, editingItem, initialDraft]);
 
   if (!open) return null;
 

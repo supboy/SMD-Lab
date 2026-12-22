@@ -254,47 +254,64 @@ export function CameraOcrModal({
     [stopCamera]
   );
 
+  const wasOpenRef = useRef(false);
+  const existingItemsRef = useRef(existingItems);
+  existingItemsRef.current = existingItems;
+  const allTypesRef = useRef(allTypes);
+  allTypesRef.current = allTypes;
+  const allPackagesRef = useRef(allPackages);
+  allPackagesRef.current = allPackages;
+  const allTolerancesRef = useRef(allTolerances);
+  allTolerancesRef.current = allTolerances;
+
   // Open/close lifecycle & model warmup
   useEffect(() => {
     if (!open) {
+      wasOpenRef.current = false;
       stopCamera();
       return;
     }
 
-    setStep('capture');
-    setScanError(null);
-    setActionMsg(null);
-    setOcrOutput(null);
-    setRotationDeg(0);
-    setEnhanceMode('auto');
-    setShowEnhancedPreview(false);
-    setCompressedPhotoData(null);
-    setPendingPutAway(null);
-    baseImageDataRef.current = null;
+    if (!wasOpenRef.current) {
+      wasOpenRef.current = true;
+      setStep('capture');
+      setScanError(null);
+      setActionMsg(null);
+      setOcrOutput(null);
+      setRotationDeg(0);
+      setEnhanceMode('auto');
+      setShowEnhancedPreview(false);
+      setCompressedPhotoData(null);
+      setPendingPutAway(null);
+      baseImageDataRef.current = null;
 
-    const saved = getLastEntryDefaults();
-    setBinCode(suggestNextBinCode(existingItems, saved?.lastBinCode));
-    setType(saved?.type || allTypes[0] || '贴片电容');
-    setPkg(saved?.packageName || (allPackages.includes('0603') ? '0603' : allPackages[0] || '0603'));
-    setTolerance(saved?.tolerance || (allTolerances.includes('±1%') ? '±1%' : allTolerances[0] || '±1%'));
-    setBrand(saved?.brand || '');
-    setQuantity(String(saved?.quantity ?? 50));
-    setNotes(saved?.notes || '');
-    setValue('');
-    setPartNumber('');
-    setRawCandidateValue('');
-    setCandidateTokens([]);
-    setInferenceSummary('');
+      const saved = getLastEntryDefaults();
+      const typesSnapshot = allTypesRef.current;
+      const packagesSnapshot = allPackagesRef.current;
+      const tolerancesSnapshot = allTolerancesRef.current;
+      setBinCode(suggestNextBinCode(existingItemsRef.current, saved?.lastBinCode));
+      setType(saved?.type || typesSnapshot[0] || '贴片电容');
+      setPkg(saved?.packageName || (packagesSnapshot.includes('0603') ? '0603' : packagesSnapshot[0] || '0603'));
+      setTolerance(saved?.tolerance || (tolerancesSnapshot.includes('±1%') ? '±1%' : tolerancesSnapshot[0] || '±1%'));
+      setBrand(saved?.brand || '');
+      setQuantity(String(saved?.quantity ?? 50));
+      setNotes(saved?.notes || '');
+      setValue('');
+      setPartNumber('');
+      setRawCandidateValue('');
+      setCandidateTokens([]);
+      setInferenceSummary('');
+
+      // Warm up local PaddleOCR model in background while user aims camera
+      const provider = getLocalOcrProvider();
+      void provider
+        .warmup((evt) => setProgressEvt(evt))
+        .catch(() => {
+          // Error surfaced during actual recognize if warmup fails
+        });
+    }
 
     void startCamera(selectedDeviceId || undefined);
-
-    // Warm up local PaddleOCR model in background while user aims camera
-    const provider = getLocalOcrProvider();
-    void provider
-      .warmup((evt) => setProgressEvt(evt))
-      .catch(() => {
-        // Error surfaced during actual recognize if warmup fails
-      });
 
     return () => {
       stopCamera();

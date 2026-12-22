@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { X, ArrowDownToLine, ArrowUpFromLine, Sliders } from 'lucide-react';
 import type { ComponentItem, Esp32Config, StockAction } from '../types/inventory';
 import { PutAwayConfirmModal } from './PutAwayConfirmModal';
@@ -38,8 +38,16 @@ export function StockAdjustModal({
     reason: string;
   } | null>(null);
 
+  const lastInitKeyRef = useRef('');
+
   useEffect(() => {
-    if (!open || !item) return;
+    if (!open || !item) {
+      lastInitKeyRef.current = '';
+      return;
+    }
+    const initKey = `${item.id}:${initialAction}`;
+    if (lastInitKeyRef.current === initKey) return;
+    lastInitKeyRef.current = initKey;
     setAction(initialAction);
     setAmount(initialAction === 'ADJUST' ? String(item.quantity) : '10');
     setReason('');
